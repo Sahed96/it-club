@@ -190,7 +190,7 @@ export default function HomePage() {
               const StepIcon = STEP_ICONS[i % STEP_ICONS.length];
               return (
                 <Card key={s.no} className="how-card relative overflow-hidden border-0 bg-gradient-to-b from-white to-[#e8f0fe] text-center shadow-none">
-                  <StepIcon className="pointer-events-none absolute bottom-2 right-2 h-24 w-24 -rotate-12 text-[#1b3a9b] opacity-[0.07]" aria-hidden />
+                  <StepIcon className="pointer-events-none absolute bottom-3 right-3 h-20 w-20 -rotate-12 text-[#1b3a9b] opacity-[0.07]" aria-hidden />
                   <CardContent className="relative pt-5">
                     <span className="absolute left-4 top-3 text-lg font-black text-[#e30613]">{num(s.no)}</span>
                     <div className={`mx-auto mb-3 inline-flex h-16 w-16 items-center justify-center rounded-full ${STEP_TILES[i % STEP_TILES.length]}`}>
@@ -203,7 +203,7 @@ export default function HomePage() {
               );
             })}
           </div>
-          <p className="relative z-[1] mt-10 text-center">
+          <p className="relative z-[1] mt-14 text-center">
             <Button size="lg" className="open-form-btn !bg-[#ffc107] !text-neutral-900 hover:!bg-[#f5b800]" render={<Link href="/apply" />}>
                 {t(STR.home.openForm)} <ArrowRight className="h-5 w-5" />
             </Button>
