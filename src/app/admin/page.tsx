@@ -441,10 +441,10 @@ export default function AdminPage() {
               <>
             <div className="auth-toggle" role="group" aria-label="লগইন বা রেজিস্ট্রেশন">
               <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")}>
-                লগইন
+                <span className="icon-badge"><LogIn /></span> লগইন
               </button>
               <button type="button" aria-pressed={mode === "register"} onClick={() => setMode("register")}>
-                রেজিস্ট্রেশন
+                <span className="icon-badge"><FaUserPlus /></span> রেজিস্ট্রেশন
               </button>
             </div>
             {mode === "login" ? (

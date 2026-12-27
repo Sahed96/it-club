@@ -250,7 +250,7 @@ export default function MemberCard({
               {editField("মাতার নাম", "mother")}
             </div>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
-              <Button variant="outline" onClick={() => setEditOpen(false)}>বাতিল</Button>
+              <Button variant="outline" onClick={() => setEditOpen(false)}><X className="h-4 w-4" /> বাতিল</Button>
               <Button className="bg-[#1b3a9b] hover:bg-[#142a75]" onClick={() => { onEdit?.(app.id, draft); setEditOpen(false); }}>
                 <Check className="h-4 w-4" /> সংরক্ষণ করুন
               </Button>
@@ -265,7 +265,7 @@ export default function MemberCard({
               ৩০ দিন “মুছে ফেলা” তালিকায় থাকবে, চাইলে ফিরিয়ে আনতে পারবেন।
             </p>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
-              <Button variant="outline" onClick={() => setDeleteOpen(false)}>না, থাকুক</Button>
+              <Button variant="outline" onClick={() => setDeleteOpen(false)}><FaUndo className="h-4 w-4" /> না, থাকুক</Button>
               <Button variant="destructive" onClick={() => { onDelete?.(app.id); setDeleteOpen(false); }}>
                 <FaTrashAlt className="h-4 w-4" /> হ্যাঁ, মুছুন
               </Button>
