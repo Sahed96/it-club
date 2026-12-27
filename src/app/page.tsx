@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowRight as ArrowRight, FaCalendarAlt as CalendarDays, FaRegClock as CalendarClock, FaAward as BadgeCheck, FaBrain as BrainCircuit, FaBriefcase as BriefcaseBusiness, FaCheckCircle as CheckCircle2, FaClock as Clock3, FaCode as Code2, FaMicrochip as Cpu, FaFileExcel as FileSpreadsheet, FaFileAlt as FileText, FaFileSignature as FilePenLine, FaMobileAlt as Smartphone, FaIdCard as IdCard, FaNetworkWired as Network, FaLightbulb as Lightbulb, FaMapMarkerAlt as MapPin, FaCommentDots as MessageCircle, FaPhoneAlt as Phone, FaChalkboardTeacher as Presentation, FaSearch as SearchCheck, FaBullseye as Target, FaUsers as Users, FaRegClock, FaGlobeAsia, FaDirections } from "react-icons/fa";
+import { FaArrowRight as ArrowRight, FaCalendarAlt as CalendarDays, FaRegClock as CalendarClock, FaAward as BadgeCheck, FaBrain as BrainCircuit, FaBriefcase as BriefcaseBusiness, FaCheckCircle as CheckCircle2, FaClock as Clock3, FaCode as Code2, FaMicrochip as Cpu, FaFileExcel as FileSpreadsheet, FaFileAlt as FileText, FaFileSignature as FilePenLine, FaMobileAlt as Smartphone, FaIdCard as IdCard, FaNetworkWired as Network, FaLightbulb as Lightbulb, FaMapMarkerAlt as MapPin, FaCommentDots as MessageCircle, FaPhoneAlt as Phone, FaChalkboardTeacher as Presentation, FaSearch as SearchCheck, FaBullseye as Target, FaUsers as Users, FaRegClock, FaGlobeAsia, FaDirections, FaReceipt } from "react-icons/fa";
 import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Reveal from "@/components/reveal";
 import CountUp from "@/components/count-up";
+import MoneyText, { MoneyIcon } from "@/components/money-text";
 import { CLUB, CONTACTS, FEES, GOALS, HOW_STEPS, TOTAL_FEE } from "@/lib/site";
 import { STR, useLang } from "@/lib/i18n";
 import { fetchPublicCounts } from "@/lib/store";
@@ -170,24 +171,37 @@ export default function HomePage() {
       <Reveal>
         <section className="section" id="fees">
           <h2>{t(STR.home.feesTitle)}</h2>
-          <p className="sub">{t(STR.home.feesSub)}{" "}{num(TOTAL_FEE.toLocaleString("en-IN"))}{" "}{lang === "bn" ? "টাকা" : "BDT"}</p>
+          <p className="sub">{t(STR.home.feesSub)}{" "}<span className="money-amount"><MoneyIcon />{num(TOTAL_FEE.toLocaleString("en-IN"))}{" "}{lang === "bn" ? "টাকা" : "BDT"}</span></p>
           <div className="fee-cards">
             {FEES.map((f, i) => {
               const FeeIcon = FEE_ICONS[i % FEE_ICONS.length];
               return (
                 <div key={f.no} className="fee-card card-has-watermark relative overflow-hidden">
                   <FeeIcon className="card-watermark" aria-hidden />
-                  <div className={`mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
+                  <div className={`fee-tile fee-tile-${i % 3} mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
                     <FeeIcon className="h-7 w-7" />
                   </div>
-                  <div className="fee-amount">{lang === "bn" ? f.amount : f.amountEn}</div>
+                  <div className="fee-amount"><MoneyText text={lang === "bn" ? f.amount : f.amountEn} /></div>
                   <div className="fee-label">{lang === "bn" ? f.label : f.labelEn}</div>
                 </div>
               );
             })}
           </div>
+          {/* Summary card, not a button: receipt-style total with the
+              breakdown on the left and the big amount on the right. */}
           <div className="fee-total">
-            {t(STR.home.feeTotal)}{" "}<span>{num(TOTAL_FEE.toLocaleString("en-IN"))}{" "}{lang === "bn" ? "টাকা" : "BDT"}</span>
+            <div className="fee-total-left">
+              <span className="fee-total-tile" aria-hidden>
+                <FaReceipt />
+              </span>
+              <span className="fee-total-text">
+                <span className="fee-total-label">{t(STR.home.feeTotal)}</span>
+                <span className="fee-total-break">
+                  {FEES.map((f) => num(f.value.toLocaleString("en-IN"))).join(" + ")}
+                </span>
+              </span>
+            </div>
+            <span className="fee-total-amount money-amount"><MoneyIcon />{num(TOTAL_FEE.toLocaleString("en-IN"))}{" "}{lang === "bn" ? "টাকা" : "BDT"}</span>
           </div>
           <p className="fee-note">{t(STR.home.feeNote)}</p>
         </section>
@@ -210,7 +224,7 @@ export default function HomePage() {
                       <StepIcon className="how-step-icon h-8 w-8" />
                     </div>
                     <h3>{lang === "bn" ? s.title : s.titleEn}</h3>
-                    <p className="text-[15px] text-neutral-700">{lang === "bn" ? s.text : s.textEn}</p>
+                    <p className="text-[15px] text-neutral-700"><MoneyText text={lang === "bn" ? s.text : s.textEn} /></p>
                   </CardContent>
                 </Card>
               );

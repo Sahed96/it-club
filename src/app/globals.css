@@ -2867,3 +2867,123 @@ body{font-size:17px;line-height:1.65}
   .member-actions .member-details-btn,
   .member-actions>[data-slot="dialog-trigger"]{padding:12px 8px;font-size:14.5px;gap:7px}
 }
+
+/* Money icon beside every taka amount (FaMoneyBillWave via
+   money-text.tsx): green bill, em-sized so it matches the amount text,
+   on the same parallel line, never squeezed against the number. */
+.money-amount{
+  display:inline-flex;align-items:center;gap:.32em;
+  white-space:nowrap;vertical-align:baseline;
+}
+.money-icon{
+  display:inline-block;width:1.15em;height:1.15em;flex:none;
+  color:#009444;margin:0;
+}
+.fee-amount .money-icon{width:.92em;height:.92em}
+.fee-total .money-icon{color:#ffc107}
+.fee .c3 .money-amount{justify-content:center}
+
+/* Fee card icon tile: layered Tailwind size/gradient utilities were
+   defeated by the unlayered reset, leaving a tiny black icon. Give the
+   tile explicit geometry and the site-palette gradients. */
+.fee-card .fee-tile{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:56px;height:56px;margin:0 auto 20px;border-radius:16px;
+  color:#fff;
+}
+.fee-card .fee-tile svg{display:block;width:28px;height:28px;margin:0}
+.fee-card .fee-tile-0{background:linear-gradient(135deg,#1b3a9b,#0072bc);box-shadow:0 6px 14px rgba(27,58,155,.28)}
+.fee-card .fee-tile-1{background:linear-gradient(135deg,#f5b800,#ffc107);color:#1a1a1a;box-shadow:0 6px 14px rgba(245,184,0,.32)}
+.fee-card .fee-tile-2{background:linear-gradient(135deg,#009444,#00b35c);box-shadow:0 6px 14px rgba(0,148,68,.28)}
+@media (max-width:640px){
+  .fee-card .fee-tile{width:48px;height:48px;margin-bottom:14px;border-radius:14px}
+  .fee-card .fee-tile svg{width:24px;height:24px}
+}
+
+/* Fee total: receipt-style summary CARD, not a solid navy button bar.
+   Light tinted card matching the fee cards above it (same radius and
+   soft shadow), icon tile + label + breakdown on the left, big amount
+   on the right behind a dashed divider. Nothing about it should read
+   as clickable. */
+.fee-total{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:18px;max-width:760px;margin:14px auto 0;
+  background:linear-gradient(135deg,#eef4ff 0%,#ffffff 62%,#fdf3e3 100%);
+  border:1.5px solid #b9d4f2;border-radius:18px;
+  padding:20px 26px;text-align:left;cursor:default;
+  box-shadow:0 1px 3px rgba(27,58,155,.08),0 8px 22px rgba(27,58,155,.07);
+  color:#1b3a9b;font-weight:800;
+}
+.fee-total-left{display:flex;align-items:center;gap:16px;min-width:0}
+.fee-total-tile{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:56px;height:56px;border-radius:16px;color:#1a1a1a;
+  background:linear-gradient(135deg,#f5b800,#ffc107);
+  box-shadow:0 6px 14px rgba(245,184,0,.32);
+}
+.fee-total-tile svg{display:block;width:27px;height:27px;margin:0}
+.fee-total-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fee-total .fee-total-label{font-size:20px;font-weight:900;line-height:1.3;color:#1b3a9b}
+.fee-total .fee-total-break{font-size:15.5px;font-weight:700;line-height:1.45;color:#52607a;white-space:nowrap}
+.fee-total .fee-total-amount{
+  flex:none;padding-left:26px;border-left:2px dashed #b9d4f2;
+  font-size:34px;font-weight:900;line-height:1.2;color:#1b3a9b;
+}
+.fee-total .money-icon{color:#009444}
+@media (max-width:640px){
+  .fee-total{flex-direction:column;align-items:center;gap:14px;padding:20px 18px;text-align:center}
+  .fee-total-left{gap:14px}
+  .fee-total-tile{width:48px;height:48px;border-radius:14px}
+  .fee-total-tile svg{width:23px;height:23px}
+  .fee-total-text{text-align:left}
+  .fee-total .fee-total-label{font-size:18.5px}
+  .fee-total .fee-total-amount{
+    padding-left:0;padding-top:14px;border-left:none;
+    border-top:2px dashed #b9d4f2;font-size:30px;
+  }
+}
+
+/* Member card padding restore: the overall single-layer rule
+   .admin-main [data-slot="card"]{padding:0} outranks .member-card
+   on specificity, and the member card-content rule then zeroed the
+   inner padding too, so content touched the card edges (squeezed).
+   Higher-specificity selectors restore one breathing layer: 24px
+   on the card, none doubled inside. The empty-photo box also gets
+   real flex centring here, since its Tailwind flex utilities are
+   layered and lost, leaving the text tiny in the top-left corner. */
+.admin-main .member-card[data-slot="card"]{
+  padding:24px;border-radius:18px;box-sizing:border-box;
+}
+.admin-main .member-card>[data-slot="card-content"]{
+  display:flex;flex-direction:column;height:100%;
+  box-sizing:border-box;padding:0;
+}
+.member-card .member-head{
+  display:flex;align-items:flex-start;gap:16px;min-width:0;
+}
+.member-card .member-photo,
+.member-card .member-photo-empty{
+  flex:none;width:84px;height:96px;border-radius:12px;
+}
+.member-card .member-photo{
+  display:block;object-fit:cover;border:1.5px solid #d7e3f5;
+}
+.member-card .member-photo-empty{
+  display:flex;align-items:center;justify-content:center;
+  padding:8px;text-align:center;line-height:1.45;
+  border:1.5px dashed #b9d4f2;background:#eef4ff;
+  color:#64748b;font-size:14px;font-weight:800;
+}
+.member-card .member-badges{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;
+}
+.member-card dl{margin-top:18px}
+.member-card dl>div{margin-top:7px;line-height:1.65}
+.member-card dl>div:first-child{margin-top:0}
+.member-card .member-actions{margin-top:auto;padding-top:20px}
+@media (max-width:767px){
+  .admin-main .member-card[data-slot="card"]{padding:20px 18px}
+  .member-card .member-head{gap:14px}
+  .member-card .member-photo,
+  .member-card .member-photo-empty{width:74px;height:86px}
+}

@@ -18,6 +18,7 @@ import {
 import GoogleButton from "@/components/google-button";
 import LoginSplit from "@/components/login-split";
 import MemberCard from "@/components/member-card";
+import MoneyText from "@/components/money-text";
 import ProfileHeader, { profileFromUser, type ProfileInfo } from "@/components/profile-header";
 import {
   addAdmin,
@@ -1001,7 +1002,7 @@ export default function AdminPage() {
             )}
 
             <p className="admin-trx-note rounded-xl border border-amber-300 bg-amber-50 text-center font-semibold text-amber-900">
-              {t(STR.admin.trxNote)}
+              <MoneyText text={t(STR.admin.trxNote)} />
             </p>
             </>)}
             </div>

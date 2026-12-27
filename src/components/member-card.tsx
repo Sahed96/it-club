@@ -139,18 +139,18 @@ export default function MemberCard({
   return (
     <Card className="member-card bg-[#fffdf4]">
       <CardContent className="pt-4">
-        <div className="flex gap-3">
+        <div className="member-head flex gap-4">
           {photoUrls.photo ? (
             <Image
               src={photoUrls.photo}
               alt={`${app.name}-এর ছবি`}
-              width={74}
-              height={84}
-              className="h-[84px] w-[74px] shrink-0 rounded-lg border object-cover"
+              width={84}
+              height={96}
+              className="member-photo h-[96px] w-[84px] shrink-0 rounded-xl border object-cover"
               unoptimized
             />
           ) : (
-            <div className="member-photo-empty flex h-[84px] w-[74px] shrink-0 items-center justify-center rounded-lg border bg-neutral-100 text-xs font-bold text-neutral-500">
+            <div className="member-photo-empty flex h-[96px] w-[84px] shrink-0 items-center justify-center rounded-xl border text-center text-sm font-bold">
               {t(STR.card.noPhoto)}
             </div>
           )}

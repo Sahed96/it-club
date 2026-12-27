@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import LottiePlayer from "@/components/lottie-player";
 import PhotoUpload from "@/components/photo-upload";
+import MoneyText, { MoneyIcon } from "@/components/money-text";
 import { CLUB, FEES, SUBJECTS, TOTAL_FEE } from "@/lib/site";
 import { STR, genderLabel, payMethodLabel, useLang } from "@/lib/i18n";
 import {
@@ -589,7 +590,7 @@ export default function ApplyPage() {
                   <tr key={f.no}>
                     <td className="c1">{num(f.no)}</td>
                     <td>{lang === "bn" ? f.label : f.labelEn}</td>
-                    <td className="c3">{lang === "bn" ? f.amount : f.amountEn}</td>
+                    <td className="c3"><MoneyText text={lang === "bn" ? f.amount : f.amountEn} /></td>
                   </tr>
                 ))}
                 <tr>
@@ -598,13 +599,13 @@ export default function ApplyPage() {
                     <strong>{t(STR.apply.payTotal)}</strong>
                   </td>
                   <td className="c3">
-                    <strong>{num(TOTAL_FEE)} {lang === "bn" ? "টাকা" : "BDT"}</strong>
+                    <strong className="money-amount"><MoneyIcon />{num(TOTAL_FEE)} {lang === "bn" ? "টাকা" : "BDT"}</strong>
                   </td>
                 </tr>
               </tbody>
             </table>
             <div className="pay-note">
-              {t(STR.apply.payNote)}
+              <MoneyText text={t(STR.apply.payNote)} />
             </div>
             <div className="fgrid">
               <Field label={t(STR.apply.payMethod)} required error={errors.payMethod}>
@@ -658,7 +659,7 @@ export default function ApplyPage() {
                 {reviewRows.map(([k, v]) => (
                   <tr key={k}>
                     <th>{k}</th>
-                    <td>{v}</td>
+                    <td><MoneyText text={v} /></td>
                   </tr>
                 ))}
                 <tr>
@@ -686,7 +687,7 @@ export default function ApplyPage() {
       <div className="apply-note">
         <p>
           <FileText className="h-5 w-5 shrink-0" />
-          <span>{t(STR.apply.feeLine)}</span>
+          <span><MoneyText text={t(STR.apply.feeLine)} /></span>
         </p>
         <p>
           <Upload className="h-5 w-5 shrink-0" />
