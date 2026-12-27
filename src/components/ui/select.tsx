@@ -116,7 +116,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-xl py-4 my-0.5 pr-8 pl-[18px] text-[17px] outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-[#e8f0fe] data-selected:bg-[#e8f0fe] data-selected:font-bold data-selected:text-[#1b3a9b] dark:data-highlighted:bg-[#1e2a4a] dark:data-selected:bg-[#1e2a4a] dark:data-selected:text-[#9db1e8] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-1.5 rounded-xl py-[15px] my-1 pr-8 pl-4 text-[17px] leading-6 outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-[#e8f0fe] data-selected:bg-[#e8f0fe] data-selected:font-bold data-selected:text-[#1b3a9b] dark:data-highlighted:bg-[#1e2a4a] dark:data-selected:bg-[#1e2a4a] dark:data-selected:text-[#9db1e8] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}
