@@ -47,7 +47,7 @@ export const GOALS = [
   { no: "০৫", title: "AI (Artificial Intelligence)", text: "কৃত্রিম বুদ্ধিমত্তার উপর বাস্তব ও কর্মমুখী জ্ঞান অর্জন।", textEn: "Practical, job-oriented knowledge of artificial intelligence." },
   { no: "০৬", title: "MS Office", text: "এমএস অফিসের উপর বাস্তব ও কর্মমুখী জ্ঞান অর্জন।", textEn: "Practical, job-oriented knowledge of MS Office." },
   { no: "০৭", title: "প্রতিদিন Seminar", text: "বর্ণিত বিষয়গুলোর উপর প্রতিদিন সেমিনার আলোচনা ও উদ্ভাবনক্ষম প্রযুক্তির উপর সম্মুখ জ্ঞান অর্জন।", textEn: "Daily seminar discussions on these topics and first-hand knowledge of inventive technology." },
-  { no: "০৮", title: "উদ্ভাবনক্ষম প্রযুক্তির বিকাশ", text: "যুগোপযোগী চাহিদা অনুযায়ী উদ্ভাবনক্ষম প্রযুক্তির বিকাশ ঘটানোর লক্ষ্যে আলোচনা ও সেমিনারের মাধ্যমে যুব সমাজের কর্মদক্ষতা অর্জন।", textEn: "Discussions and seminars to develop inventive technology as per present needs, building the work skills of young people." },
+  { no: "০৮", title: "উদ্ভাবনক্ষম প্রযুক্তির বিকাশ", text: "আলোচনা ও সেমিনারের মাধ্যমে যুব সমাজের কর্মদক্ষতা অর্জন।", textEn: "Discussions and seminars to develop inventive technology as per present needs, building the work skills of young people." },
 ] as const;
 
 export const SUBJECTS = [
