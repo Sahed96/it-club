@@ -165,7 +165,7 @@ export default function HomePage() {
               const FeeIcon = FEE_ICONS[i % FEE_ICONS.length];
               return (
                 <div key={f.no} className="fee-card">
-                  <div className={`mx-auto mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
+                  <div className={`mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
                     <FeeIcon className="h-7 w-7" strokeWidth={2.2} />
                   </div>
                   <div className="fee-amount">{lang === "bn" ? f.amount : f.amountEn}</div>

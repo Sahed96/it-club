@@ -598,3 +598,5 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .fee-amount{line-height:1.35}
 .fee-label{margin-top:14px}
 @media(max-width:640px){.how-grid{gap:12px}}
+
+.fee-label{margin-top:6px}
