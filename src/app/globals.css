@@ -699,3 +699,10 @@ main{padding-bottom:0!important}
 .footer-links a{color:#111;font-weight:700;text-decoration:none}
 .footer-links a:hover{color:#1b3a9b;text-decoration:underline}
 @media(max-width:760px){.footer-strip{grid-template-columns:1fr}.footer-links{align-items:center;padding-right:0;margin-top:14px}}
+/* Mobile footer compact */
+@media(max-width:760px){
+  .footer-strip{padding:18px 16px 20px;gap:10px}
+  .footer-links{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:10px}
+  .footer-links-title{width:100%;text-align:center;margin-bottom:2px}
+  .footer-text p{margin:4px 0;line-height:1.7}
+}
