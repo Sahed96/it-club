@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowRight as ArrowRight, FaCalendarAlt as CalendarDays, FaRegClock as CalendarClock, FaAward as BadgeCheck, FaBrain as BrainCircuit, FaBriefcase as BriefcaseBusiness, FaCheckCircle as CheckCircle2, FaClock as Clock3, FaCode as Code2, FaMicrochip as Cpu, FaFileExcel as FileSpreadsheet, FaFileAlt as FileText, FaFileSignature as FilePenLine, FaMobileAlt as Smartphone, FaIdCard as IdCard, FaNetworkWired as Network, FaLightbulb as Lightbulb, FaMapMarkerAlt as MapPin, FaCommentDots as MessageCircle, FaPhoneAlt as Phone, FaChalkboardTeacher as Presentation, FaSearch as SearchCheck, FaBullseye as Target, FaUsers as Users, FaRegClock, FaGlobeAsia, FaDirections, FaReceipt } from "react-icons/fa";
+import { FaArrowRight as ArrowRight, FaCalendarAlt as CalendarDays, FaRegClock as CalendarClock, FaAward as BadgeCheck, FaBrain as BrainCircuit, FaBriefcase as BriefcaseBusiness, FaCode as Code2, FaMicrochip as Cpu, FaFileExcel as FileSpreadsheet, FaFileAlt as FileText, FaFileSignature as FilePenLine, FaMobileAlt as Smartphone, FaIdCard as IdCard, FaNetworkWired as Network, FaLightbulb as Lightbulb, FaMapMarkerAlt as MapPin, FaPhoneAlt as Phone, FaChalkboardTeacher as Presentation, FaSearch as SearchCheck, FaUsers as Users, FaRegClock, FaGlobeAsia, FaDirections, FaReceipt } from "react-icons/fa";
 import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Reveal from "@/components/reveal";
-import CountUp from "@/components/count-up";
 import MoneyText, { MoneyIcon } from "@/components/money-text";
 import { CLUB, CONTACTS, FEES, GOALS, HOW_STEPS, TOTAL_FEE } from "@/lib/site";
 import { STR, useLang } from "@/lib/i18n";
@@ -46,8 +45,8 @@ export default function HomePage() {
   const { lang, t, num } = useLang();
   // Total members (approved, with a member number) and total
   // applications, from the get_public_counts RPC (no personal data).
-  const [memberCount, setMemberCount] = useState<number>(0);
-  const [appCount, setAppCount] = useState<number>(0);
+  const [memberCount, setMemberCount] = useState<number | null>(null);
+  const [appCount, setAppCount] = useState<number | null>(null);
   useEffect(() => {
     let alive = true;
     fetchPublicCounts()
@@ -121,7 +120,7 @@ export default function HomePage() {
               <Users className="h-6 w-6" aria-hidden />
             </div>
             <div className="stat-num">
-              {num(memberCount)}
+              {memberCount === null ? "—" : num(memberCount)}
             </div>
             <div className="stat-label">
               {t(STR.home.memberCount)}
@@ -132,7 +131,7 @@ export default function HomePage() {
               <FileText className="h-6 w-6" aria-hidden />
             </div>
             <div className="stat-num">
-              {num(appCount)}
+              {appCount === null ? "—" : num(appCount)}
             </div>
             <div className="stat-label">
               {t(STR.home.statsApps)}

@@ -19,7 +19,13 @@ function rowOf(a: Application): string[] {
   ];
 }
 
-const csvCell = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+// Neutralise spreadsheet formula injection: a name/address starting
+// with = + - @ must open as text in Excel, never as a formula.
+const safeCell = (v: string) => {
+  const s = String(v ?? "");
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+};
+const csvCell = (v: string) => `"${safeCell(v).replace(/"/g, '""')}"`;
 
 export function applicationsCsv(apps: Application[]): string {
   return [HEADERS, ...apps.map(rowOf)]
@@ -47,7 +53,7 @@ export function downloadCsv(apps: Application[]) {
 
 export function downloadExcel(apps: Application[]) {
   const esc = (v: string) =>
-    String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    safeCell(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const rows = [HEADERS, ...apps.map(rowOf)]
     .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`)
     .join("");

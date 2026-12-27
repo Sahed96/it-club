@@ -296,13 +296,20 @@ export async function submitApplication(app: Application): Promise<Application> 
     { ...app, photos, status: "pending", paymentStatus: "unverified", memberNo: "" },
     userId,
   );
-  const { data, error } = await getSupabase()
-    .from("applications")
-    .insert(row)
-    .select()
-    .single();
-  if (error) throw error;
-  return rowToApplication(data as ApplicationRow);
+  // 4-digit IDs can collide; on a primary-key clash mint a fresh ID
+  // and retry (photo paths stay valid — they are just storage keys).
+  for (let attempt = 0; ; attempt++) {
+    const { data, error } = await getSupabase()
+      .from("applications")
+      .insert(row)
+      .select()
+      .single();
+    if (!error) return rowToApplication(data as ApplicationRow);
+    const msg = `${(error as { code?: string }).code ?? ""} ${error.message ?? ""}`.toLowerCase();
+    const idClash = msg.includes("23505") && (msg.includes("pkey") || msg.includes("applications_pkey"));
+    if (!idClash || attempt >= 2) throw error;
+    row.id = generateApplicationId();
+  }
 }
 
 // Admin list (RLS: admin sees all, applicant sees only own).
@@ -553,6 +560,11 @@ export async function signUpWithEmail(
     options: metadata ? { data: metadata } : undefined,
   });
   if (error) throw error;
+  // Supabase hides duplicate signups: an existing email returns a user
+  // with NO identities and no session instead of an error. Surface it,
+  // otherwise the UI wrongly says "check your email to verify".
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
+    throw new Error("User already registered");
   // user is set even when email confirmation is pending; session is
   // null until the confirmation link is clicked.
   return { user: data.user, session: data.session };
@@ -684,7 +696,14 @@ export async function saveManualMemberRemote(data: {
     .from("applications")
     .insert(applicationToRow(app, null));
   if (error) throw error;
-  const memberNo = await approveApplicationRemote(app.id);
+  let memberNo: string;
+  try {
+    memberNo = await approveApplicationRemote(app.id);
+  } catch (err) {
+    // Never leave a half-created pending manual member behind.
+    await getSupabase().from("applications").delete().eq("id", app.id);
+    throw err;
+  }
   return { ...app, status: "approved", paymentStatus: "যাচাইকৃত", memberNo };
 }
 
@@ -712,7 +731,7 @@ export function friendlyError(err: unknown): string {
   if (lower.includes("already registered") || lower.includes("already been registered"))
     return "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।";
   if (lower.includes("password should be"))
-    return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+    return "পাসওয়ার্ড আরও শক্তিশালী করুন: কমপক্ষে ৮ অক্ষর, অক্ষর ও সংখ্যা মিলিয়ে দিন।";
   if (lower.includes("duplicate") || lower.includes("unique")) {
     if (lower.includes("admins")) return "এই Gmail আগেই অ্যাডমিন করা আছে।";
     if (lower.includes("trx")) return "এই TrxID দিয়ে আগেই আবেদন করা হয়েছে।";

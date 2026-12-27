@@ -97,7 +97,14 @@ export default function StatusPage() {
         .then((mine) => {
           if (!alive) return;
           setMineLoaded(true);
-          if (!mine) return;
+          if (!mine) {
+            // Rejected/removed since last load: never keep showing the
+            // stale application as if it were still live.
+            setApp(null);
+            setOwnApp(false);
+            setSearched(false);
+            return;
+          }
           setApp(mine);
           setOwnApp(true);
           setSearched(true);
@@ -261,6 +268,7 @@ export default function StatusPage() {
                 placeholder="01XXXXXXXXX"
                 maxLength={11}
                 autoComplete="tel"
+                onKeyDown={(e) => { if (e.key === "Enter") void lookup(); }}
               />
             </div>
             <div className="auth-field">
@@ -273,6 +281,7 @@ export default function StatusPage() {
                 autoComplete="off"
                 maxLength={20}
                 style={{ textTransform: "uppercase" }}
+                onKeyDown={(e) => { if (e.key === "Enter") void lookup(); }}
               />
               <p className="hint">
                 {t(STR.status.idHint)}

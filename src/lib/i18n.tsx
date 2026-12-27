@@ -303,6 +303,7 @@ export const STR = {
     unverified: L("অযাচাইকৃত", "Unverified"),
     verifying: L("যাচাই চলছে", "Verifying"),
     verified: L("যাচাইকৃত", "Verified"),
+    rejected: L("বাতিল", "Rejected"),
   },
   statusLabel: {
     pending: L("অপেক্ষমাণ", "Pending"),
@@ -430,5 +431,6 @@ export function paymentStatusLabel(
 ): string {
   if (s === "যাচাইকৃত") return t(STR.paymentStatus.verified);
   if (s === "যাচাই চলছে") return t(STR.paymentStatus.verifying);
+  if (s === "বাতিল" || s === "rejected") return t(STR.paymentStatus.rejected);
   return t(STR.paymentStatus.unverified);
 }

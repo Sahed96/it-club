@@ -230,7 +230,7 @@ export default function AdminPage() {
     toast.success("আবেদন ফিরিয়ে আনা হয়েছে।");
   }
   function onEditApp(id: string, patch: Partial<Application>) {
-    void runAction(async () => {
+    return runAction(async () => {
       await updateApplicationRemote(id, patch);
       toast.success("তথ্য আপডেট হয়েছে।");
     });
@@ -248,23 +248,34 @@ export default function AdminPage() {
     finally { setExporting(false); }
   }
 
+  const refreshSeq = useMemo(() => ({ current: 0 }), []);
   const refresh = useCallback(async () => {
+    const seq = ++refreshSeq.current;
     try {
-      setApps(await fetchApplications());
+      const list = await fetchApplications();
+      if (seq !== refreshSeq.current) return; // newer refresh won
+      setApps(list);
       setAppsError("");
       setAppsLoaded(true);
     } catch (err) {
+      if (seq !== refreshSeq.current) return;
       // Show the error in the dashboard itself — never fake empty 0 counts.
       setAppsError(friendlyError(err));
       setAppsLoaded(true);
     }
-  }, []);
+  }, [refreshSeq]);
+  // Realtime for EVERY login path (form login included — previously
+  // only the already-signed-in-on-load path subscribed, so a fresh
+  // login never saw new applications without a manual refresh).
+  useEffect(() => {
+    if (!authed) return;
+    return subscribeApplications(() => void refresh());
+  }, [authed, refresh]);
 
   // Session check: allowlisted admin -> dashboard (live list via
   // realtime); signed-in applicant -> own dashboard (/status).
   useEffect(() => {
     let alive = true;
-    let unsubscribe: (() => void) | undefined;
     (async () => {
       let redirecting = false;
       try {
@@ -276,7 +287,6 @@ export default function AdminPage() {
             setProfile(profileFromUser(user));
             setAuthed(true);
             await refresh();
-            unsubscribe = subscribeApplications(() => void refresh());
           } else {
             redirecting = true;
             router.replace("/status");
@@ -314,7 +324,6 @@ export default function AdminPage() {
     }
     return () => {
       alive = false;
-      unsubscribe?.();
       authSub?.unsubscribe();
     };
   }, [refresh, router]);
@@ -387,14 +396,18 @@ export default function AdminPage() {
     setProfile(null);
     setAuthed(false);
     setApps([]);
+    setAdmins([]);
+    setMyEmail("");
   }
 
-  async function runAction(fn: () => Promise<void>) {
+  async function runAction(fn: () => Promise<void>): Promise<boolean> {
     try {
       await fn();
       await refresh();
+      return true;
     } catch (err) {
       toast.error(friendlyError(err));
+      return false;
     }
   }
 
@@ -414,7 +427,7 @@ export default function AdminPage() {
 
   function onReject(id: string) {
     void runAction(async () => {
-      await updateApplicationRemote(id, { status: "rejected" });
+      await updateApplicationRemote(id, { status: "rejected", paymentStatus: "rejected" });
       toast.error(t(STR.admin.rejected));
     });
   }
@@ -470,10 +483,11 @@ export default function AdminPage() {
   }
 
   const counts = useMemo(() => {
-    const c = { total: apps.length, pending: 0, verifying: 0, approved: 0, rejected: 0 };
-    for (const a of apps) c[a.status] += 1;
+    const live = apps.filter((a) => !deleted[a.id]);
+    const c = { total: live.length, pending: 0, verifying: 0, approved: 0, rejected: 0 };
+    for (const a of live) c[a.status] += 1;
     return c;
-  }, [apps]);
+  }, [apps, deleted]);
 
   // Database usage estimate from loaded rows (exact bytes live in the
   // Supabase dashboard; this gives the admin a live at-a-glance view).
@@ -506,7 +520,7 @@ export default function AdminPage() {
         a.id.toLowerCase().includes(qLower) ||
         a.name.includes(q) ||
         (qDigits && digitsOnly(a.mobile).includes(qDigits)) ||
-        (qDigits && digitsOnly(a.trxId).includes(qDigits)),
+        a.trxId.toLowerCase().includes(qLower),
     );
   }, [apps, query, statusFilter, deleted, section]);
 

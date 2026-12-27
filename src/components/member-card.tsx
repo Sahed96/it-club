@@ -56,7 +56,7 @@ export default function MemberCard({
   onVerify: (id: string) => void;
   onApprove: (id: string) => void;
   onReject: (id: string) => void;
-  onEdit?: (id: string, patch: Partial<Application>) => void;
+  onEdit?: (id: string, patch: Partial<Application>) => Promise<boolean> | void;
   onDelete?: (id: string) => void;
   onRestore?: (id: string) => void;
   deletedAt?: string;
@@ -89,7 +89,7 @@ export default function MemberCard({
       </div>
     );
   };
-  function saveEdit() {
+  async function saveEdit() {
     const merged = { ...app, ...draft };
     if (!isValidName(merged.name)) return setEditError("সঠিক পুরো নাম লিখুন।");
     if (!isValidMobile(merged.mobile))
@@ -97,8 +97,10 @@ export default function MemberCard({
     if (merged.email && !isValidEmail(merged.email))
       return setEditError("সঠিক ইমেইল ঠিকানা লিখুন।");
     setEditError("");
-    onEdit?.(app.id, draft);
-    setEditOpen(false);
+    // Close only on success — a duplicate-mobile error must not eat
+    // the admin's typed corrections.
+    const ok = await onEdit?.(app.id, draft);
+    if (ok !== false) setEditOpen(false);
   }
   const { lang, t, num } = useLang();
   const [open, setOpen] = useState(false);
@@ -241,7 +243,7 @@ export default function MemberCard({
               </div>
             </DialogContent>
           </Dialog>
-          {app.status === "pending" && (
+          {app.status === "pending" && !deletedAt && (
             <Button
               size="sm"
               variant="outline"
@@ -250,7 +252,7 @@ export default function MemberCard({
               <FileSearch className="h-4 w-4" /> {t(STR.card.verifyStart)}
             </Button>
           )}
-          {app.status !== "approved" && (
+          {app.status !== "approved" && !deletedAt && (
             <Button
               size="sm"
               className="bg-[#009444] hover:bg-[#007a38]"
@@ -305,7 +307,7 @@ export default function MemberCard({
             {editError && <p className="err mt-2">{editError}</p>}
             <div className="modal-actions mt-2 flex flex-wrap justify-end">
               <Button variant="outline" onClick={() => setEditOpen(false)}><X className="h-4 w-4" /> বাতিল</Button>
-              <Button className="bg-[#1b3a9b] hover:bg-[#142a75]" onClick={saveEdit}>
+              <Button className="bg-[#1b3a9b] hover:bg-[#142a75]" onClick={() => void saveEdit()}>
                 <Check className="h-4 w-4" /> সংরক্ষণ করুন
               </Button>
             </div>

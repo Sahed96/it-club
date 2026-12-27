@@ -79,12 +79,7 @@ export default function TopNav() {
           key={href}
           href={href}
           onClick={
-            key === "status"
-              ? (e) => {
-                  e.preventDefault();
-                  void resolveDashboardHref().then((h) => router.push(h));
-                }
-              : key === "admin" && loggedIn
+            key === "admin" && loggedIn
                 ? (e) => {
                     e.preventDefault();
                     void signOut().then(() => router.push("/admin"));

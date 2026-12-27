@@ -64,7 +64,9 @@ export const sanitizeAppId = (value: string): string =>
     .slice(0, 20);
 
 export const isValidAppId = (value: string): boolean =>
-  /^ITC-\d{4}-\d{4}$/.test(sanitizeAppId(value));
+  // Online ITC-2026-1234, manual ITC-2026-M-XXXX and demo ITC-2026-DEMO1
+  // IDs all exist in the database, so lookup must accept every form.
+  /^ITC-\d{4}-(\d{4}|M-[A-Z0-9]+|DEMO\d+)$/.test(sanitizeAppId(value));
 
 export type PasswordCheck = {
   key: "length" | "upper" | "lower" | "number" | "symbol";

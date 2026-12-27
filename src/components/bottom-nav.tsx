@@ -34,12 +34,7 @@ export default function BottomNav() {
               href={href}
               aria-current={active ? "page" : undefined}
               onClick={
-                key === "status"
-                  ? (e) => {
-                      e.preventDefault();
-                      void resolveDashboardHref().then((h) => router.push(h));
-                    }
-                  : key === "admin" && loggedIn
+                key === "admin" && loggedIn
                     ? (e) => {
                         e.preventDefault();
                         void signOut().then(() => router.push("/admin"));

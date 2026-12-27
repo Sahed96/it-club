@@ -37,7 +37,7 @@ export default function PhotoUpload({
 
   function accept(f: File | undefined) {
     if (!f) return;
-    if (!f.type.startsWith("image/")) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
       onError?.(t(STR.apply.errPhotoType));
       return;
     }
@@ -114,7 +114,7 @@ export default function PhotoUpload({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           className="hidden"
           aria-hidden
           tabIndex={-1}
