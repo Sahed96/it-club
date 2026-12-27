@@ -1947,3 +1947,20 @@ input[type="file"]{display:none!important}
   .stat-label{margin-top:4px;font-size:14.5px}
   .stat-card .n{font-size:34px}
 }
+
+/* How steps final: big icon tile, centred button, less empty space */
+#how.section{padding-bottom:28px}
+.how-card{padding:22px 18px}
+.how-card-content{position:relative;text-align:center;padding-top:8px!important;padding-bottom:8px!important}
+.how-step-no{position:absolute;left:2px;top:0;font-size:22px;font-weight:900;line-height:1;color:#e30613}
+.how-step-tile{display:flex!important;width:76px;height:76px;margin:6px auto 16px!important;border-radius:50%;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(27,58,155,.18)}
+.how-step-icon{width:36px!important;height:36px!important}
+.how-card h3{font-size:19px;margin-bottom:8px}
+.how-card p{font-size:15.5px;line-height:1.65}
+.how-open-wrap{display:flex;justify-content:center;margin-top:24px!important;text-align:center}
+.how-open-wrap .open-form-btn{margin-top:0!important;min-height:56px;padding:14px 38px;font-size:18px;gap:10px}
+@media(max-width:640px){#how.section{padding-bottom:22px}.how-card{padding:18px 12px}.how-step-tile{width:62px;height:62px;margin-bottom:12px!important}.how-step-icon{width:30px!important;height:30px!important}.how-step-no{font-size:19px}.how-open-wrap{margin-top:18px!important}.how-open-wrap .open-form-btn{width:100%;max-width:420px;justify-content:center}}
+.how-step-tile-0{background:linear-gradient(135deg,#1b3a9b,#0072bc);color:#fff}
+.how-step-tile-1{background:linear-gradient(135deg,#e30613,#ff4d4d);color:#fff}
+.how-step-tile-2{background:linear-gradient(135deg,#f5b800,#ffc107);color:#1f2937}
+.how-step-tile-3{background:linear-gradient(135deg,#009444,#00b35c);color:#fff}
