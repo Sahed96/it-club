@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt } from "react-icons/fa";
+import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,18 +19,22 @@ import GoogleButton from "@/components/google-button";
 import LoginSplit from "@/components/login-split";
 import MemberCard from "@/components/member-card";
 import {
+  addAdmin,
   approveApplicationRemote,
   digitsOnly,
+  fetchAdmins,
   fetchApplications,
   friendlyError,
   getCurrentUser,
   isCurrentUserAdmin,
+  removeAdmin,
   saveManualMemberRemote,
   signInWithEmail,
   signOut,
   signUpWithEmail,
   subscribeApplications,
   updateApplicationRemote,
+  type AdminEntry,
   type Application,
   type ApplicationStatus,
 } from "@/lib/store";
@@ -78,6 +82,61 @@ export default function AdminPage() {
   }, []);
   const [showDeleted, setShowDeleted] = useState(false);
   const [exporting, setExporting] = useState(false);
+  // Admin management: allowlist by Gmail. Add from applicant search
+  // (tick 'অ্যাডমিন করুন') or by typing a Gmail; remove with confirmation.
+  const [admins, setAdmins] = useState<AdminEntry[]>([]);
+  const [myEmail, setMyEmail] = useState("");
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [adminSearch, setAdminSearch] = useState("");
+  const [confirmMakeAdmin, setConfirmMakeAdmin] = useState<Application | null>(null);
+  const [confirmRemoveAdmin, setConfirmRemoveAdmin] = useState<string | null>(null);
+  const refreshAdmins = useCallback(async () => {
+    try {
+      const [list, user] = await Promise.all([fetchAdmins(), getCurrentUser()]);
+      setAdmins(list);
+      setMyEmail((user?.email ?? "").toLowerCase());
+    } catch (err) { toast.error(friendlyError(err)); }
+  }, []);
+  useEffect(() => { if (authed) void refreshAdmins(); }, [authed, refreshAdmins]);
+  const adminEmails = useMemo(() => new Set(admins.map((a) => a.email.toLowerCase())), [admins]);
+  async function onAddAdmin(email: string) {
+    const clean = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { toast.error("সঠিক Gmail ঠিকানা লিখুন।"); return; }
+    setAdminBusy(true);
+    try {
+      await addAdmin(clean);
+      toast.success(`${clean} এখন অ্যাডমিন।`);
+      setNewAdminEmail("");
+      setConfirmMakeAdmin(null);
+      await refreshAdmins();
+    } catch (err) { toast.error(friendlyError(err)); }
+    finally { setAdminBusy(false); }
+  }
+  async function onRemoveAdmin(email: string) {
+    setAdminBusy(true);
+    try {
+      await removeAdmin(email);
+      toast.success(`${email} অ্যাডমিন থেকে সরানো হয়েছে।`);
+      setConfirmRemoveAdmin(null);
+      await refreshAdmins();
+    } catch (err) { toast.error(friendlyError(err)); }
+    finally { setAdminBusy(false); }
+  }
+  const adminCandidates = useMemo(() => {
+    const q = adminSearch.trim();
+    if (!q) return [];
+    const qLower = q.toLowerCase();
+    const qDigits = digitsOnly(q);
+    const seen = new Set<string>();
+    return apps.filter((a) => {
+      if (!a.email || seen.has(a.email.toLowerCase())) return false;
+      const hit = a.name.includes(q) || a.email.toLowerCase().includes(qLower) ||
+        (qDigits && digitsOnly(a.mobile).includes(qDigits));
+      if (hit) seen.add(a.email.toLowerCase());
+      return hit;
+    }).slice(0, 8);
+  }, [apps, adminSearch]);
   function persistDeleted(next: Record<string, string>) {
     setDeleted(next);
     try { localStorage.setItem("itclub_deleted_apps", JSON.stringify(next)); } catch {}
@@ -495,6 +554,108 @@ export default function AdminPage() {
                 <div className="l">{t(STR.admin.countRejected)}</div>
               </div>
             </div>
+
+            {/* Admin management — allowlist by Gmail, no passwords collected. */}
+            <Card className="mb-4">
+              <CardContent className="pt-4">
+                <h3 className="flex items-center gap-2 text-lg font-bold">
+                  <FaUserShield className="h-5 w-5 text-[#1b3a9b]" /> অ্যাডমিন ব্যবস্থাপনা
+                </h3>
+                <p className="mt-1 text-sm font-semibold text-neutral-600">
+                  যিনি অ্যাডমিন হবেন তিনি নিজের Gmail দিয়ে রেজিস্ট্রেশন/লগইন করবেন। এখানে তার Gmail যোগ করলেই তিনি অ্যাডমিন ড্যাশবোর্ড পাবেন। পাসওয়ার্ড নেওয়ার দরকার নেই।
+                </p>
+
+                <div className="mt-4 space-y-2">
+                  {admins.length === 0 ? (
+                    <p className="rounded-xl border bg-white p-4 text-center font-semibold text-neutral-600">অ্যাডমিন তালিকা লোড হচ্ছে…</p>
+                  ) : admins.map((a) => {
+                    const isMe = a.email.toLowerCase() === myEmail;
+                    return (
+                      <div key={a.email} className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-3">
+                        <FaUserShield className="h-5 w-5 shrink-0 text-[#009444]" />
+                        <div className="min-w-0 flex-1">
+                          <p className="break-all font-bold">{a.email}{isMe ? " (আপনি)" : ""}</p>
+                        </div>
+                        {confirmRemoveAdmin === a.email ? (
+                          <>
+                            <span className="font-bold text-red-700">সত্যি সরাবেন?</span>
+                            <Button size="sm" variant="destructive" disabled={adminBusy} onClick={() => void onRemoveAdmin(a.email)}>
+                              <Check className="h-4 w-4" /> হ্যাঁ, সরান
+                            </Button>
+                            <Button size="sm" variant="outline" disabled={adminBusy} onClick={() => setConfirmRemoveAdmin(null)}>
+                              <X className="h-4 w-4" /> বাতিল
+                            </Button>
+                          </>
+                        ) : (
+                          <Button size="sm" variant="outline" disabled={isMe || adminBusy}
+                            title={isMe ? "নিজেকে সরানো যাবে না" : undefined}
+                            onClick={() => setConfirmRemoveAdmin(a.email)}>
+                            <FaUserMinus className="h-4 w-4" /> সরান
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-5">
+                  <Label htmlFor="adm-search">আবেদনকারী খুঁজুন (নাম / মোবাইল / Gmail)</Label>
+                  <div className="relative mt-1">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+                    <Input id="adm-search" value={adminSearch} onChange={(e) => setAdminSearch(e.target.value)}
+                      placeholder="নাম, মোবাইল নম্বর বা Gmail লিখুন" className="pl-9" />
+                  </div>
+                  {adminSearch.trim() && adminCandidates.length === 0 && (
+                    <p className="mt-2 text-sm font-semibold text-neutral-600">এই খোঁজে কোনো আবেদনকারী পাওয়া যায়নি।</p>
+                  )}
+                  <div className="mt-3 space-y-2">
+                    {adminCandidates.map((a) => {
+                      const already = adminEmails.has(a.email.toLowerCase());
+                      return (
+                        <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold">{a.name}</p>
+                            <p className="break-all text-sm font-semibold text-neutral-600">{a.email} • {num(a.mobile)}</p>
+                          </div>
+                          {already ? (
+                            <span className="rounded-full bg-[#e8f5e9] px-4 py-2 font-extrabold text-[#007a38]">ইতিমধ্যে অ্যাডমিন</span>
+                          ) : confirmMakeAdmin?.id === a.id ? (
+                            <>
+                              <span className="font-bold text-[#1b3a9b]">আপনি কি সত্যি ইনাকে অ্যাডমিন করতে চান?</span>
+                              <Button size="sm" className="bg-[#009444] font-extrabold hover:bg-[#007a38]" disabled={adminBusy}
+                                onClick={() => void onAddAdmin(a.email)}>
+                                <Check className="h-4 w-4" /> হ্যাঁ, অ্যাডমিন করুন
+                              </Button>
+                              <Button size="sm" variant="outline" disabled={adminBusy} onClick={() => setConfirmMakeAdmin(null)}>
+                                <X className="h-4 w-4" /> বাতিল
+                              </Button>
+                            </>
+                          ) : (
+                            <Button size="sm" variant="outline" disabled={adminBusy} onClick={() => setConfirmMakeAdmin(a)}>
+                              <Check className="h-4 w-4" /> অ্যাডমিন করুন
+                            </Button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-end gap-3">
+                  <div className="min-w-[240px] flex-1">
+                    <Label htmlFor="adm-email">অথবা সরাসরি Gmail বসিয়ে অ্যাডমিন যোগ করুন</Label>
+                    <Input id="adm-email" type="email" value={newAdminEmail}
+                      onChange={(e) => setNewAdminEmail(e.target.value)}
+                      placeholder="example@gmail.com" autoComplete="off" className="mt-1"
+                      onKeyDown={(e) => { if (e.key === "Enter") void onAddAdmin(newAdminEmail); }} />
+                  </div>
+                  <Button className="min-h-[56px] bg-[#1b3a9b] px-7 font-extrabold hover:bg-[#142a75]"
+                    disabled={adminBusy} onClick={() => void onAddAdmin(newAdminEmail)}>
+                    <FaUserPlus className="h-4 w-4" /> {adminBusy ? "অপেক্ষা করুন…" : "অ্যাডমিন যোগ করুন"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Cancel requests from applicants — admin confirms or dismisses. */}
             {cancelRequests.length > 0 && (

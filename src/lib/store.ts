@@ -463,6 +463,47 @@ export async function isCurrentUserAdmin(): Promise<boolean> {
   return !error && Boolean(rows?.length);
 }
 
+// --- Admin management (allowlist) -----------------------------------------
+// Admins are added by Gmail only — the person registers/logs in with
+// that Gmail themselves, no password is ever collected. RLS must allow
+// admins to insert/delete on public.admins (see schema policies).
+export interface AdminEntry {
+  email: string;
+  createdAt: string;
+}
+
+export async function fetchAdmins(): Promise<AdminEntry[]> {
+  const { data, error } = await getSupabase()
+    .from("admins")
+    .select("email, created_at")
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map((r) => ({ email: r.email, createdAt: r.created_at }));
+}
+
+export async function addAdmin(email: string): Promise<AdminEntry> {
+  const clean = email.trim().toLowerCase();
+  const { data, error } = await getSupabase()
+    .from("admins")
+    .insert({ email: clean })
+    .select("email, created_at")
+    .single();
+  if (error) throw error;
+  return { email: data.email, createdAt: data.created_at };
+}
+
+export async function removeAdmin(email: string): Promise<void> {
+  const { data } = await getSupabase().auth.getUser();
+  const mine = data.user?.email?.toLowerCase();
+  if (mine && mine === email.trim().toLowerCase())
+    throw new Error("নিজেকে অ্যাডমিন থেকে সরানো যাবে না।");
+  const { error } = await getSupabase()
+    .from("admins")
+    .delete()
+    .eq("email", email.trim().toLowerCase());
+  if (error) throw error;
+}
+
 // --- Session / auth state ------------------------------------------------
 export async function getCurrentUser() {
   const { data } = await getSupabase().auth.getUser();
@@ -535,6 +576,7 @@ export function friendlyError(err: unknown): string {
   if (lower.includes("password should be"))
     return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
   if (lower.includes("duplicate") || lower.includes("unique")) {
+    if (lower.includes("admins")) return "এই Gmail আগেই অ্যাডমিন করা আছে।";
     if (lower.includes("trx")) return "এই TrxID দিয়ে আগেই আবেদন করা হয়েছে।";
     if (lower.includes("mobile")) return "এই মোবাইল নম্বর দিয়ে আগেই আবেদন করা হয়েছে।";
     if (lower.includes("user")) return "আপনার অ্যাকাউন্ট থেকে আগেই আবেদন করা হয়েছে। স্ট্যাটাস পেজে দেখুন।";
