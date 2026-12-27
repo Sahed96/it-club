@@ -28,6 +28,7 @@ export const STR = {
     apply: L("আবেদন করুন", "Apply"),
     status: L("আমার স্ট্যাটাস", "My Status"),
     admin: L("লগইন", "Login"),
+    dashboard: L("ড্যাশবোর্ড", "Dashboard"),
     brand: L("আইটি ক্লাব", "IT Club"),
   },
   common: {

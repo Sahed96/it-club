@@ -2,21 +2,26 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { FaTachometerAlt } from "react-icons/fa";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS } from "@/components/top-nav";
+import { NAV_ITEMS, useNavAuth } from "@/components/top-nav";
 import { STR, useLang } from "@/lib/i18n";
 import { resolveDashboardHref } from "@/lib/store";
 
 // Mobile bottom navigation: a full-width sticky bar (Bootstrap-style),
 // four equal tabs with icon + label, nothing squeezed. The active tab
-// gets a soft navy pill behind its icon. PC uses the top navigation.
+// gets a soft navy pill behind its icon. When logged in, the last tab
+// becomes a green ড্যাশবোর্ড button instead of লগইন. PC uses top nav.
 export default function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useLang();
+  const { loggedIn, dashboardHref } = useNavAuth();
   const activeIndex = Math.max(
     0,
-    NAV_ITEMS.findIndex(({ href }) => pathname === href),
+    NAV_ITEMS.findIndex(({ href, key }) =>
+      pathname === (key === "admin" && loggedIn ? dashboardHref : href),
+    ),
   );
 
   return (
@@ -29,16 +34,19 @@ export default function BottomNav() {
         {NAV_ITEMS.map(({ href, key, icon: Icon }, i) => {
           const active = i === activeIndex;
           const isStatus = key === "status";
+          const showDashboard = key === "admin" && loggedIn;
+          const itemHref = showDashboard ? dashboardHref : href;
+          const ItemIcon = showDashboard ? FaTachometerAlt : Icon;
           return (
             <Link
               key={href}
-              href={href}
+              href={itemHref}
               aria-current={active ? "page" : undefined}
               onClick={
-                isStatus
+                isStatus || showDashboard
                   ? (e) => {
                       e.preventDefault();
-                      void resolveDashboardHref().then((href) => router.push(href));
+                      void resolveDashboardHref().then((h) => router.push(h));
                     }
                   : undefined
               }
@@ -47,22 +55,26 @@ export default function BottomNav() {
               <span
                 className={cn(
                   "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                  active
-                    ? "bg-[#1b3a9b] text-white"
-                    : "text-slate-500 dark:text-slate-400",
+                  showDashboard
+                    ? "bg-[#009444] text-white"
+                    : active
+                      ? "bg-[#1b3a9b] text-white"
+                      : "text-slate-500 dark:text-slate-400",
                 )}
               >
-                <Icon className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
+                <ItemIcon className="h-[22px] w-[22px]" aria-hidden />
               </span>
               <span
                 className={cn(
                   "text-[11px] leading-tight font-bold whitespace-nowrap",
-                  active
-                    ? "text-[#1b3a9b] dark:text-[#9db1e8]"
-                    : "text-slate-500 dark:text-slate-400",
+                  showDashboard
+                    ? "text-[#009444]"
+                    : active
+                      ? "text-[#1b3a9b] dark:text-[#9db1e8]"
+                      : "text-slate-500 dark:text-slate-400",
                 )}
               >
-                {t(STR.nav[key])}
+                {showDashboard ? t(STR.nav.dashboard) : t(STR.nav[key])}
               </span>
             </Link>
           );
