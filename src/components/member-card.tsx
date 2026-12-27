@@ -204,7 +204,7 @@ export default function MemberCard({
                 </Button>
               }
             />
-            <DialogContent className="max-h-[85vh] overflow-y-auto">
+            <DialogContent className="modal-wide">
               <DialogHeader>
                 <DialogTitle>
                   {app.name} — <span className="num-latin">{app.id}</span>
@@ -290,7 +290,7 @@ export default function MemberCard({
           </p>
         )}
         <Dialog open={editOpen} onOpenChange={setEditOpen}>
-          <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogContent className="modal-wide">
             <DialogHeader><DialogTitle>তথ্য সম্পাদনা — {app.name}</DialogTitle></DialogHeader>
             <div className="form-pair-grid grid gap-6 sm:grid-cols-2">
               {editField("নাম", "name")}
@@ -312,7 +312,7 @@ export default function MemberCard({
           </DialogContent>
         </Dialog>
         <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-          <DialogContent className="max-w-[420px]">
+          <DialogContent className="modal-sm">
             <DialogHeader><DialogTitle>মুছে ফেলবেন?</DialogTitle></DialogHeader>
             <p className="text-[15px] leading-relaxed text-neutral-700">
               {app.name}-এর আবেদন মুছে ফেলা হবে। সঙ্গে সঙ্গে চিরতরে যাবে না —

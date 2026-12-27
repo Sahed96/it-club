@@ -2370,3 +2370,141 @@ label.check-label:has([data-slot="checkbox"][data-checked]){
   label.check-label{padding:13px 15px;font-size:15.5px;gap:12px}
   [data-slot="checkbox"]{width:25px;height:25px}
 }
+
+/* ===== Admin modal centred, sidebar equal, badge colours,
+   download buttons inside their card =====
+   Modal: DialogContent relied on layered Tailwind fixed/top/left/
+   translate/max-w utilities; the zoom-in animation also animates
+   transform, which fought the -50%,-50% centring and left modals
+   off-centre or squeezed to sm:max-w-sm. Semantic unlayered rules
+   pin true viewport centring, a roomy width (wide for details/edit,
+   small for confirm), fade-only animation so transform never moves.
+   Sidebar: every nav button now one fixed height with the same icon
+   box, label line and count pill on one parallel line; each section
+   icon gets its own palette gradient. Status badges get unlayered
+   colours (Tailwind tints were unreliable against the reset).
+   Download: the three export buttons moved inside the download card
+   and sit in one equal 3-column row, stacked full-width on phones. */
+[data-slot="dialog-overlay"]{
+  position:fixed;inset:0;z-index:60;
+}
+@keyframes modal-fade-in{from{opacity:0}to{opacity:1}}
+[data-slot="dialog-content"]{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  z-index:61;margin:0;box-sizing:border-box;
+  width:calc(100vw - 32px);max-width:560px;
+  max-height:calc(100dvh - 32px);overflow-y:auto;
+  background:#fff;
+  animation:modal-fade-in .18s ease-out;
+}
+[data-slot="dialog-content"].modal-wide{max-width:660px}
+[data-slot="dialog-content"].modal-sm{max-width:440px}
+[data-slot="dialog-content"] [data-slot="dialog-close"]{
+  position:absolute;top:14px;right:14px;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+[data-slot="dialog-header"]{display:flex;flex-direction:column;gap:10px;padding-right:48px}
+.modal-actions{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;
+  gap:14px;margin-top:8px;
+}
+.modal-actions>[data-slot="button"]{
+  flex:1 1 150px;min-height:52px;justify-content:center;text-align:center;
+}
+@media(max-width:640px){
+  [data-slot="dialog-content"]{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+  .modal-actions{flex-direction:column-reverse;align-items:stretch}
+  .modal-actions>[data-slot="button"]{flex:none;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-slot="dialog-content"]{animation:none}
+}
+/* Sidebar: equal buttons, parallel icon/label/count, coloured icons */
+.admin-shell{align-items:start}
+.admin-sidebar{box-sizing:border-box;width:100%}
+.admin-nav{display:flex;flex-direction:column;gap:10px}
+.admin-nav-btn{
+  display:flex;align-items:center;gap:14px;
+  width:100%;height:62px;min-height:62px;box-sizing:border-box;
+  padding:10px 14px;text-align:left;
+}
+.admin-nav-btn .icon-badge{
+  width:40px;height:40px;flex:0 0 40px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;
+}
+.admin-nav-btn .icon-badge svg{display:block;width:19px;height:19px}
+.admin-nav-btn--summary .icon-badge{background:linear-gradient(135deg,#1b3a9b,#0072bc);box-shadow:0 6px 16px rgba(0,114,188,.32)}
+.admin-nav-btn--apps .icon-badge{background:linear-gradient(135deg,#f5b800,#ffc107);color:#7c2d12;box-shadow:0 6px 16px rgba(245,184,0,.38)}
+.admin-nav-btn--admins .icon-badge{background:linear-gradient(135deg,#009444,#00b35c);box-shadow:0 6px 16px rgba(0,148,68,.32)}
+.admin-nav-btn--download .icon-badge{background:linear-gradient(135deg,#0072bc,#38bdf8);box-shadow:0 6px 16px rgba(0,114,188,.32)}
+.admin-nav-btn--deleted .icon-badge{background:linear-gradient(135deg,#e30613,#ff4d4d);box-shadow:0 6px 16px rgba(227,6,19,.30)}
+.admin-nav-btn.active .icon-badge{background:rgba(255,255,255,.24);color:#fff;box-shadow:none}
+.admin-nav-label{
+  flex:1;min-width:0;display:flex;align-items:center;
+  line-height:1.3;padding-top:1px;
+}
+.admin-nav-count{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-width:36px;height:30px;box-sizing:border-box;
+  padding:2px 10px;border-radius:999px;
+  font-size:14px;font-weight:800;line-height:1;text-align:center;
+}
+.admin-nav-count--apps{background:#ffc107;color:#3a2c00}
+.admin-nav-count--deleted{background:#e30613;color:#fff}
+.admin-nav-btn.active .admin-nav-count--apps{background:#ffc107;color:#3a2c00}
+.admin-nav-btn.active .admin-nav-count--deleted{background:#fff;color:#c81e1e}
+@media(max-width:900px){
+  .admin-nav{flex-direction:row;flex-wrap:nowrap}
+  .admin-nav-btn{
+    width:auto;flex:0 0 auto;height:52px;min-height:52px;
+    padding:8px 16px;gap:10px;justify-content:center;
+  }
+  .admin-nav-btn .icon-badge{width:32px;height:32px;flex-basis:32px}
+  .admin-nav-btn .icon-badge svg{width:15px;height:15px}
+  .admin-nav-label{flex:none;white-space:nowrap}
+  .admin-nav-count{min-width:30px;height:26px;padding:2px 8px;font-size:12.5px}
+}
+/* Status badges: clear palette colour per status, dot + label parallel */
+.status-badge{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:34px;padding:6px 14px;border-radius:999px;border:1.5px solid transparent;
+  font-size:14px;font-weight:800;line-height:1.4;white-space:nowrap;
+}
+.status-badge::before{
+  content:"";width:9px;height:9px;border-radius:50%;
+  background:currentColor;flex:none;
+}
+.status-badge[data-status="pending"]{background:#fff3cd;color:#7a5b00;border-color:#ffe082}
+.status-badge[data-status="verifying"]{background:#e1f0fb;color:#0b4d8a;border-color:#a9d3f5}
+.status-badge[data-status="approved"]{background:#d9f2e3;color:#0b6b34;border-color:#8fd6ab}
+.status-badge[data-status="rejected"]{background:#fde3e5;color:#a30d18;border-color:#f5aeb4}
+.member-no-badge{background:#1b3a9b;color:#fff;border:1.5px solid #1b3a9b}
+/* Download card: buttons inside, one equal row */
+.admin-download-note{
+  margin-top:10px;font-size:16px;font-weight:600;
+  line-height:1.7;color:#475569;
+}
+.admin-download-card .admin-export-bar{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;margin:22px 0 4px;
+}
+.admin-download-card .export-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:56px;box-sizing:border-box;
+  padding:12px 16px;border-radius:12px;
+  font-size:16px;font-weight:800;line-height:1.35;text-align:center;
+  white-space:nowrap;
+}
+.admin-download-card .export-btn svg{width:19px;height:19px;flex:none}
+.admin-download-card .export-btn--csv{background:#e8f7ee;color:#0b6b34;border:1.5px solid #8fd6ab}
+.admin-download-card .export-btn--csv:hover{background:#d9f2e3;color:#0b6b34}
+.admin-download-card .export-btn--excel{background:#009444;color:#fff;border:1.5px solid #009444}
+.admin-download-card .export-btn--excel:hover{background:#007a38;color:#fff}
+.admin-download-card .export-btn--zip{background:#1b3a9b;color:#fff;border:1.5px solid #1b3a9b}
+.admin-download-card .export-btn--zip:hover{background:#142a75;color:#fff}
+@media(max-width:767px){
+  .admin-download-card .admin-export-bar{grid-template-columns:1fr;gap:12px;margin-top:18px}
+  .admin-download-card .export-btn{width:100%;min-height:54px}
+}

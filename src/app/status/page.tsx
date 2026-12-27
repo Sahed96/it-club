@@ -374,7 +374,7 @@ export default function StatusPage() {
                     </Button>
                   </p>
                   <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
-                    <DialogContent className="max-w-[420px]">
+                    <DialogContent className="modal-sm">
                       <DialogHeader>
                         <DialogTitle>{t(STR.status.cancelTitle)}</DialogTitle>
                       </DialogHeader>

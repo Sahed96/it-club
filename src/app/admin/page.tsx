@@ -576,12 +576,12 @@ export default function AdminPage() {
                   { key: "deleted", label: "মুছে ফেলা", icon: FaTrashAlt, badge: deletedCount || undefined },
                 ] as const).map((item) => (
                   <button key={item.key} type="button" aria-pressed={section === item.key}
-                    className={section === item.key ? "admin-nav-btn active" : "admin-nav-btn"}
+                    className={`admin-nav-btn admin-nav-btn--${item.key}${section === item.key ? " active" : ""}`}
                     onClick={() => setSection(item.key)}>
                     <span className="icon-badge"><item.icon /></span>
                     <span className="admin-nav-label">{item.label}</span>
                     {"badge" in item && item.badge !== undefined && (
-                      <span className="admin-nav-count">{num(item.badge)}</span>
+                      <span className={`admin-nav-count admin-nav-count--${item.key}`}>{num(item.badge)}</span>
                     )}
                   </button>
                 ))}
@@ -900,25 +900,25 @@ export default function AdminPage() {
 
             </>)}
 
-            {section === "download" && (<>
-              <Card className="mb-4"><CardContent className="pt-4">
+            {section === "download" && (
+              <Card className="admin-download-card"><CardContent className="pt-4">
                 <h3 className="flex items-center gap-2 text-lg font-bold">
                   <span className="icon-badge icon-badge--light"><FaDownload /></span> তথ্য ডাউনলোড
                 </h3>
-                <p className="mt-2 font-semibold text-neutral-600">সব আবেদনকারীর তথ্য CSV বা Excel-এ, আর ছবিসহ পুরো তথ্য ZIP ফাইলে ডাউনলোড করুন।</p>
+                <p className="admin-download-note">সব আবেদনকারীর তথ্য CSV বা Excel-এ, আর ছবিসহ পুরো তথ্য ZIP ফাইলে ডাউনলোড করুন।</p>
+                <div className="admin-export-bar">
+                  <Button variant="outline" className="export-btn export-btn--csv" disabled={exporting} onClick={() => void onExport("csv")}>
+                    <FaFileCsv className="h-4 w-4" /> CSV ডাউনলোড
+                  </Button>
+                  <Button variant="outline" className="export-btn export-btn--excel" disabled={exporting} onClick={() => void onExport("excel")}>
+                    <FaFileExcel className="h-4 w-4" /> Excel ডাউনলোড
+                  </Button>
+                  <Button variant="outline" className="export-btn export-btn--zip" disabled={exporting} onClick={() => void onExport("zip")}>
+                    <FaFileArchive className="h-4 w-4" /> {exporting ? "তৈরি হচ্ছে…" : "ZIP (ছবিসহ)"}
+                  </Button>
+                </div>
               </CardContent></Card>
-            <div className="admin-export-bar">
-              <Button variant="outline" disabled={exporting} onClick={() => void onExport("csv")}>
-                <FaFileCsv className="h-4 w-4" /> CSV ডাউনলোড
-              </Button>
-              <Button variant="outline" disabled={exporting} onClick={() => void onExport("excel")}>
-                <FaFileExcel className="h-4 w-4" /> Excel ডাউনলোড
-              </Button>
-              <Button variant="outline" disabled={exporting} onClick={() => void onExport("zip")}>
-                <FaFileArchive className="h-4 w-4" /> {exporting ? "তৈরি হচ্ছে…" : "ZIP (ছবিসহ)"}
-              </Button>
-            </div>
-            </>)}
+            )}
 
             {(section === "apps" || section === "deleted") && (<>
               {section === "deleted" && (

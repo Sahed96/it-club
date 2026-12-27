@@ -21,7 +21,7 @@ export default function StatusBadge({
 }) {
   const { t } = useLang();
   return (
-    <Badge className={cn("font-bold", STATUS_CLASS[status])}>
+    <Badge data-status={status} className={cn("status-badge font-bold", STATUS_CLASS[status])}>
       {user ? t(STR.statusLabelUser[status]) : STATUS_LABELS[status]}
     </Badge>
   );
