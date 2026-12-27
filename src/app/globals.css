@@ -729,3 +729,6 @@ main{padding-bottom:0!important}
 .footer-icon{background:#1b3a9b;color:#fff;border-radius:50%;padding:6px;font-size:26px;margin-right:10px}
 
 @media(max-width:760px){.footer-text{text-align:center}}
+@media(max-width:760px){.footer-text{text-align:left}}
+.footer-text p{display:flex;align-items:center;gap:0}
+.footer-icon{flex:0 0 auto}
