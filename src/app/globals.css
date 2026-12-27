@@ -2508,3 +2508,206 @@ label.check-label:has([data-slot="checkbox"][data-checked]){
   .admin-download-card .admin-export-bar{grid-template-columns:1fr;gap:12px;margin-top:18px}
   .admin-download-card .export-btn{width:100%;min-height:54px}
 }
+
+/* ===== Overall alignment pass: parallel controls, less empty card
+   space, larger readable text, mobile rhythm =====
+   Measured root causes: (1) the generic div:has(label):has(control)
+   flex rule outranked .form-pair-grid>div, so admin manual-entry and
+   member-edit pairs lost their shared subgrid rows and a dropdown
+   could sit a few px above or below the input beside it; (2) admin
+   cards carried padding on both Card and CardContent (24 + 28px),
+   leaving a large empty frame; (3) hint, badge and small text sat
+   below a comfortable Bengali reading size. This final unlayered
+   layer pins one control box, shared label and control baselines,
+   single-layer card padding and a readable text floor everywhere. */
+
+/* One exact control box: input and dropdown share height, border,
+   radius, font and vertical centre, so neighbours are parallel. */
+input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+[data-slot="input"],[data-slot="select-trigger"]{
+  box-sizing:border-box;height:56px;min-height:56px;margin:0;
+  padding:0 18px;border:1.5px solid #b9d4f2;border-radius:12px;
+  background:#fff;color:#1e293b;font:inherit;font-size:18px;
+  font-weight:600;line-height:1.45;vertical-align:top;
+}
+[data-slot="select-trigger"]{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding-right:16px;text-align:left;cursor:pointer;
+}
+[data-slot="select-value"]{
+  display:flex;align-items:center;min-width:0;flex:1;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.45;
+}
+[data-slot="select-trigger"]>svg{
+  width:18px;height:18px;flex:none;color:#1b3a9b;
+}
+[data-slot="select-trigger"][data-placeholder]{color:#64748b;font-weight:600}
+input::placeholder,textarea::placeholder{
+  font-size:17px;font-weight:600;color:#64748b;opacity:1;
+}
+textarea{
+  box-sizing:border-box;min-height:112px;margin:0;padding:16px 18px;
+  font:inherit;font-size:18px;font-weight:600;line-height:1.6;
+}
+[data-slot="select-content"]{padding:8px;border-radius:14px}
+[data-slot="select-item"]{
+  min-height:52px;padding:12px 44px 12px 18px;
+  font-size:17.5px;font-weight:600;line-height:1.45;
+}
+label,[data-slot="label"]{
+  display:flex;align-items:center;gap:10px;
+  margin:0 0 10px;font-size:18px;font-weight:800;
+  line-height:1.45;color:#1e293b;
+}
+.hint{font-size:15px;font-weight:600;line-height:1.6;color:#475569}
+.err{font-size:15.5px;font-weight:700;line-height:1.55;color:#c40000}
+.field>.hint:empty,.field>.err:empty,
+.auth-field>.hint:empty,.auth-field>.err:empty{
+  min-height:0;margin-top:0;
+}
+main input,main [data-slot="select-trigger"],main textarea{
+  scroll-margin-top:104px;
+}
+
+/* Shared subgrid rows restored with enough specificity to beat the
+   generic flex wrapper rule. Both labels bottom-align, both controls
+   start and end on the same line even when one label wraps. */
+main .fgrid>.field,main .form-pair-grid>div{
+  display:grid;grid-template-rows:subgrid;align-self:stretch;
+  align-content:start;min-width:0;
+}
+main .fgrid>.field{grid-row:span 4}
+main .form-pair-grid>div{grid-row:span 2}
+main .fgrid>.field>label,main .form-pair-grid>div>label{
+  align-self:end;margin:0 0 10px;
+}
+main .fgrid>.field>[data-slot="input"],
+main .fgrid>.field>[data-slot="select-trigger"],
+main .form-pair-grid>div>[data-slot="input"],
+main .form-pair-grid>div>[data-slot="select-trigger"]{
+  align-self:start;width:100%;margin:0;
+}
+main .form-pair-grid>div>[data-slot="input"],
+main .form-pair-grid>div>[data-slot="select-trigger"]{margin-bottom:24px}
+@media(min-width:641px){
+  main .form-pair-grid>div:last-child:nth-child(odd){grid-column:1/-1}
+}
+
+/* Admin search and filter: one grid, identical label row, identical
+   56px control row. Add-admin input and button share one baseline. */
+.admin-toolbar{
+  display:grid;grid-template-columns:minmax(0,1fr) 240px;
+  align-items:end;gap:16px;margin-bottom:20px;
+}
+.admin-search,.admin-filter{min-width:0}
+.admin-search>label,.admin-filter>label{
+  display:flex;align-items:flex-end;min-height:27px;margin:0 0 10px;
+}
+.admin-search-box{position:relative;width:100%;height:56px}
+.admin-search-box>[data-slot="input"]{width:100%;height:56px}
+.admin-filter [data-slot="select-trigger"]{width:100%;height:56px}
+.admin-candidate-search{margin-top:0}
+.admin-add-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;gap:14px;
+}
+.admin-add-row>div{min-width:0}
+.admin-add-row label{margin:0 0 10px}
+.admin-add-row [data-slot="input"]{width:100%;margin:0}
+.admin-add-row>[data-slot="button"]{
+  height:56px;min-height:56px;align-self:end;white-space:nowrap;
+}
+.auth-field{width:100%;align-self:stretch}
+.auth-field>[data-slot="input"],
+.auth-field>[data-slot="select-trigger"]{width:100%;margin:0}
+
+/* Single-layer card padding: no double frame, no wasted empty ring.
+   Equal-height grids stretch and actions settle on one bottom line. */
+.admin-main [data-slot="card"]{padding:0}
+.admin-main [data-slot="card-content"]{padding:24px}
+.group{padding:24px;margin-top:18px}
+.section{padding:34px 0}
+.section .sub{margin-bottom:20px;font-size:17.5px}
+.home-stats{margin-top:28px;align-items:stretch}
+.stat2{height:100%;padding:18px}
+.stat-grid{align-items:stretch;gap:16px}
+.stat-card{
+  height:100%;box-sizing:border-box;padding:18px 14px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;
+}
+.member-grid{align-items:stretch}
+.member-card{height:100%;box-sizing:border-box;padding:20px}
+.member-card>[data-slot="card-content"]{
+  display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:0;
+}
+.member-card .member-actions{margin-top:auto;padding-top:18px}
+.goal-card{padding:20px}
+.how-card{height:100%;box-sizing:border-box;padding:22px 18px}
+.how-card [data-slot="card-content"]{
+  display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:0;
+}
+.fee-card{padding:20px 12px}
+.contact-card{padding:18px 22px}
+.login-form{padding:30px 34px}
+.login-art{padding:20px}
+.nf-wrap{padding:36px 0 48px}
+.nf-card{padding:40px 34px 38px}
+
+/* Readable text floor: small supporting text moves up one step and
+   gains weight or colour where it was easy to miss. */
+body{font-size:17px;line-height:1.65}
+.text-sm{font-size:16px;line-height:1.65}
+.text-xs{font-size:14.5px;line-height:1.55}
+.goal-card p,.how-card p{font-size:16px;line-height:1.65}
+.goal-card h3,.how-card h3{font-size:18.5px;line-height:1.45}
+.fee-label{font-size:16.5px;font-weight:800;line-height:1.5}
+.fee-note{font-size:16.5px;line-height:1.7}
+.contact-card-hint{font-size:14.5px}
+.member-card dl{font-size:16px;line-height:1.65}
+.member-badges [data-slot="badge"],.member-no-badge,
+.status-badge{font-size:14.5px}
+.login-pill{font-size:15px}
+.pw-label,.pw-check{font-size:15.5px}
+[data-slot="dialog-content"]{font-size:16.5px;line-height:1.7}
+[data-slot="button"]{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:10px;line-height:1.35;text-align:center;
+}
+[data-slot="button"] svg{display:block;flex:none}
+
+/* Mobile: controls stay 56px and full width, pairs stack cleanly,
+   cards keep breathing room without eating a whole screen. */
+@media(max-width:767px){
+  body{font-size:16.5px}
+  .section{padding:26px 0}
+  .section .sub{margin-bottom:16px;font-size:16.5px}
+  .group{padding:20px 16px}
+  .admin-main [data-slot="card-content"]{padding:20px 16px}
+  .admin-toolbar{grid-template-columns:1fr;gap:16px}
+  .admin-filter{width:100%}
+  .admin-add-row{grid-template-columns:1fr;gap:14px}
+  .admin-add-row>[data-slot="button"]{width:100%}
+  main .form-pair-grid{grid-template-columns:1fr}
+  main .form-pair-grid>div>[data-slot="input"],
+  main .form-pair-grid>div>[data-slot="select-trigger"]{margin-bottom:20px}
+  .login-form{padding:24px 18px 26px}
+  .login-art{padding:18px 16px 6px}
+  .member-card{padding:18px}
+  .contact-card{padding:16px 18px}
+  .nf-wrap{padding:28px 0 40px}
+  .nf-card{padding:32px 20px 30px}
+  main input,main [data-slot="select-trigger"],main textarea{
+    scroll-margin-top:20px;
+  }
+}
+@media(max-width:640px){
+  .goal-card{padding:16px}
+  .goal-card p,.how-card p{font-size:15px;line-height:1.6}
+  .goal-card h3,.how-card h3{font-size:16.5px}
+  .how-card{padding:18px 12px}
+  .fee-card{padding:16px 8px}
+  .fee-label{font-size:15px}
+  .stat2{padding:16px 8px}
+  .member-actions{gap:10px}
+}
