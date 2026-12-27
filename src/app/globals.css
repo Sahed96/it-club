@@ -608,3 +608,9 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .contact .network{margin-top:8px;line-height:1.8}
 .contact .address{margin-top:14px;padding:14px 16px;line-height:1.7}
 .contact .founder{margin-top:10px;line-height:1.8;padding:0 12px}
+/* Browser audit fixes */
+.hero h1{line-height:1.35!important}
+.hero p{margin-top:14px}
+.goal-card span{padding-left:14px;padding-right:14px}
+.contact td a svg{margin-right:8px}
+.fee-total{word-spacing:4px}
