@@ -747,3 +747,6 @@ main{padding-bottom:0!important}
 
 .group+div button,.apply-actions button{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding-left:36px;padding-right:36px}
 .step-nav button{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding-left:38px;padding-right:38px}
+
+.apply-note{margin:26px auto 34px;max-width:760px;background:#fff8e1;border:1px solid #ffe082;border-radius:16px;padding:18px 22px;display:grid;gap:12px}
+.apply-note p{display:flex;align-items:center;gap:12px;margin:0;font-size:16px;font-weight:700;color:#5d4037;line-height:1.7}

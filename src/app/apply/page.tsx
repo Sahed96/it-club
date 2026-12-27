@@ -611,14 +611,16 @@ export default function ApplyPage() {
         )}
       </div>
 
-      <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-neutral-600">
-        <FileText className="h-4 w-4" />
-        {t(STR.apply.feeLine)}
-      </p>
-      <p className="flex items-center justify-center gap-1.5 text-center text-sm text-neutral-600">
-        <Upload className="h-4 w-4" />
-        {t(STR.apply.compressNote)}
-      </p>
+      <div className="apply-note">
+        <p>
+          <FileText className="h-5 w-5 shrink-0" />
+          <span>{t(STR.apply.feeLine)}</span>
+        </p>
+        <p>
+          <Upload className="h-5 w-5 shrink-0" />
+          <span>{t(STR.apply.compressNote)}</span>
+        </p>
+      </div>
       </div>
 
     </>
