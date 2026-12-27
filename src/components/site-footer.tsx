@@ -34,6 +34,13 @@ export default function SiteFooter() {
           <a href="mailto:msarker558@gmail.com">msarker558@gmail.com</a>
         </p>
       </div>
+      <nav className="footer-links" aria-label="দ্রুত লিংক">
+        <p className="footer-links-title">দ্রুত লিংক</p>
+        <a href="/">হোম</a>
+        <a href="/apply">আবেদন করুন</a>
+        <a href="/status">আমার স্ট্যাটাস</a>
+        <a href="/admin">লগইন</a>
+      </nav>
     </footer>
   );
 }
