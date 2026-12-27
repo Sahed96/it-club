@@ -775,3 +775,5 @@ main{padding-bottom:0!important}
 .auth-title{display:flex;align-items:center;justify-content:center;gap:12px}
 
 @media(max-width:767px){.login-art{display:block!important;padding:18px 20px 6px}.login-art .lottie-box{max-width:150px;margin:0 auto}}
+button{letter-spacing:0}
+.auth-panel button,.step-nav button{margin-top:6px;margin-bottom:6px}
