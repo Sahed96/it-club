@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus, FaChartPie, FaClipboardList, FaDownload, FaExclamationTriangle, FaSyncAlt, FaHourglassHalf, FaSearchPlus, FaCheckCircle, FaTimesCircle, FaIdCard } from "react-icons/fa";
+import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus, FaChartPie, FaClipboardList, FaDownload, FaExclamationTriangle, FaSyncAlt, FaHourglassHalf, FaSearchPlus, FaCheckCircle, FaTimesCircle, FaIdCard, FaDatabase, FaImages } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -414,6 +414,17 @@ export default function AdminPage() {
     return c;
   }, [apps]);
 
+  // Database usage estimate from loaded rows (exact bytes live in the
+  // Supabase dashboard; this gives the admin a live at-a-glance view).
+  const dbUsage = useMemo(() => {
+    const rowBytes = apps.reduce((sum, a) => sum + new Blob([JSON.stringify(a)]).size, 0);
+    const photoCount = apps.reduce((sum, a) => sum + Object.values(a.photos).filter(Boolean).length, 0);
+    // Uploads are compressed to max 800px JPEG before storage.
+    const photoBytes = photoCount * 150 * 1024;
+    const lastActivity = apps.reduce((latest, a) => a.createdAt > latest ? a.createdAt : latest, "");
+    return { rowBytes, photoCount, photoBytes, lastActivity };
+  }, [apps]);
+
   const cancelRequests = useMemo(
     () => apps.filter((a) => a.cancelRequested),
     [apps],
@@ -647,6 +658,29 @@ export default function AdminPage() {
                 <div className="l">{t(STR.admin.countRejected)}</div>
               </div>
             </div>
+
+            <Card className="db-usage-card">
+              <CardContent className="pt-4">
+                <h3 className="db-usage-title"><FaDatabase /> ডাটাবেজের অবস্থা</h3>
+                <div className="db-usage-grid">
+                  <div className="db-usage-item">
+                    <div className="db-usage-head"><span><FaClipboardList /> আবেদনের তথ্য</span><strong>{appsLoaded ? `${num(apps.length)}টি আবেদন` : "—"}</strong></div>
+                    <div className="db-usage-bar"><span style={{ width: `${Math.max(1, Math.min(100, dbUsage.rowBytes / (500*1024*1024) * 100))}%` }} /></div>
+                    <p>আনুমানিক {(dbUsage.rowBytes/1024).toFixed(0)} KB / ফ্রি সীমা ৫০০ MB</p>
+                  </div>
+                  <div className="db-usage-item">
+                    <div className="db-usage-head"><span><FaImages /> ছবি ও কাগজপত্র</span><strong>{appsLoaded ? `${num(dbUsage.photoCount)}টি ফাইল` : "—"}</strong></div>
+                    <div className="db-usage-bar db-usage-bar--green"><span style={{ width: `${Math.max(1, Math.min(100, dbUsage.photoBytes / (1024*1024*1024) * 100))}%` }} /></div>
+                    <p>আনুমানিক {(dbUsage.photoBytes/(1024*1024)).toFixed(1)} MB / ফ্রি সীমা ১ GB</p>
+                  </div>
+                  <div className="db-usage-item">
+                    <div className="db-usage-head"><span><FaUserShield /> অ্যাডমিন</span><strong>{num(admins.length)} জন</strong></div>
+                    <p className="db-usage-note">সর্বশেষ আবেদন: {dbUsage.lastActivity ? new Date(dbUsage.lastActivity).toLocaleDateString("bn-BD") : "এখনো নেই"}</p>
+                    <p className="db-usage-note">ডাটাবেজ সচল রাখতে নিয়মিত স্বয়ংক্রিয় চেক চালু রাখা হয়েছে, যাতে ব্যবহার না হলেও বন্ধ (pause) না হয়।</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
             </>)}
 

@@ -3040,3 +3040,21 @@ body{font-size:17px;line-height:1.65}
     transform:translateY(1px);
   }
 }
+
+/* Admin database usage card (summary) */
+.db-usage-card{margin-top:20px}
+.db-usage-title{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:#1b3a9b;line-height:1.4}
+.db-usage-title svg{width:22px;height:22px;flex:none}
+.db-usage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px}
+.db-usage-item{background:#f4f9ff;border:1px solid #dbeafe;border-radius:16px;padding:18px;min-width:0}
+.db-usage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;color:#1e293b;line-height:1.45}
+.db-usage-head span{display:inline-flex;align-items:center;gap:8px}
+.db-usage-head svg{width:18px;height:18px;color:#0072bc;flex:none}
+.db-usage-head strong{color:#1b3a9b;white-space:nowrap}
+.db-usage-bar{height:12px;border-radius:999px;background:#dbeafe;overflow:hidden;margin:14px 0 10px}
+.db-usage-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0072bc,#1b3a9b)}
+.db-usage-bar--green{background:#d9f2e3}
+.db-usage-bar--green span{background:linear-gradient(90deg,#009444,#00b35c)}
+.db-usage-item p{font-size:15px;font-weight:600;color:#475569;line-height:1.65}
+.db-usage-note{margin-top:10px}
+@media(max-width:900px){.db-usage-grid{grid-template-columns:1fr}}
