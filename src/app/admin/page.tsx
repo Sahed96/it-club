@@ -568,7 +568,7 @@ export default function AdminPage() {
             </aside>
 
             <div className="admin-main">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="admin-welcome mb-5 flex flex-wrap items-center justify-between gap-3">
               <p className="font-bold text-neutral-700">
                 {appsError
                   ? "স্বাগতম, অ্যাডমিন"
@@ -576,7 +576,7 @@ export default function AdminPage() {
                     ? "স্বাগতম, অ্যাডমিন — আবেদন লোড হচ্ছে…"
                     : <>{t(STR.admin.welcome)} {num(counts.total)}{lang === "bn" ? "টি" : ""}</>}
               </p>
-              <Button variant="outline" size="sm" onClick={logout}>
+              <Button variant="outline" className="admin-logout-btn" onClick={logout}>
                 <LogOut className="h-4 w-4" /> {t(STR.admin.logout)}
               </Button>
             </div>
@@ -774,12 +774,11 @@ export default function AdminPage() {
             {/* Manual member entry — for members who submitted offline. */}
             <Card className="mb-4">
               <CardContent className="pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="admin-entry-head flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-lg font-bold">{t(STR.admin.entryTitle)}</h3>
                   <Button
-                    size="sm"
                     variant={entryOpen ? "outline" : "default"}
-                    className={entryOpen ? "" : "bg-[#1b3a9b] hover:bg-[#142a75]"}
+                    className={entryOpen ? "admin-entry-btn" : "admin-entry-btn bg-[#1b3a9b] hover:bg-[#142a75]"}
                     onClick={() => setEntryOpen((v) => !v)}
                   >
                     <Plus className="h-4 w-4" /> {t(STR.admin.entryToggle)}
@@ -905,23 +904,34 @@ export default function AdminPage() {
                   মুছে ফেলা আবেদন এখানে থাকে — ৩০ দিনের মধ্যে ফিরিয়ে আনা যাবে।
                 </p>
               )}
-            <div className="toolbar">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
-                <Input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t(STR.admin.searchPh)}
-                  className="pl-12"
-                />
+            <div className="toolbar admin-toolbar">
+              <div className="admin-search">
+                <Label htmlFor="admin-search-input">আবেদন খুঁজুন</Label>
+                <div className="admin-search-box">
+                  <Search className="admin-search-icon" />
+                  <Input
+                    id="admin-search-input"
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={t(STR.admin.searchPh)}
+                    className="admin-search-input"
+                  />
+                </div>
               </div>
+              <div className="admin-filter">
+                <Label htmlFor="admin-status-filter">স্ট্যাটাস ফিল্টার</Label>
               <Select
                 value={statusFilter}
                 onValueChange={(v) => setStatusFilter(v as "all" | ApplicationStatus)}
               >
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder={t(STR.admin.statusAll)} />
+                <SelectTrigger id="admin-status-filter" className="admin-filter-trigger">
+                  <SelectValue placeholder={t(STR.admin.statusAll)}>
+                    {(value: string) =>
+                      value === "all"
+                        ? t(STR.admin.statusAll)
+                        : t(STR.statusLabel[value as ApplicationStatus])}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">{t(STR.admin.statusAll)}</SelectItem>
@@ -931,6 +941,7 @@ export default function AdminPage() {
                   <SelectItem value="rejected">{t(STR.statusLabel.rejected)}</SelectItem>
                 </SelectContent>
               </Select>
+              </div>
             </div>
 
             {appsError ? (

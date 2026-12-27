@@ -142,7 +142,7 @@ export default function MemberCard({
           </div>
         </dl>
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="member-actions mt-4 flex flex-wrap">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
               render={
@@ -249,7 +249,7 @@ export default function MemberCard({
               {editField("পিতার নাম", "father")}
               {editField("মাতার নাম", "mother")}
             </div>
-            <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <div className="modal-actions mt-2 flex flex-wrap justify-end">
               <Button variant="outline" onClick={() => setEditOpen(false)}><X className="h-4 w-4" /> বাতিল</Button>
               <Button className="bg-[#1b3a9b] hover:bg-[#142a75]" onClick={() => { onEdit?.(app.id, draft); setEditOpen(false); }}>
                 <Check className="h-4 w-4" /> সংরক্ষণ করুন
@@ -264,7 +264,7 @@ export default function MemberCard({
               {app.name}-এর আবেদন মুছে ফেলা হবে। সঙ্গে সঙ্গে চিরতরে যাবে না —
               ৩০ দিন “মুছে ফেলা” তালিকায় থাকবে, চাইলে ফিরিয়ে আনতে পারবেন।
             </p>
-            <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <div className="modal-actions mt-2 flex flex-wrap justify-end">
               <Button variant="outline" onClick={() => setDeleteOpen(false)}><FaUndo className="h-4 w-4" /> না, থাকুক</Button>
               <Button variant="destructive" onClick={() => { onDelete?.(app.id); setDeleteOpen(false); }}>
                 <FaTrashAlt className="h-4 w-4" /> হ্যাঁ, মুছুন
