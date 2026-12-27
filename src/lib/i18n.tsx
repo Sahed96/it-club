@@ -236,7 +236,7 @@ export const STR = {
     countVerifying: L("যাচাই চলছে", "Verifying"),
     countApproved: L("অনুমোদিত", "Approved"),
     countRejected: L("বাতিল", "Rejected"),
-    searchPh: L("খুঁজুন: নাম, আবেদন আইডি, মোবাইল নম্বর বা TrxID", "Search: name, application ID, mobile number or TrxID"),
+    searchPh: L("নাম, আইডি, মোবাইল বা TrxID", "Name, ID, mobile or TrxID"),
     statusAll: L("সব স্ট্যাটাস", "All Statuses"),
     noResults: L("কোনো আবেদন পাওয়া যায়নি। খোঁজার শব্দ বা ছাঁকুনি বদলে দেখুন।", "No applications found. Try a different search or filter."),
     trxNote: L(

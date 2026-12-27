@@ -1276,3 +1276,23 @@ div:has(>[data-slot="button"]){gap:14px}
   .profile-actions>*{flex:1 1 160px;justify-content:center}
   .dash-actions>*{flex:1 1 160px;justify-content:center}
 }
+
+/* Admin search: icon pinned 18px from the left, text starts at 52px.
+   Final layer with !important — the generic input:not(...) padding rule
+   above outranks .admin-search-input, which reset padding-left to 18px
+   and put the placeholder under the icon (first word cut off). */
+.admin-search-box{position:relative;width:100%}
+.admin-search-box>.admin-search-icon,
+.admin-search .relative>svg{
+  position:absolute;left:18px!important;top:50%;
+  transform:translateY(-50%);
+  width:20px;height:20px;flex:none;
+  color:#64748b;pointer-events:none;z-index:1;
+}
+.admin-toolbar .admin-search-box>input.admin-search-input[data-slot="input"],
+#adm-search{
+  width:100%;box-sizing:border-box;
+  padding:12px 18px 12px 52px!important;
+}
+.admin-toolbar .admin-search-box>input.admin-search-input::placeholder,
+#adm-search::placeholder{font-size:17px;opacity:1}
