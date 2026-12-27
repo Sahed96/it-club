@@ -240,7 +240,7 @@ export default function MemberCard({
         <Dialog open={editOpen} onOpenChange={setEditOpen}>
           <DialogContent className="max-h-[85vh] overflow-y-auto">
             <DialogHeader><DialogTitle>তথ্য সম্পাদনা — {app.name}</DialogTitle></DialogHeader>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               {editField("নাম", "name")}
               {editField("মোবাইল", "mobile")}
               {editField("ইমেইল", "email")}

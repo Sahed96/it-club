@@ -782,7 +782,7 @@ export default function AdminPage() {
                     <p className="mb-3 text-sm font-semibold text-neutral-600">
                       {t(STR.admin.entryNote)}
                     </p>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-6 sm:grid-cols-2">
                       <div>
                         <Label htmlFor="en-name">{t(STR.admin.entryName)} *</Label>
                         <Input

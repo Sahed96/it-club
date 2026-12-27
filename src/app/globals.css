@@ -1166,3 +1166,26 @@ main .text-\[11px\]{font-size:12.5px!important}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Form geometry (Helpline parity): inputs/dropdowns radius 12px — not pill,
+   not extra-round. rounded-xl here resolves to 14px via --radius scaling,
+   so pin 12px explicitly. Unlayered to win over Tailwind utilities. */
+input,textarea,select,
+[data-slot="input"],[data-slot="select-trigger"],[data-slot="select-content"],
+.field input,.field select,.field textarea,
+.group input,.group textarea,.group select,
+.admin-toolbar input[type="text"].admin-search-input,.admin-filter-trigger,
+.dropzone{border-radius:12px}
+[data-slot="select-item"]{border-radius:10px}
+/* Label-field alignment: every field in a row starts on the same line,
+   controls share one height, grid gap equal on both axes. */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.group .grid{gap:24px;align-items:start}
+.field{min-width:0;align-self:start;display:flex;flex-direction:column}
+.field>label,.group .field>label{display:block;margin:0 0 10px;line-height:1.45}
+.field>[data-slot="input"],.field>[data-slot="select-trigger"],
+.field>input,.field>select{flex:none;height:56px}
+.field input[type="hidden"]{display:none!important}
+.field .hint{margin-top:8px;line-height:1.55}
+.field .err{margin-top:6px;line-height:1.5}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr;gap:20px}}
