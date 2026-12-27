@@ -1,6 +1,7 @@
 // Form header — paper form-er header, same-to-same on every page.
 import Image from "next/image";
 import { CLUB } from "@/lib/site";
+import FitTitle from "@/components/fit-title";
 
 export default function SiteHeader() {
   return (
@@ -18,7 +19,7 @@ export default function SiteHeader() {
         </div>
 
         <div className="banner banner-top">
-          <h1 className="site-title">
+          <FitTitle>
             <span className="r big">S</span>
             <span className="b">CIENCE</span> <span className="b">&amp;</span>{" "}
             <span className="r big">I</span>
@@ -30,7 +31,7 @@ export default function SiteHeader() {
             <span className="k">)</span>
             <span className="r big">F</span>
             <span className="b">OUNDATION</span>
-          </h1>
+          </FitTitle>
           <p className="govt-approved">
             <span className="r">B</span>
             <span className="g">angladesh</span> <span className="r">G</span>
