@@ -734,3 +734,4 @@ main{padding-bottom:0!important}
 .footer-icon{flex:0 0 auto}
 .footer-text{font-family:var(--font-inter),Arial,sans-serif}
 .footer-text p{align-items:flex-start}
+@media(max-width:760px){.footer-strip{padding-top:16px;padding-bottom:92px}}
