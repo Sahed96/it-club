@@ -713,3 +713,10 @@ main{padding-bottom:0!important}
   .contact{padding-bottom:20px}
   .footer-strip{padding-bottom:104px}
 }
+/* Mobile footer 20/80, no quick links */
+@media(max-width:760px){
+  .footer-strip{grid-template-columns:22% 78%;justify-items:stretch;text-align:left;column-gap:14px;align-items:center}
+  .footer-links{display:none}
+  .project-box{font-size:15px;padding:14px 6px}
+  .footer-text{font-size:14.5px}
+}
