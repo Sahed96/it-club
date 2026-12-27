@@ -165,7 +165,7 @@ export default function HomePage() {
               const FeeIcon = FEE_ICONS[i % FEE_ICONS.length];
               return (
                 <div key={f.no} className="fee-card relative overflow-hidden">
-                  <FeeIcon className="pointer-events-none absolute bottom-5 right-5 h-24 w-24 -rotate-12 text-[#1b3a9b] opacity-[0.07]" aria-hidden />
+                  <FeeIcon className="pointer-events-none absolute bottom-6 right-6 h-40 w-40 -rotate-12 text-[#1b3a9b] opacity-[0.06]" aria-hidden />
                   <div className={`mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
                     <FeeIcon className="h-7 w-7" strokeWidth={2.2} />
                   </div>
@@ -191,7 +191,7 @@ export default function HomePage() {
               const StepIcon = STEP_ICONS[i % STEP_ICONS.length];
               return (
                 <Card key={s.no} className="how-card relative overflow-hidden border-0 bg-gradient-to-b from-white to-[#e8f0fe] text-center shadow-none">
-                  <StepIcon className="pointer-events-none absolute bottom-5 right-5 h-24 w-24 -rotate-12 text-[#1b3a9b] opacity-[0.07]" aria-hidden />
+                  <StepIcon className="pointer-events-none absolute bottom-6 right-6 h-40 w-40 -rotate-12 text-[#1b3a9b] opacity-[0.06]" aria-hidden />
                   <CardContent className="relative pt-5">
                     <span className="absolute left-4 top-3 text-lg font-black text-[#e30613]">{num(s.no)}</span>
                     <div className={`mx-auto mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full ${STEP_TILES[i % STEP_TILES.length]}`}>
