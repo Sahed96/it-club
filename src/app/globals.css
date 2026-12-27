@@ -631,3 +631,11 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .contact-round{display:inline-flex;height:54px;width:54px;align-items:center;justify-content:center;border-radius:50%;color:#fff;text-decoration:none}
 .contact-round.call{background:linear-gradient(135deg,#1b3a9b,#0072bc);box-shadow:0 6px 16px rgba(27,58,155,.3)}
 .contact-round.whatsapp{background:linear-gradient(135deg,#009444,#22c55e);box-shadow:0 6px 16px rgba(0,148,68,.3)}
+/* Mobile NSDA badge no clipping */
+@media(max-width:640px){
+  .badge-area{grid-template-columns:96px minmax(0,1fr);gap:0 8px}
+  .nsda-badge{padding:8px 6px;overflow:hidden}
+  .nsda-badge strong{font-size:21px}
+  .nsda-badge .enlisted{font-size:10px;letter-spacing:.28em;margin-left:.28em}
+  .nsda-badge small{font-size:8.5px;white-space:normal;line-height:1.3;word-break:break-word}
+}
