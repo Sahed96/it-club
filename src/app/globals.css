@@ -600,3 +600,11 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 @media(max-width:640px){.how-grid{gap:12px}}
 
 .fee-label{margin-top:6px}
+/* Audit fixes: gaps everywhere */
+.goal-card p{margin-bottom:12px}
+.contact .mb-5{margin-bottom:22px!important}
+.contact table{margin-top:4px}
+.contact .time{margin-top:22px;line-height:1.8}
+.contact .network{margin-top:8px;line-height:1.8}
+.contact .address{margin-top:14px;padding:14px 16px;line-height:1.7}
+.contact .founder{margin-top:10px;line-height:1.8;padding:0 12px}
