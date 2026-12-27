@@ -221,7 +221,9 @@ export default function AdminPage() {
       const { data } = getSupabase().auth.onAuthStateChange((event, session) => {
         if (!alive || !session?.user) return;
         if (event !== "SIGNED_IN" && event !== "INITIAL_SESSION") return;
-        void (async () => {
+        // Defer out of the auth callback: Supabase calls inside it can
+        // deadlock on the auth lock with the shared browser client.
+        setTimeout(() => void (async () => {
           if (await isCurrentUserAdmin()) {
             if (!alive) return;
             setProfile(profileFromUser(session.user));
@@ -231,7 +233,7 @@ export default function AdminPage() {
           } else {
             router.replace("/status");
           }
-        })();
+        })(), 0);
       });
       authSub = data.subscription;
     }

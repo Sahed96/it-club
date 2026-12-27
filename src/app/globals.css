@@ -1550,3 +1550,8 @@ input[type="file"]{display:none!important}
 [data-slot="button"][data-variant="destructive"]{background:#fdecec;color:#c81e1e;border-color:#f5c2c2}
 [data-slot="button"][data-variant="link"]{background:transparent;color:#0072bc;min-height:auto;padding:4px 6px}
 [data-slot="button"]:disabled{opacity:.5;pointer-events:none}
+
+/* Perf: drop-shadow filters on infinitely-animating SVG art repaint on
+   the GPU every frame (integrated GPU pegged at 100 percent). The art
+   keeps its shapes and motion, just without the per-frame filter. */
+.art-card-bg,.login-check-bg,.reg-plus-bg{filter:none}

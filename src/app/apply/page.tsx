@@ -107,6 +107,16 @@ export default function ApplyPage() {
   const [submittedId, setSubmittedId] = useState("");
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const previewsRef = useRef(previews);
+  previewsRef.current = previews;
+  useEffect(
+    () => () => {
+      Object.values(previewsRef.current).forEach((u) => {
+        if (u) URL.revokeObjectURL(u);
+      });
+    },
+    [],
+  );
 
   // Submitting needs an account (RLS: the row belongs to the signed-in
   // applicant). Prefill name/email/mobile from the account when known.
@@ -204,14 +214,18 @@ export default function ApplyPage() {
   }
 
   function onPhoto(key: keyof ApplicationPhotos, file: File | undefined) {
+    // Revoke the old preview URL: unrevoked object URLs keep the whole
+    // file alive in memory for the life of the tab.
+    setPreviews((p) => {
+      if (p[key]) URL.revokeObjectURL(p[key]);
+      const n = { ...p };
+      if (file) n[key] = URL.createObjectURL(file);
+      else delete n[key];
+      return n;
+    });
     if (!file) {
       setFiles((f) => {
         const n = { ...f };
-        delete n[key];
-        return n;
-      });
-      setPreviews((p) => {
-        const n = { ...p };
         delete n[key];
         return n;
       });
@@ -219,8 +233,6 @@ export default function ApplyPage() {
     }
     setFiles((f) => ({ ...f, [key]: file }));
     setErrors((e) => ({ ...e, [key]: "" }));
-    const url = URL.createObjectURL(file);
-    setPreviews((p) => ({ ...p, [key]: url }));
   }
 
   async function submit() {

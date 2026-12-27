@@ -19,35 +19,51 @@ export const NAV_ITEMS = [
 
 // Logged-in state for the navs: লগইন item becomes লগআউট when logged in,
 // plus an extra light-green ড্যাশবোর্ড item (admin → /admin, applicant → /status).
-export function useNavAuth() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [dashboardHref, setDashboardHref] = useState("/status");
+// TopNav and BottomNav are BOTH mounted on every page (one is CSS-hidden),
+// so a per-component hook meant two auth subscriptions, two getUser
+// network calls and two admin RPCs per page and per auth event. Share
+// one module-level store with a single subscription instead.
+type NavAuthState = { loggedIn: boolean; dashboardHref: string };
+let navAuthState: NavAuthState = { loggedIn: false, dashboardHref: "/status" };
+const navAuthListeners = new Set<(s: NavAuthState) => void>();
+let navAuthStarted = false;
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    let alive = true;
-    const apply = (user: unknown) => {
-      if (!alive) return;
-      setLoggedIn(Boolean(user));
-      if (user) {
+function startNavAuth() {
+  if (navAuthStarted || !isSupabaseConfigured) return;
+  navAuthStarted = true;
+  const apply = (user: unknown) => {
+    navAuthState = { ...navAuthState, loggedIn: Boolean(user) };
+    navAuthListeners.forEach((fn) => fn(navAuthState));
+    if (user) {
+      // Defer: calling Supabase inside onAuthStateChange can deadlock
+      // on the auth lock now that one client is shared.
+      setTimeout(() => {
         void resolveDashboardHref().then((href) => {
-          if (alive) setDashboardHref(href);
+          navAuthState = { ...navAuthState, dashboardHref: href };
+          navAuthListeners.forEach((fn) => fn(navAuthState));
         });
-      }
-    };
-    getCurrentUser()
-      .then(apply)
-      .catch(() => apply(null));
-    const { data } = getSupabase().auth.onAuthStateChange((_event, session) => {
-      apply(session?.user ?? null);
-    });
+      }, 0);
+    }
+  };
+  getCurrentUser()
+    .then(apply)
+    .catch(() => apply(null));
+  getSupabase().auth.onAuthStateChange((_event, session) => {
+    apply(session?.user ?? null);
+  });
+}
+
+export function useNavAuth() {
+  const [state, setState] = useState<NavAuthState>(navAuthState);
+  useEffect(() => {
+    startNavAuth();
+    setState(navAuthState);
+    navAuthListeners.add(setState);
     return () => {
-      alive = false;
-      data.subscription.unsubscribe();
+      navAuthListeners.delete(setState);
     };
   }, []);
-
-  return { loggedIn, dashboardHref };
+  return state;
 }
 
 // Top navigation — PC/tablet only (mobile uses the bottom bar).

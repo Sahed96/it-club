@@ -69,21 +69,38 @@ export default function MemberCard({
   const [open, setOpen] = useState(false);
   // Photos are storage paths in the private bucket; resolve signed URLs.
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  // Stable key: app.photos is a new object after every list refresh, so
+  // depending on it re-signed (and re-downloaded) every photo each time.
+  // Only the thumbnail is fetched up front; the rest load when the
+  // details dialog opens.
+  const photoKey = Object.entries(app.photos)
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k}:${v}`)
+    .join("|");
   useEffect(() => {
     let alive = true;
-    const entries = Object.entries(app.photos).filter(([, v]) => v);
+    const entries = photoKey
+      .split("|")
+      .filter(Boolean)
+      .map((pair) => {
+        const i = pair.indexOf(":");
+        return [pair.slice(0, i), pair.slice(i + 1)] as const;
+      })
+      .filter(([key]) => key === "photo" || open);
     Promise.all(
-      entries.map(async ([key, path]) => [key, await signedPhotoUrl(path as string)] as const),
+      entries.map(async ([key, path]) => [key, await signedPhotoUrl(path)] as const),
     ).then((pairs) => {
       if (!alive) return;
-      const urls: Record<string, string> = {};
-      for (const [key, url] of pairs) if (url) urls[key] = url;
-      setPhotoUrls(urls);
+      setPhotoUrls((prev) => {
+        const next = { ...prev };
+        for (const [key, url] of pairs) if (url) next[key] = url;
+        return next;
+      });
     });
     return () => {
       alive = false;
     };
-  }, [app.photos]);
+  }, [photoKey, open]);
   return (
     <Card className="bg-[#fffdf4]">
       <CardContent className="pt-4">

@@ -257,12 +257,25 @@ export async function uploadApplicationPhoto(
   return path;
 }
 
+// Cache signed URLs: a fresh signed URL is a new URL, so re-signing on
+// every admin refresh made the browser re-download every member photo
+// (cache miss each time). Reuse until shortly before the 1h expiry.
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+
 export async function signedPhotoUrl(path: string): Promise<string | null> {
   if (!path || path.startsWith("data:")) return path || null;
+  const hit = signedUrlCache.get(path);
+  if (hit && hit.expiresAt > Date.now()) return hit.url;
   const { data, error } = await getSupabase()
     .storage.from(APPLICATION_FILES_BUCKET)
     .createSignedUrl(path, 60 * 60);
-  return error ? null : data.signedUrl;
+  if (error || !data?.signedUrl) return null;
+  if (signedUrlCache.size > 500) signedUrlCache.clear();
+  signedUrlCache.set(path, {
+    url: data.signedUrl,
+    expiresAt: Date.now() + 55 * 60 * 1000,
+  });
+  return data.signedUrl;
 }
 
 // Submit: upload photos first, then insert the row (RLS requires the
@@ -395,19 +408,33 @@ export async function requestCancelRemote(id: string): Promise<Application> {
 }
 
 // Realtime: admin list / applicant status update without refresh.
+let channelSeq = 0;
+
 export function subscribeApplications(onChange: () => void): () => void {
-  // Capture this client: getSupabase() now returns a fresh client per call,
-  // so cleanup must remove the channel from the same client that made it.
   const supabase = getSupabase();
+  // Unique channel name per subscription: with the shared browser client,
+  // reusing one name collides with a channel that is still being removed
+  // (React dev double-effects, page revisits) and can stack duplicates.
+  // Debounce: a burst of row changes must not refetch the whole list
+  // once per event.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const schedule = () => {
+    if (timer) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      onChange();
+    }, 400);
+  };
   const channel = supabase
-    .channel("applications-changes")
+    .channel(`applications-changes-${++channelSeq}`)
     .on(
       "postgres_changes",
       { event: "*", schema: "public", table: "applications" },
-      () => onChange(),
+      schedule,
     )
     .subscribe();
   return () => {
+    if (timer) clearTimeout(timer);
     void supabase.removeChannel(channel);
   };
 }

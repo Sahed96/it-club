@@ -99,10 +99,17 @@ export default function StatusPage() {
         .catch(() => { if (alive) setMineLoaded(true); });
     };
     loadMine();
-    const unsubscribe = subscribeApplications(loadMine);
+    // Realtime websocket only for a signed-in applicant; a logged-out
+    // visitor using ID+mobile lookup does not need a live socket open.
+    let unsubscribe: (() => void) | undefined;
+    getCurrentUser()
+      .then((user) => {
+        if (alive && user) unsubscribe = subscribeApplications(loadMine);
+      })
+      .catch(() => {});
     return () => {
       alive = false;
-      unsubscribe();
+      unsubscribe?.();
     };
   }, []);
 

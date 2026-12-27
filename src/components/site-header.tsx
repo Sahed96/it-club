@@ -11,8 +11,9 @@ export default function SiteHeader() {
             className="govt-logo-img"
             src="/images/govt-logo.png"
             alt="গণপ্রজাতন্ত্রী বাংলাদেশ সরকার লোগো"
-            width={1280}
-            height={1280}
+            width={320}
+            height={320}
+            sizes="160px"
             priority
           />
         </div>
@@ -48,9 +49,9 @@ export default function SiteHeader() {
             className="sit-logo-img"
             src="/images/sit-logo.png"
             alt="SIT Foundation লোগো"
-            width={1269}
-            height={717}
-            priority
+            width={320}
+            height={181}
+            sizes="180px"
           />
         </div>
 
