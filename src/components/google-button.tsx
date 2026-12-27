@@ -52,9 +52,6 @@ export default function GoogleButton({
         </svg>
         Google দিয়ে লগইন করুন
       </button>
-      <p className="mt-2 text-center text-xs text-neutral-500">
-        {context}
-      </p>
     </div>
   );
 }
