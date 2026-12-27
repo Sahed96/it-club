@@ -1312,7 +1312,7 @@ div:has(>[data-slot="button"]){gap:14px}
 /* ===== Whole-site spacing audit (Helpline theme) =====
    Root cause of squeezed/empty spots everywhere: the unlayered
    *{margin:0;padding:0} reset defeats Tailwind's layered margin/
-   padding/gap utilities, so mt-*/p-*/gap-*/space-y-* in JSX did
+   padding/gap utilities, so mt p gap space-y in JSX did
    nothing. Restore the exact Tailwind scale unlayered (class
    specificity beats *), so every page gets its intended breathing
    room. Small text floor raised; note/alert boxes padded. */
