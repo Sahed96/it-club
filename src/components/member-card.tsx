@@ -108,10 +108,10 @@ export default function MemberCard({
             <p className="text-sm font-semibold text-neutral-600">
               {t(STR.card.appId)} <span className="num-latin">{app.id}</span>
             </p>
-            <div className="mt-1 flex flex-wrap gap-3">
+            <div className="member-badges">
               <StatusBadge status={app.status} />
               {app.memberNo && (
-                <span className="rounded-full bg-[#1b3a9b] px-2.5 py-0.5 text-xs font-bold text-white">
+                <span className="member-no-badge">
                   {t(STR.card.memberNo)} <span className="num-latin">{app.memberNo}</span>
                 </span>
               )}
@@ -142,7 +142,7 @@ export default function MemberCard({
           </div>
         </dl>
 
-        <div className="member-actions mt-4 flex flex-wrap">
+        <div className="member-actions">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
               render={

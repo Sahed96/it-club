@@ -1089,3 +1089,30 @@ div:has(> [data-slot="button"]){gap:14px}
   .admin-nav-label{flex:none;white-space:nowrap;line-height:1.25}
   .admin-nav-count{min-width:26px;padding:2px 8px;font-size:12.5px}
 }
+
+/* Member card: equal action buttons, badges never clipped.
+   Unlayered on purpose — the global *{margin:0;padding:0} reset above
+   beats Tailwind's layered utilities, so sizing lives here. */
+.member-badges{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.member-badges [data-slot="badge"],.member-no-badge{
+  display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+  min-height:34px;height:auto;padding:7px 15px;border-radius:999px;
+  font-size:13.5px;font-weight:800;line-height:1.45;
+  white-space:normal;overflow:visible;text-align:center;
+}
+.member-no-badge{background:#1b3a9b;color:#fff}
+.member-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;margin-top:18px;
+}
+.member-actions>[data-slot="button"]{
+  width:100%;min-width:0;height:52px;min-height:52px;
+  padding:12px 14px;gap:9px;justify-content:center;text-align:center;
+  font-size:15.5px;font-weight:700;line-height:1.3;border-radius:13px;
+  white-space:normal;
+}
+.member-actions>[data-slot="button"] svg{width:18px;height:18px;flex:none}
+@media (max-width:380px){
+  .member-actions{gap:10px}
+  .member-actions>[data-slot="button"]{padding:12px 8px;font-size:14.5px;gap:7px}
+}
