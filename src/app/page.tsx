@@ -63,12 +63,6 @@ export default function HomePage() {
                 <SearchCheck className="h-5 w-5" /> {t(STR.home.ctaStatus)}
             </Button>
           </div>
-          <p className="mt-5 flex justify-center">
-            <span className="member-count-pill">
-              <Users className="h-5 w-5" aria-hidden />
-              {t(STR.home.memberCount)}: {num(memberCount)} {t(STR.home.memberUnit)}
-            </span>
-          </p>
         </section>
       </Reveal>
 
