@@ -682,3 +682,6 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .contact-card-actions{grid-area:actions;margin-top:0}
 .contact-card>svg{display:none}
 @media(max-width:640px){.contact-card{padding:16px 18px}}
+
+.map-btn{display:inline-flex;align-items:center;gap:9px;margin-top:14px;background:linear-gradient(135deg,#1b3a9b,#0072bc);color:#fff!important;font-weight:800;padding:12px 26px;border-radius:999px;text-decoration:none;box-shadow:0 6px 16px rgba(27,58,155,.3)}
+.contact .time strong{font-weight:900}

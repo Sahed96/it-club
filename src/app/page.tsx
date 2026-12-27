@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowRight as ArrowRight, FaCalendarAlt as CalendarDays, FaRegClock as CalendarClock, FaAward as BadgeCheck, FaBrain as BrainCircuit, FaBriefcase as BriefcaseBusiness, FaCheckCircle as CheckCircle2, FaClock as Clock3, FaCode as Code2, FaMicrochip as Cpu, FaFileExcel as FileSpreadsheet, FaFileAlt as FileText, FaFileSignature as FilePenLine, FaMobileAlt as Smartphone, FaIdCard as IdCard, FaNetworkWired as Network, FaLightbulb as Lightbulb, FaMapMarkerAlt as MapPin, FaCommentDots as MessageCircle, FaPhoneAlt as Phone, FaChalkboardTeacher as Presentation, FaSearch as SearchCheck, FaBullseye as Target, FaUsers as Users } from "react-icons/fa";
+import { FaArrowRight as ArrowRight, FaCalendarAlt as CalendarDays, FaRegClock as CalendarClock, FaAward as BadgeCheck, FaBrain as BrainCircuit, FaBriefcase as BriefcaseBusiness, FaCheckCircle as CheckCircle2, FaClock as Clock3, FaCode as Code2, FaMicrochip as Cpu, FaFileExcel as FileSpreadsheet, FaFileAlt as FileText, FaFileSignature as FilePenLine, FaMobileAlt as Smartphone, FaIdCard as IdCard, FaNetworkWired as Network, FaLightbulb as Lightbulb, FaMapMarkerAlt as MapPin, FaCommentDots as MessageCircle, FaPhoneAlt as Phone, FaChalkboardTeacher as Presentation, FaSearch as SearchCheck, FaBullseye as Target, FaUsers as Users, FaRegClock, FaGlobeAsia, FaDirections } from "react-icons/fa";
 import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -236,13 +236,16 @@ export default function HomePage() {
           </div>
 
           <p className="time">
-            <span className="lbl">{t(STR.home.hoursLabel)}</span> <Clock3 className="mr-1 inline h-5 w-5" />
-            {CLUB.hours}
+            <span className="lbl">{t(STR.home.hoursLabel)}</span> <FaRegClock className="mx-2 inline h-6 w-6 align-[-4px] text-[#1b3a9b]" /> <strong>{CLUB.hours}</strong>
           </p>
-          <div className="network">{CLUB.network}</div>
+          <div className="network"><FaGlobeAsia className="mr-2 inline h-6 w-6 align-[-4px] text-[#0072bc]" />{CLUB.network}</div>
           <div className="address">
             <MapPin className="mr-1 inline h-5 w-5" />
             {CLUB.headOffice}
+            <br />
+            <a className="map-btn" href="https://www.google.com/maps/dir/?api=1&destination=SIT+Foundation+Malatinagar+Bogura" target="_blank" rel="noopener noreferrer">
+              <FaDirections className="h-5 w-5" /> লোকেশন দেখুন
+            </a>
           </div>
           <div className="founder">
             <span className="who">{lang === "bn" ? "প্রতিষ্ঠাতা:" : "Founder:"}</span> {CLUB.founder}
