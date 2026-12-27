@@ -251,9 +251,6 @@ export default function AdminPage() {
               </Button>
             </div>
             <GoogleButton context={t(STR.admin.googleContext)} />
-            <div className="demo-note">
-              {t(STR.admin.demoNote)}
-            </div>
           </LoginSplit>
         ) : (
           <>

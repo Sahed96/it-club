@@ -220,7 +220,7 @@ export const STR = {
     adminGo: L("অ্যাডমিন ড্যাশবোর্ডে যান", "Go to Admin Dashboard"),
   },
   admin: {
-    title: L("অ্যাডমিন ড্যাশবোর্ড", "Admin Dashboard"),
+    title: L("লগইন", "Login"),
     sub: L("সদস্য আবেদন যাচাই ও অনুমোদন", "Verify and approve member applications"),
     loginTitle: L("অ্যাডমিন লগইন", "Admin Login"),
     emailLabel: L("ইমেইল / ইউজারনেম", "Email / Username"),
