@@ -100,10 +100,10 @@ export default function HomePage() {
             <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-sky-700 shadow-sm">
               <Users className="h-6 w-6" aria-hidden />
             </div>
-            <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
+            <div className="stat-num">
               {num(memberCount)}
             </div>
-            <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
+            <div className="stat-label">
               {t(STR.home.memberCount)}
             </div>
           </div>
@@ -111,10 +111,10 @@ export default function HomePage() {
             <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-700 shadow-sm">
               <FileText className="h-6 w-6" aria-hidden />
             </div>
-            <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
+            <div className="stat-num">
               {num(appCount)}
             </div>
-            <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
+            <div className="stat-label">
               {t(STR.home.statsApps)}
             </div>
           </div>
@@ -122,10 +122,10 @@ export default function HomePage() {
             <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-700 shadow-sm">
               <CalendarDays className="h-6 w-6" aria-hidden />
             </div>
-            <div className="text-xl font-extrabold text-[#1b3a9b] sm:text-2xl">
+            <div className="stat-num-text">
               শীঘ্রই জানানো হবে
             </div>
-            <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
+            <div className="stat-label">
               পরবর্তী সেমিনার
             </div>
           </div>

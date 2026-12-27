@@ -1896,3 +1896,54 @@ input[type="file"]{display:none!important}
 .dark .auth-switch-link{background:#1e2a4a;border-color:#2c3a5c;color:#9db1e8}
 .dark .google-auth-btn{background:#1a2338;border-color:#2c3a5c;color:#e2e8f0}
 .dark .login-pill{background:#1e2a4a;border-color:#2c3a5c;color:#9db1e8}
+
+/* ===== Nav bar on every page, dashboard included =====
+   Root cause of the missing nav: TopNav carried the Tailwind classes
+   hidden + md:flex, but the unlayered .hidden restore above sets
+   display:none with !important, which beats Tailwind layered md:flex
+   at every width, so the PC top nav vanished on all pages (most
+   noticeable in the dashboard, where only footer links remained).
+   The classes are gone from top-nav.tsx; these unlayered rules pin
+   the behaviour so no utility restore can hide the nav again.
+   PC/tablet: navy top nav, sticky so it stays reachable while
+   scrolling long dashboard pages. Phones: fixed bottom bar only. */
+.sheet{overflow:clip}
+@media (min-width:768px){
+  .topnav{
+    display:flex!important;
+    position:sticky;top:0;z-index:40;
+    box-shadow:0 6px 18px rgba(27,58,155,.22);
+  }
+}
+@media (max-width:767px){
+  .topnav{display:none!important}
+  .mobile-bottom-nav{display:block!important}
+}
+/* Admin sidebar sticks below the sticky top nav, never under it. */
+@media (min-width:901px){.admin-sidebar{top:88px}}
+
+/* ===== Stat numbers big and bold, eye-catching =====
+   Home stat numbers relied on Tailwind text-2xl/sm:text-4xl, which
+   rendered small (member 1, applications 10 barely noticed).
+   Semantic unlayered rules pin a large, heavy size at every width;
+   labels grow with them so the pair reads as one block. Admin
+   stat-card numbers get the same treatment. */
+.stat-num{
+  font-size:48px;font-weight:800;line-height:1.15;
+  color:#1b3a9b;letter-spacing:0;
+}
+.stat-num-text{
+  font-size:26px;font-weight:800;line-height:1.3;color:#1b3a9b;
+}
+.stat-label{
+  margin-top:6px;font-size:16px;font-weight:800;
+  line-height:1.45;color:#334155;
+}
+.stat-card .n{font-size:42px;font-weight:800;line-height:1.15}
+.stat-card .l{font-size:15.5px;font-weight:800;line-height:1.5}
+@media(max-width:640px){
+  .stat-num{font-size:38px}
+  .stat-num-text{font-size:19px;line-height:1.35}
+  .stat-label{margin-top:4px;font-size:14.5px}
+  .stat-card .n{font-size:34px}
+}

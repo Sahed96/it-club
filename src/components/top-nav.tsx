@@ -73,7 +73,7 @@ export default function TopNav() {
   const { t } = useLang();
   const { loggedIn, dashboardHref } = useNavAuth();
   return (
-    <nav className="topnav hidden md:flex" aria-label="প্রধান মেনু">
+    <nav className="topnav" aria-label="প্রধান মেনু">
       {NAV_ITEMS.map(({ href, key, icon: Icon }) => (
         <Link
           key={href}
