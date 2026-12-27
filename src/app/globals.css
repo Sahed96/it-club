@@ -2280,3 +2280,27 @@ input[type="file"]{display:none!important}
 .stat-card:nth-child(4) .stat-icon{background:linear-gradient(135deg,#0072bc,#38bdf8);box-shadow:0 8px 20px rgba(0,114,188,.30)}
 .stat-card:nth-child(5) .stat-icon{background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 8px 20px rgba(21,128,61,.30)}
 .stat-card:nth-child(6) .stat-icon{background:linear-gradient(135deg,#e30613,#ff4d4d);box-shadow:0 8px 20px rgba(227,6,19,.30)}
+
+/* ===== Apply next button inside the form card, less empty space =====
+   Sahed screenshot: the form card ended with a big blank area and
+   "পরের ধাপ" sat in a separate white card below it. Causes: the
+   step-nav was its own card outside the fieldset, and every field
+   reserved empty hint + error rows (~76px) even with nothing to show.
+   Now stepNav renders inside each step's last fieldset, separated by
+   a hairline; empty hint/error rows collapse (subgrid still keeps a
+   pair parallel when only one side has text). */
+.group:has(>.step-nav){padding-bottom:24px}
+.group>.step-nav{
+  background:none;border:none;border-radius:0;box-shadow:none;
+  border-top:1px solid #e8eef7;
+  padding:20px 0 0;margin:6px 0 0;
+}
+.fgrid>.field>.hint:empty{min-height:0;margin-top:0}
+.fgrid>.field>.err:empty{min-height:0;margin-top:0;margin-bottom:20px}
+@media(max-width:640px){
+  .group:has(>.step-nav){padding-bottom:20px}
+  .group>.step-nav{flex-direction:column;align-items:stretch;padding-top:16px}
+  .group>.step-nav>[data-slot="button"]{width:100%}
+  .group>.step-nav>span{display:none}
+  .fgrid>.field>.err:empty{margin-bottom:16px}
+}

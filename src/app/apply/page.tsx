@@ -344,6 +344,37 @@ export default function ApplyPage() {
     [t(STR.apply.payTotal), `${num(TOTAL_FEE)} ${lang === "bn" ? "টাকা" : "BDT"}`],
   ];
 
+  const stepNav = (
+    <div className="step-nav">
+      {step > 1 ? (
+        <Button type="button" variant="outline" onClick={() => goStep(step - 1)}>
+          <ArrowLeft className="h-4 w-4" /> {t(STR.apply.prev)}
+        </Button>
+      ) : (
+        <span />
+      )}
+      {step < 4 ? (
+        <Button
+          type="button"
+          className="bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]"
+          onClick={nextStep}
+        >
+          {t(STR.apply.next)} <ArrowRight className="h-4 w-4" />
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          className="bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]"
+          onClick={submit}
+          disabled={submitting}
+        >
+          <Send className="h-4 w-4" />
+          {submitting ? t(STR.apply.submitting) : t(STR.apply.submit)}
+        </Button>
+      )}
+    </div>
+  );
+
   return (
     <>
       <div className="page-title">
@@ -430,6 +461,7 @@ export default function ApplyPage() {
                 </Select>
               </Field>
             </div>
+            {stepNav}
           </fieldset>
         )}
 
@@ -526,6 +558,7 @@ export default function ApplyPage() {
                 </Label>
                 <p className="err">{errors.declaration || ""}</p>
               </div>
+              {stepNav}
             </fieldset>
           </>
         )}
@@ -593,6 +626,7 @@ export default function ApplyPage() {
                 />
               </Field>
             </div>
+            {stepNav}
           </fieldset>
         )}
 
@@ -630,36 +664,8 @@ export default function ApplyPage() {
                 </tr>
               </tbody>
             </table>
+            {stepNav}
           </fieldset>
-        )}
-      </div>
-
-      <div className="step-nav">
-        {step > 1 ? (
-          <Button type="button" variant="outline" onClick={() => goStep(step - 1)}>
-            <ArrowLeft className="h-4 w-4" /> {t(STR.apply.prev)}
-          </Button>
-        ) : (
-          <span />
-        )}
-        {step < 4 ? (
-          <Button
-            type="button"
-            className="bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]"
-            onClick={nextStep}
-          >
-            {t(STR.apply.next)} <ArrowRight className="h-4 w-4" />
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            className="bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]"
-            onClick={submit}
-            disabled={submitting}
-          >
-            <Send className="h-4 w-4" />
-            {submitting ? t(STR.apply.submitting) : t(STR.apply.submit)}
-          </Button>
         )}
       </div>
 
