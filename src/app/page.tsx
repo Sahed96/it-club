@@ -190,10 +190,10 @@ export default function HomePage() {
               const StepIcon = STEP_ICONS[i % STEP_ICONS.length];
               return (
                 <Card key={s.no} className="how-card relative overflow-hidden border-0 bg-gradient-to-b from-white to-[#e8f0fe] text-center shadow-none">
-                  <StepIcon className="pointer-events-none absolute bottom-4 right-4 h-16 w-16 text-[#1b3a9b] opacity-[0.07]" aria-hidden />
+                  <StepIcon className="pointer-events-none absolute bottom-5 right-5 h-24 w-24 -rotate-12 text-[#1b3a9b] opacity-[0.07]" aria-hidden />
                   <CardContent className="relative pt-5">
                     <span className="absolute left-4 top-3 text-lg font-black text-[#e30613]">{num(s.no)}</span>
-                    <div className={`mx-auto mb-3 inline-flex h-16 w-16 items-center justify-center rounded-full ${STEP_TILES[i % STEP_TILES.length]}`}>
+                    <div className={`mx-auto mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full ${STEP_TILES[i % STEP_TILES.length]}`}>
                       <StepIcon className="h-8 w-8" strokeWidth={2.1} />
                     </div>
                     <h3>{lang === "bn" ? s.title : s.titleEn}</h3>
