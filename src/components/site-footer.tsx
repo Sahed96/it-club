@@ -20,7 +20,8 @@ export default function SiteFooter() {
         <p>
           <FaMobileAlt className="footer-icon" aria-hidden /> Mobile :{" "}
           <a href="tel:+8801731982526">01731-982526</a>
-          {"  "}
+        </p>
+        <p>
           <FaWhatsapp className="footer-icon" aria-hidden />{" "}
           <span className="r">WhatsApp: 01511-982526</span>, 01929-991901
         </p>
@@ -29,7 +30,8 @@ export default function SiteFooter() {
           <a href="https://www.sitfoundation.org" target="_blank" rel="noopener">
             www.sitfoundation.org
           </a>
-          {"  "}
+        </p>
+        <p>
           <FaEnvelope className="footer-icon" aria-hidden /> E-mail :{" "}
           <a href="mailto:msarker558@gmail.com">msarker558@gmail.com</a>
         </p>
