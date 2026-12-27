@@ -74,7 +74,7 @@ export default function HomePage() {
           count-up number and a small label. Numbers come from the store
           (localStorage demo data), so they are real, not made up. */}
       <Reveal>
-        <section aria-label={t(STR.home.memberCount)} className="mx-auto mt-10 grid max-w-3xl grid-cols-3 gap-3 sm:gap-5">
+        <section aria-label={t(STR.home.memberCount)} className="home-stats">
           <div className="flex flex-col items-center gap-1 rounded-2xl border border-sky-200 bg-sky-100 px-3 py-5 text-center shadow-sm sm:py-6">
             <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-sky-700 shadow-sm">
               <Users className="h-6 w-6" aria-hidden />
@@ -190,7 +190,7 @@ export default function HomePage() {
             ))}
           </div>
           <p className="relative z-[1] mt-6 text-center">
-            <Button size="lg" className="h-12 rounded-full bg-[#1b3a9b] px-8 text-[17px] font-extrabold text-white hover:bg-[#142a75]" render={<Link href="/apply" />}>
+            <Button size="lg" className="open-form-btn" render={<Link href="/apply" />}>
                 {t(STR.home.openForm)} <ArrowRight className="h-5 w-5" />
             </Button>
           </p>
@@ -208,14 +208,14 @@ export default function HomePage() {
               href={`https://wa.me/${CONTACTS[0].tel.replace("+", "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#25d366] px-6 text-[17px] font-extrabold text-white shadow-md hover:bg-[#1eb856]"
+              className="contact-action whatsapp"
             >
               <MessageCircle className="h-6 w-6" aria-hidden />
               {t(STR.home.whatsappBtn)}
             </a>
             <a
               href={`tel:${CONTACTS[0].tel}`}
-              className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#1b3a9b] px-6 text-[17px] font-extrabold text-white shadow-md hover:bg-[#142a75]"
+              className="contact-action call"
             >
               <Phone className="h-6 w-6" aria-hidden />
               {t(STR.home.callBtn)}: {num(CONTACTS[0].phone)}

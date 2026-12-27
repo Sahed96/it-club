@@ -522,3 +522,12 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .dark .dropzone .dz-max,.dark .dropzone .dz-size{color:#a3a3a3}
 .dark .dropzone .dz-thumb{border-color:#555}
 
+
+/* Home page layout pass (2026-12-27): stats centred, action buttons roomy */
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:820px;margin:40px auto 4px}
+@media(max-width:640px){.home-stats{gap:10px;margin-top:28px}}
+.open-form-btn{display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:12px 34px;border-radius:12px;background:#1b3a9b;color:#fff;font-size:17px;font-weight:800;text-decoration:none}
+.contact-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:14px 28px;border-radius:12px;color:#fff;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.contact-action.whatsapp{background:#25d366}
+.contact-action.call{background:#1b3a9b}
+.contact table{margin-left:auto;margin-right:auto}
