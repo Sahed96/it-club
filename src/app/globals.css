@@ -1189,3 +1189,90 @@ input,textarea,select,
 .field .hint{margin-top:8px;line-height:1.55}
 .field .err{margin-top:6px;line-height:1.5}
 @media(max-width:640px){.fgrid{grid-template-columns:1fr;gap:20px}}
+
+/* ===== Helpline theme parity — every page (dashboard/user/login/register/
+   apply/status/admin/home). Final geometry layer, design only.
+   The unlayered *{margin:0;padding:0} reset defeats Tailwind's layered
+   padding utilities, so control padding/radius/alignment is pinned here
+   unlayered: inputs 56px/18px radius 12, buttons padding 12/22 radius 12,
+   14px between buttons, labels 18px with a 10px gap, rows aligned. */
+/* --- Controls: one height, one radius, real inner padding --- */
+input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+[data-slot="input"],[data-slot="select-trigger"]{
+  height:56px;min-height:56px;padding:12px 18px;
+  border:1.5px solid #b9d4f2;border-radius:12px;background:#fff;
+  font-size:18px;line-height:1.5;color:#1e293b;
+}
+[data-slot="select-trigger"]{padding-right:14px;gap:10px}
+textarea{
+  min-height:112px;padding:16px 18px;resize:vertical;
+  border:1.5px solid #b9d4f2;border-radius:12px;background:#fff;
+  font-size:18px;line-height:1.6;color:#1e293b;
+}
+input::placeholder,textarea::placeholder{font-size:17px;color:#94a3b8;opacity:1}
+[data-slot="select-trigger"][data-placeholder]{color:#94a3b8}
+#adm-search,.admin-toolbar input[type="text"].admin-search-input{padding-left:52px}
+.admin-search .relative>svg{left:18px;width:20px;height:20px}
+.dropzone{min-height:104px;padding:20px;gap:16px;border-radius:12px}
+.dark input:not([type="hidden"]):not([type="file"]),.dark textarea,
+.dark [data-slot="select-trigger"]{background:#1a2338;color:#e2e8f0;border-color:#2c3a5c}
+/* --- Labels + field wrappers: same start line in every row --- */
+label,[data-slot="label"]{
+  display:flex;align-items:center;gap:10px;
+  margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.45;color:#1e293b;
+}
+label.check-label{align-items:flex-start;gap:12px;margin-bottom:0;line-height:1.6}
+.auth-field,.field,
+div:has(>label):has(>[data-slot="input"]),
+div:has(>label):has(>[data-slot="select-trigger"]),
+div:has(>label):has(>textarea){
+  display:flex;flex-direction:column;align-items:stretch;
+  min-width:0;align-self:start;
+}
+.auth-field>[data-slot="input"],.auth-field>[data-slot="select-trigger"],
+div:has(>label)>[data-slot="input"],div:has(>label)>[data-slot="select-trigger"]{flex:none;margin-top:0}
+.auth-field .hint,.field .hint{margin-top:8px;line-height:1.55}
+.fgrid,.group .grid,main .grid{align-items:start}
+.fgrid,.group .grid{gap:24px}
+.auth-panel{display:flex;flex-direction:column;gap:24px}
+.auth-panel>*{margin-top:0;margin-bottom:0}
+/* --- Buttons: radius 12 everywhere (not pill, not extra-round),
+       padding 12/22, icon gap 10, rows gap 14 --- */
+[data-slot="button"],.btn,.submit-btn,.open-form-btn,.map-btn,
+.auth-toggle button,.admin-nav-btn,.step-chip,
+.profile-logout-btn,.profile-admin-btn,.no-app-btn,
+.dash-actions button,.admin-export-bar button,.admin-entry-btn,
+.step-nav button,.apply-actions button,.group+div button,
+.login-form button,.member-actions>[data-slot="button"]{
+  border-radius:12px;
+}
+[data-slot="button"]{min-height:48px;padding:12px 22px;gap:10px;line-height:1.35}
+.btn,.submit-btn,.open-form-btn,.map-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:52px;padding:12px 28px;line-height:1.35;text-align:center;
+}
+.auth-toggle{gap:8px;padding:8px;border-radius:16px;margin-bottom:26px}
+.auth-toggle button{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  min-height:54px;padding:12px 18px;font-size:17px;line-height:1.35;
+}
+.admin-nav-btn{min-height:58px;padding:10px 14px}
+.auth-panel p button{min-height:44px;padding:10px 8px}
+.step-chip{min-height:52px;padding:12px 16px;line-height:1.4}
+.admin-export-bar,.member-actions,.modal-actions,.dash-actions,.step-nav,
+.profile-actions,.login-pills,.apply-actions,
+[data-slot="dialog-footer"]{gap:14px}
+div:has(>[data-slot="button"]){gap:14px}
+.auth-toggle:has(>button){gap:8px}
+@media(max-width:900px){
+  .admin-nav-btn{min-height:48px;padding:9px 16px;border-radius:12px}
+}
+@media(max-width:767px){
+  .login-form{padding:24px 18px 26px}
+  .auth-panel{gap:20px}
+  .fgrid,.group .grid{gap:20px}
+  [data-slot="button"]{padding:12px 20px}
+  .step-nav button,.apply-actions button{width:100%;justify-content:center}
+  .profile-actions>*{flex:1 1 160px;justify-content:center}
+  .dash-actions>*{flex:1 1 160px;justify-content:center}
+}
