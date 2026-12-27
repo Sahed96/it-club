@@ -74,7 +74,7 @@ export default function HomePage() {
           count-up number and a small label. Numbers come from the store
           (localStorage demo data), so they are real, not made up. */}
       <Reveal>
-        <section aria-label={t(STR.home.memberCount)} className="mx-auto grid max-w-3xl grid-cols-3 gap-2 sm:gap-4">
+        <section aria-label={t(STR.home.memberCount)} className="mx-auto mt-10 grid max-w-3xl grid-cols-3 gap-3 sm:gap-5">
           <div className="flex flex-col items-center gap-1 rounded-2xl border border-sky-200 bg-sky-100 px-3 py-5 text-center shadow-sm sm:py-6">
             <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-sky-700 shadow-sm">
               <Users className="h-6 w-6" aria-hidden />
