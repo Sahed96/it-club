@@ -772,3 +772,4 @@ main{padding-bottom:0!important}
 @keyframes authFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @media(prefers-reduced-motion:reduce){.auth-panel,.login-art::before,.login-art::after{animation:none}}
 .status-result{animation:authIn .4s ease both}
+.auth-title{display:flex;align-items:center;justify-content:center;gap:12px}
