@@ -227,6 +227,7 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .hero h1{font-size:clamp(26px,4.6vw,52px);font-weight:700;line-height:1.25}
 .hero p{font-size:clamp(16px,2.4vw,22px);margin-top:10px;opacity:.95}
 .hero .cta-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
+@media(max-width:640px){.hero .cta-row{flex-direction:column;align-items:stretch;gap:12px}.hero .cta-row>*{width:100%;min-height:52px}}
 .btn{display:inline-block;text-decoration:none;font-weight:800;font-size:18px;padding:13px 30px;border-radius:11px;cursor:pointer;border:0;text-align:center}
 .btn-green{background:var(--green);color:#fff}
 .btn-green:hover{background:var(--green-d)}
@@ -382,11 +383,11 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 @media (max-width:767px){
   .topnav{display:none}
   /* Keep the fixed bottom nav from covering page content on phones. */
-  .body{padding-bottom:88px}
+  .body{padding-bottom:84px}
   /* Space after the footer so the floating bottom pill never covers it:
      scrolling to the very bottom shows the whole footer (pill height
      76px + 12px offset + shadow/gap margin + safe-area). */
-  .sheet{padding-bottom:calc(148px + env(safe-area-inset-bottom))}
+  .sheet{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 
 /* ===== Dark mode — content surfaces go dark; the yellow header/footer,

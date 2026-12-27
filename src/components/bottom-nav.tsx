@@ -7,15 +7,9 @@ import { NAV_ITEMS } from "@/components/top-nav";
 import { STR, useLang } from "@/lib/i18n";
 import { dashboardHref } from "@/lib/store";
 
-// Advanced floating bottom navigation (mobile web-app feel) — a white
-// pill floating above the bottom edge, mobile-only (PC uses the top
-// navigation). The active tab is one big filled navy circle that slides
-// smoothly from item to item (a single indicator, translated with a
-// springy curve). The circle stays INSIDE the pill — it never pops up
-// above it, so it can never cover the footer or page content above.
-// Language and theme toggles live in the mobile utility bar under the
-// banner (see layout.tsx), never in this pill, so the four tabs always
-// have room and no label is ever squeezed or cut.
+// Mobile bottom navigation: a full-width sticky bar (Bootstrap-style),
+// four equal tabs with icon + label, nothing squeezed. The active tab
+// gets a soft navy pill behind its icon. PC uses the top navigation.
 export default function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
@@ -24,24 +18,14 @@ export default function BottomNav() {
     0,
     NAV_ITEMS.findIndex(({ href }) => pathname === href),
   );
-  const ActiveIcon = NAV_ITEMS[activeIndex].icon;
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-3 z-50 mx-auto flex h-[76px] w-[calc(100%-24px)] max-w-[400px] items-center rounded-full border border-slate-200 bg-white px-2 shadow-[0_8px_30px_rgba(27,58,155,0.25)] md:hidden dark:border-slate-700 dark:bg-slate-900 dark:shadow-[0_8px_30px_rgba(0,0,0,0.55)]"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 shadow-[0_-4px_20px_rgba(27,58,155,0.12)] md:hidden dark:border-slate-700 dark:bg-slate-900/95"
       aria-label="মোবাইল মেনু"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="relative flex flex-1 items-center self-stretch">
-        {/* The one sliding circle — centred on the active item, fully
-            inside the pill (its 56px fits the 76px pill with room). */}
-        <span
-          aria-hidden
-          className="bottom-pill-circle absolute top-1/2 z-10 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-[#1b3a9b] text-white shadow-lg ring-4 ring-white dark:ring-slate-900"
-          style={{ left: `calc(${activeIndex * 25}% + 12.5% - 28px)` }}
-        >
-          <ActiveIcon className="h-6 w-6" strokeWidth={2.2} />
-        </span>
+      <div className="mx-auto flex max-w-[520px] items-stretch px-2 py-1.5">
         {NAV_ITEMS.map(({ href, key, icon: Icon }, i) => {
           const active = i === activeIndex;
           const isStatus = key === "status";
@@ -58,27 +42,21 @@ export default function BottomNav() {
                     }
                   : undefined
               }
-              className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-1"
+              className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 transition-colors active:bg-slate-100 dark:active:bg-slate-800"
             >
-              {/* Icon slot — the active icon is invisible (the circle
-                  shows it); the slot keeps every item the same height,
-                  and the active item gets a small dot in it. */}
-              <span className="relative flex h-[22px] w-[22px] items-center justify-center">
-                <Icon
-                  className={cn(
-                    "h-[22px] w-[22px]",
-                    active ? "text-transparent" : "text-slate-500 dark:text-slate-400",
-                  )}
-                  strokeWidth={2.2}
-                  aria-hidden
-                />
-                {active && (
-                  <span className="absolute h-1.5 w-1.5 rounded-full bg-[#1b3a9b] dark:bg-[#7aa2f0]" />
+              <span
+                className={cn(
+                  "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                  active
+                    ? "bg-[#1b3a9b] text-white"
+                    : "text-slate-500 dark:text-slate-400",
                 )}
+              >
+                <Icon className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
               </span>
               <span
                 className={cn(
-                  "truncate text-[10px] leading-tight font-bold",
+                  "text-[11px] leading-tight font-bold whitespace-nowrap",
                   active
                     ? "text-[#1b3a9b] dark:text-[#9db1e8]"
                     : "text-slate-500 dark:text-slate-400",

@@ -84,18 +84,18 @@ export default function RootLayout({
           <LanguageProvider>
             <div className="sheet">
               <SiteHeader />
-              {/* Mobile-only utility bar (language + theme) — on phones
-                  the top nav is hidden and the bottom pill is navigation
-                  only, so the toggles live here instead of crowding it. */}
-              <div className="flex items-center justify-between gap-2 bg-[#1b3a9b] px-4 py-1 md:hidden">
-                <span className="text-[17px] font-bold text-white">আইটি ক্লাব</span>
-                <span className="flex shrink-0 items-center gap-1">
-                  <LanguageToggle compact />
-                  <ThemeToggle compact />
-                </span>
-              </div>
               <TopNav />
               <div className="body">{children}</div>
+              {/* Mobile language + theme: quiet pills above the footer,
+                  not a bar under the banner. */}
+              <div className="flex items-center justify-center gap-3 bg-[var(--paper)] px-4 pt-2 pb-4 md:hidden">
+                <span className="flex items-center rounded-full bg-[#1b3a9b] px-2 py-0.5">
+                  <LanguageToggle />
+                </span>
+                <span className="flex items-center rounded-full bg-[#1b3a9b] px-2 py-0.5">
+                  <ThemeToggle />
+                </span>
+              </div>
               <SiteFooter />
             </div>
             <BottomNav />
