@@ -15,14 +15,14 @@ import { countMembers, loadApplications, SEED_APPLICATION_COUNT, SEED_MEMBER_COU
 // tile in each card). The tile sits top-right and fills the empty corner.
 const GOAL_ICONS = [Cpu, Code2, BriefcaseBusiness, Network, BrainCircuit, FileSpreadsheet, Presentation, Lightbulb];
 const GOAL_TILES = [
-  "bg-sky-100 text-sky-700",
-  "bg-green-100 text-green-700",
-  "bg-amber-100 text-amber-700",
-  "bg-pink-100 text-pink-700",
-  "bg-violet-100 text-violet-700",
-  "bg-orange-100 text-orange-700",
-  "bg-cyan-100 text-cyan-700",
-  "bg-lime-100 text-lime-700",
+  "bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-md shadow-sky-200",
+  "bg-gradient-to-br from-emerald-400 to-green-600 text-white shadow-md shadow-green-200",
+  "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-200",
+  "bg-gradient-to-br from-pink-400 to-rose-600 text-white shadow-md shadow-pink-200",
+  "bg-gradient-to-br from-violet-400 to-purple-600 text-white shadow-md shadow-violet-200",
+  "bg-gradient-to-br from-orange-400 to-red-500 text-white shadow-md shadow-orange-200",
+  "bg-gradient-to-br from-cyan-400 to-teal-600 text-white shadow-md shadow-cyan-200",
+  "bg-gradient-to-br from-lime-400 to-green-600 text-white shadow-md shadow-lime-200",
 ];
 
 export default function HomePage() {
@@ -125,7 +125,7 @@ export default function HomePage() {
                   <CardContent className="pt-4">
                     <div className="mb-1 flex items-start justify-between gap-3">
                       <div className="gnum">{num(g.no)}</div>
-                      <div className={`goal-tile inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${GOAL_TILES[i % GOAL_TILES.length]}`}>
+                      <div className={`goal-tile inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${GOAL_TILES[i % GOAL_TILES.length]}`}>
                         <Icon className="h-6 w-6" strokeWidth={2.2} />
                       </div>
                     </div>
