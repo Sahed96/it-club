@@ -44,14 +44,16 @@ export default function LoginSplit({
       <div className="login-form">
         <h2>{title}</h2>
         <div className="mt-5">{children}</div>
-        <div className="login-pills">
-          {pills.map((p) => (
-            <span key={p.text} className="login-pill">
-              <p.icon className="h-4 w-4" aria-hidden />
-              {p.text}
-            </span>
-          ))}
-        </div>
+        {pills.length > 0 ? (
+          <div className="login-pills">
+            {pills.map((p) => (
+              <span key={p.text} className="login-pill">
+                <p.icon className="h-4 w-4" aria-hidden />
+                {p.text}
+              </span>
+            ))}
+          </div>
+        ) : null}
         {footer ? (
           <div className="mt-5 border-t border-slate-200 pt-4 text-center text-[15px] font-semibold text-neutral-600 dark:border-slate-700 dark:text-neutral-300">
             {footer}

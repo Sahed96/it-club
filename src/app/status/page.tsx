@@ -56,6 +56,9 @@ export default function StatusPage() {
     email: string;
     avatar: string;
   } | null>(null);
+  // False until the session check finishes, so logged-in users never
+  // briefly see the Google button / login pills / apply link.
+  const [authChecked, setAuthChecked] = useState(false);
 
   // Signed-in applicants see their own application at once, live via
   // realtime (approve/reject reflects without refresh).
@@ -68,7 +71,9 @@ export default function StatusPage() {
       .catch(() => {});
     getCurrentUser()
       .then((user) => {
-        if (!alive || !user) return;
+        if (!alive) return;
+        setAuthChecked(true);
+        if (!user) return;
         const meta = user.user_metadata ?? {};
         setProfile({
           name:
@@ -77,7 +82,7 @@ export default function StatusPage() {
           avatar: meta.avatar_url || meta.picture || "",
         });
       })
-      .catch(() => {});
+      .catch(() => { if (alive) setAuthChecked(true); });
     const loadMine = () => {
       fetchMyApplication()
         .then((mine) => {
@@ -152,6 +157,8 @@ export default function StatusPage() {
     setCancelOpen(false);
   }
 
+  const loggedOut = authChecked && !profile;
+
   return (
     <>
       <div className="page-title">
@@ -222,15 +229,21 @@ export default function StatusPage() {
               {t(STR.status.lookupTitle)}
             </>
           }
-          pills={[
-            { icon: Lock, text: t(STR.login.secure) },
-            { icon: IdCard, text: t(STR.login.statusPill2) },
-            { icon: Zap, text: t(STR.login.statusPill3) },
-          ]}
+          pills={
+            loggedOut
+              ? [
+                  { icon: Lock, text: t(STR.login.secure) },
+                  { icon: IdCard, text: t(STR.login.statusPill2) },
+                  { icon: Zap, text: t(STR.login.statusPill3) },
+                ]
+              : []
+          }
           footer={
-            <Link href="/apply" className="text-[#1b3a9b] hover:underline">
-              {t(STR.login.statusApply)} <ArrowRight className="inline h-4 w-4" />
-            </Link>
+            loggedOut ? (
+              <Link href="/apply" className="text-[#1b3a9b] hover:underline">
+                {t(STR.login.statusApply)} <ArrowRight className="inline h-4 w-4" />
+              </Link>
+            ) : undefined
           }
         >
           <div className="space-y-6">
@@ -268,7 +281,9 @@ export default function StatusPage() {
               <SearchCheck className="h-5 w-5" /> {searching ? "খোঁজা হচ্ছে…" : t(STR.status.lookupBtn)}
             </Button>
           </div>
-          <GoogleButton context={t(STR.status.googleContext)} redirectPath="/status" />
+          {loggedOut && (
+            <GoogleButton context={t(STR.status.googleContext)} redirectPath="/status" />
+          )}
         </LoginSplit>
 
         {searched && !app && (
