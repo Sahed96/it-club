@@ -1401,3 +1401,122 @@ main p{line-height:1.7}
 .mx-auto{margin-left:auto;margin-right:auto}
 .mt-auto{margin-top:auto}
 .mb-auto{margin-bottom:auto}
+
+/* ===== 404 page (not-found.tsx) =====
+   Light Lottie-style scene: robot head = the 0 in 404. Transform /
+   opacity only, no blur, no heavy assets. Unlayered so the global
+   reset cannot squeeze the card, buttons or gaps. */
+.nf-wrap{padding:44px 0 64px}
+.nf-card{
+  max-width:780px;margin:0 auto;text-align:center;
+  background:#fff;border:1px solid #eef2f7;border-radius:20px;
+  box-shadow:0 18px 44px rgba(27,58,155,.12);
+  padding:48px 36px 44px;
+}
+.nf-scene{
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(6px,2.5vw,22px);margin:0 auto 10px;
+}
+.nf-digit{
+  font-family:var(--font-poppins),var(--font-inter),sans-serif;
+  font-size:clamp(96px,19vw,168px);font-weight:700;line-height:1;
+  color:#1b3a9b;letter-spacing:0;
+  text-shadow:0 6px 0 rgba(255,193,7,.55);
+  animation:nfFloat 4.5s ease-in-out infinite;
+}
+.nf-digit-last{animation-delay:.7s}
+.nf-robot{
+  width:clamp(150px,30vw,238px);height:auto;flex:none;overflow:visible;
+}
+.nf-ring{
+  fill:none;stroke:rgba(27,58,155,.28);stroke-width:2.5;
+  stroke-dasharray:5 10;stroke-linecap:round;
+  transform-box:fill-box;transform-origin:center;
+  animation:authSpin 30s linear infinite;
+}
+.nf-head{
+  transform-box:fill-box;transform-origin:center;
+  animation:nfFloat 4.5s ease-in-out infinite;animation-delay:.35s;
+}
+.nf-antenna-ball{
+  transform-box:fill-box;transform-origin:center;
+  animation:nfPop 2.6s ease-in-out infinite;
+}
+.nf-eyes{
+  transform-box:fill-box;transform-origin:center;
+  animation:nfBlink 4.2s ease-in-out infinite;
+}
+.nf-magnifier{
+  transform-box:fill-box;transform-origin:center;
+  animation:nfScan 4.5s ease-in-out infinite;
+}
+.nf-question{
+  transform-box:fill-box;transform-origin:center;
+  animation:nfPop 3s ease-in-out infinite;animation-delay:.5s;
+}
+.nf-dot{transform-box:fill-box;transform-origin:center;animation:nfFloat 5s ease-in-out infinite}
+.nf-dot-yellow{fill:#ffc107}
+.nf-dot-green{fill:#009444;animation-delay:1s}
+.nf-dot-sky{fill:#0072bc;animation-delay:1.8s}
+@keyframes nfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@keyframes nfPop{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes nfBlink{0%,88%,100%{transform:scaleY(1)}92%,96%{transform:scaleY(.12)}}
+@keyframes nfScan{
+  0%,100%{transform:translate(0,0) rotate(0deg)}
+  30%{transform:translate(-13px,-9px) rotate(-7deg)}
+  62%{transform:translate(7px,5px) rotate(6deg)}
+}
+.nf-code{
+  margin:18px 0 0;font-size:15px;font-weight:700;letter-spacing:.06em;
+  color:#e30613;text-transform:uppercase;
+}
+.nf-title{
+  margin:12px auto 0;max-width:620px;
+  font-size:clamp(26px,4.6vw,38px);font-weight:700;line-height:1.35;
+  color:#1b3a9b;text-wrap:balance;
+}
+.nf-text{
+  margin:16px auto 0;max-width:600px;
+  font-size:17.5px;line-height:1.75;color:#334155;
+}
+.nf-actions{
+  margin:32px auto 0;display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:center;gap:14px;
+}
+.nf-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:56px;padding:14px 30px;border-radius:12px;
+  font-size:17.5px;font-weight:700;line-height:1.4;text-decoration:none;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.nf-btn svg{width:19px;height:19px;flex:none}
+.nf-btn-home{
+  background:#1b3a9b;color:#fff;
+  box-shadow:0 12px 26px rgba(27,58,155,.28);
+}
+.nf-btn-home:hover{background:#16307f;transform:translateY(-2px)}
+.nf-btn-apply{
+  background:#ffc107;color:#1b3a9b;
+  box-shadow:0 12px 26px rgba(255,193,7,.35);
+}
+.nf-btn-apply:hover{background:#f5b800;transform:translateY(-2px)}
+.nf-btn:focus-visible{outline:3px solid #0072bc;outline-offset:3px}
+.nf-help{margin:28px auto 0;font-size:16px;line-height:1.7;color:#64748b}
+.nf-help a{
+  display:inline-flex;align-items:center;gap:7px;
+  font-weight:700;color:#1b3a9b;text-decoration:none;white-space:nowrap;
+}
+.nf-help a:hover{text-decoration:underline}
+.nf-help svg{width:14px;height:14px}
+@media (max-width:640px){
+  .nf-wrap{padding:28px 0 48px}
+  .nf-card{padding:36px 20px 34px}
+  .nf-actions{flex-direction:column;align-items:stretch;max-width:340px}
+  .nf-btn{width:100%;padding:14px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nf-digit,.nf-ring,.nf-head,.nf-antenna-ball,.nf-eyes,
+  .nf-magnifier,.nf-question,.nf-dot{animation:none}
+  .nf-btn{transition:none}
+  .nf-btn:hover{transform:none}
+}

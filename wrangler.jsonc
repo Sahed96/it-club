@@ -2,6 +2,6 @@
   "name": "it-club",
   "compatibility_date": "2025-03-25",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "out", "not_found_handling": "single-page-application" },
+  "assets": { "directory": "out", "not_found_handling": "404-page" },
   "observability": { "enabled": true, "head_sampling_rate": 1 }
 }
