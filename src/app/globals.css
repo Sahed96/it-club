@@ -746,3 +746,4 @@ main{padding-bottom:0!important}
 .group .grid{gap:24px}
 
 .group+div button,.apply-actions button{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding-left:36px;padding-right:36px}
+.step-nav button{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding-left:38px;padding-right:38px}
