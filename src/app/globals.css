@@ -563,3 +563,5 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 /* Goal cards design 1 chosen; equal height in a row */
 .goals-grid{align-items:stretch}
 .goal-card{height:100%}
+/* Very wide PC screens: all 8 goal cards in one line */
+@media(min-width:1700px){.goals-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
