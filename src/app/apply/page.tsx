@@ -383,13 +383,13 @@ export default function ApplyPage() {
             </legend>
             <div className="fgrid">
               <Field label={t(STR.apply.fName)} required error={errors.name}>
-                <Input value={data.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" />
+                <Input value={data.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" placeholder="আপনার পুরো নাম লিখুন" />
               </Field>
               <Field label={t(STR.apply.fFather)} required error={errors.father}>
-                <Input value={data.father} onChange={(e) => set("father", e.target.value)} />
+                <Input value={data.father} onChange={(e) => set("father", e.target.value)} placeholder="পিতার পুরো নাম লিখুন" />
               </Field>
               <Field label={t(STR.apply.fMother)} required error={errors.mother}>
-                <Input value={data.mother} onChange={(e) => set("mother", e.target.value)} />
+                <Input value={data.mother} onChange={(e) => set("mother", e.target.value)} placeholder="মাতার পুরো নাম লিখুন" />
               </Field>
               <Field label={t(STR.apply.fGender)} required error={errors.gender}>
                 <Select value={data.gender} onValueChange={(v) => set("gender", v ?? "")}>
@@ -451,7 +451,7 @@ export default function ApplyPage() {
                   error={errors.nid}
                   hint={t(STR.apply.nidHint)}
                 >
-                  <Input value={data.nid} onChange={(e) => set("nid", e.target.value)} inputMode="numeric" autoComplete="off" />
+                  <Input value={data.nid} onChange={(e) => set("nid", e.target.value)} inputMode="numeric" autoComplete="off" placeholder="NID / জন্ম নিবন্ধন নম্বর লিখুন" />
                 </Field>
                 <Field
                   label={t(STR.apply.fMobile)}
@@ -459,10 +459,10 @@ export default function ApplyPage() {
                   error={errors.mobile}
                   hint={t(STR.apply.mobileHint)}
                 >
-                  <Input value={data.mobile} onChange={(e) => set("mobile", e.target.value)} type="tel" inputMode="tel" autoComplete="tel" />
+                  <Input value={data.mobile} onChange={(e) => set("mobile", e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
                 </Field>
                 <Field label={t(STR.apply.fEmail)} required error={errors.email}>
-                  <Input value={data.email} onChange={(e) => set("email", e.target.value)} type="email" inputMode="email" autoComplete="email" />
+                  <Input value={data.email} onChange={(e) => set("email", e.target.value)} type="email" inputMode="email" autoComplete="email" placeholder="example@mail.com" />
                 </Field>
               </div>
             </fieldset>
@@ -560,7 +560,7 @@ export default function ApplyPage() {
                 </Select>
               </Field>
               <Field label={t(STR.apply.senderMobile)} required error={errors.senderMobile}>
-                <Input value={data.senderMobile} onChange={(e) => set("senderMobile", e.target.value)} type="tel" inputMode="tel" />
+                <Input value={data.senderMobile} onChange={(e) => set("senderMobile", e.target.value)} type="tel" inputMode="tel" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন" />
               </Field>
               <Field
                 label="Transaction ID (TrxID)"

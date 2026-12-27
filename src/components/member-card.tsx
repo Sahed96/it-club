@@ -61,6 +61,7 @@ export default function MemberCard({
       <Input
         value={String(draft[key] ?? app[key] ?? "")}
         onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
+        placeholder={`${label} লিখুন`}
       />
     </div>
   );

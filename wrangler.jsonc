@@ -2,7 +2,8 @@
   "name": "it-club",
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-03-25",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "it-club" }]
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "it-club" }],
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
 }

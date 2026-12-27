@@ -789,6 +789,7 @@ export default function AdminPage() {
                           id="en-name"
                           value={entryName}
                           onChange={(e) => setEntryName(e.target.value)}
+                          placeholder="সদস্যের পুরো নাম লিখুন"
                         />
                       </div>
                       <div>
@@ -797,6 +798,7 @@ export default function AdminPage() {
                           id="en-father"
                           value={entryFather}
                           onChange={(e) => setEntryFather(e.target.value)}
+                          placeholder="পিতার পুরো নাম লিখুন"
                         />
                       </div>
                       <div>
@@ -831,6 +833,7 @@ export default function AdminPage() {
                           id="en-school"
                           value={entrySchool}
                           onChange={(e) => setEntrySchool(e.target.value)}
+                          placeholder="স্কুল / কলেজ / প্রতিষ্ঠানের নাম"
                         />
                       </div>
                       <div>
@@ -852,6 +855,7 @@ export default function AdminPage() {
                           value={entryTrx}
                           onChange={(e) => setEntryTrx(e.target.value.toUpperCase())}
                           autoComplete="off"
+                          placeholder="যেমন: 9HX7K2M4PQ"
                           style={{ textTransform: "uppercase" }}
                         />
                       </div>
