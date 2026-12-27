@@ -167,15 +167,15 @@ input,select,textarea,button{font:inherit}
   background-size:7cqw auto;
   border-bottom:.45cqw solid #00a651;
   padding:1cqw 1.3cqw 1.1cqw}
-.head-grid{display:grid;grid-template-columns:9.5cqw minmax(0,1fr) 11cqw;gap:.4cqw 1cqw;align-items:center;justify-items:center}
+.head-grid{display:grid;grid-template-columns:11cqw minmax(0,1fr) 12.5cqw;gap:.4cqw 1cqw;align-items:center;justify-items:center}
 .logo-cell{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
-.govt-logo-img{width:8.6cqw;max-width:100%;height:auto;display:block;object-fit:contain}
-.sit-logo-img{width:10.2cqw;max-width:100%;height:auto;display:block;object-fit:contain}
+.govt-logo-img{width:10cqw;max-width:100%;height:auto;display:block;object-fit:contain}
+.sit-logo-img{width:11.8cqw;max-width:100%;height:auto;display:block;object-fit:contain}
 .banner-top{text-align:center;min-width:0;width:100%;padding:0 .4cqw;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.site-title{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(19px,2.28cqw,36px);line-height:1.1;letter-spacing:-.015em;white-space:nowrap;max-width:100%}
+.site-title{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(19px,2.55cqw,52px);line-height:1.1;letter-spacing:-.015em;white-space:nowrap;max-width:100%}
 .site-title .big{font-size:1.34em}
-.govt-approved{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(14px,1.82cqw,28px);line-height:1.18;white-space:nowrap;margin-top:.55cqw}
-.approved-by{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;color:#92278f;font-weight:700;font-size:clamp(11px,1.24cqw,19px);line-height:1.25;white-space:nowrap}
+.govt-approved{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(14px,2cqw,42px);line-height:1.18;white-space:nowrap;margin-top:.55cqw}
+.approved-by{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;color:#92278f;font-weight:700;font-size:clamp(11px,1.35cqw,28px);line-height:1.25;white-space:nowrap}
 /* Phones: the banner lines cannot fit on one line at a readable size, so
    they wrap to two lines here instead of clipping or shrinking away. */
 @container (max-width:560px){
