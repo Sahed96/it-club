@@ -52,6 +52,18 @@ const hindSiliguri = localFont({
   display: "swap",
 });
 
+// Banner headline — PT Sans Narrow, the exact font the HTML draft
+// bundles for the foundation name. Without it the banner falls back to
+// Arial Narrow and the proportions break.
+const ptSansNarrow = localFont({
+  src: [
+    { path: "./fonts/pt-sans-narrow-400-latin.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/pt-sans-narrow-700-latin.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-pt-narrow",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Inventive Technology (IT) Club — SIT Foundation, বগুড়া",
   description:
@@ -66,7 +78,7 @@ export default function RootLayout({
   return (
     <html lang="bn" suppressHydrationWarning>
       <body
-        className={`${notoSansBengali.variable} ${inter.variable} ${poppins.variable} ${hindSiliguri.variable} antialiased`}
+        className={`${notoSansBengali.variable} ${inter.variable} ${poppins.variable} ${hindSiliguri.variable} ${ptSansNarrow.variable} antialiased`}
       >
         <ThemeProvider>
           <LanguageProvider>
