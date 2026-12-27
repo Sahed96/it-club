@@ -169,13 +169,13 @@ export default function HomePage() {
       <Reveal>
         <section className="section" id="fees">
           <h2>{t(STR.home.feesTitle)}</h2>
-          <p className="sub">{t(STR.home.feesSub)} {num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}</p>
+          <p className="sub">{t(STR.home.feesSub)}{" "}{num(TOTAL_FEE.toLocaleString("en-IN"))}{" "}{lang === "bn" ? "টাকা" : "BDT"}</p>
           <div className="fee-cards">
             {FEES.map((f, i) => {
               const FeeIcon = FEE_ICONS[i % FEE_ICONS.length];
               return (
-                <div key={f.no} className="fee-card relative overflow-hidden">
-                  <FeeIcon className="pointer-events-none absolute bottom-6 right-6 h-40 w-40 -rotate-12 text-[#1b3a9b] opacity-[0.06]" aria-hidden />
+                <div key={f.no} className="fee-card card-has-watermark relative overflow-hidden">
+                  <FeeIcon className="card-watermark" aria-hidden />
                   <div className={`mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
                     <FeeIcon className="h-7 w-7" />
                   </div>
@@ -186,7 +186,7 @@ export default function HomePage() {
             })}
           </div>
           <div className="fee-total">
-            {t(STR.home.feeTotal)} <span>{num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}</span>
+            {t(STR.home.feeTotal)}{" "}<span>{num(TOTAL_FEE.toLocaleString("en-IN"))}{" "}{lang === "bn" ? "টাকা" : "BDT"}</span>
           </div>
           <p className="fee-note">{t(STR.home.feeNote)}</p>
         </section>
@@ -200,8 +200,8 @@ export default function HomePage() {
             {HOW_STEPS.map((s, i) => {
               const StepIcon = STEP_ICONS[i % STEP_ICONS.length];
               return (
-                <Card key={s.no} className="how-card relative overflow-hidden border-0 bg-gradient-to-b from-white to-[#e8f0fe] text-center shadow-none">
-                  <StepIcon className="pointer-events-none absolute bottom-6 right-6 h-40 w-40 -rotate-12 text-[#1b3a9b] opacity-[0.06]" aria-hidden />
+                <Card key={s.no} className="how-card card-has-watermark relative overflow-hidden border-0 bg-gradient-to-b from-white to-[#e8f0fe] text-center shadow-none">
+                  <StepIcon className="card-watermark" aria-hidden />
                   <CardContent className="relative pt-5">
                     <span className="absolute left-4 top-3 text-lg font-black text-[#e30613]">{num(s.no)}</span>
                     <div className={`mx-auto mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full ${STEP_TILES[i % STEP_TILES.length]}`}>
@@ -228,8 +228,8 @@ export default function HomePage() {
           <div className="sub">{t(STR.home.contactSub)}</div>
           <div className="contact-cards">
             {CONTACTS.map((c) => (
-              <div key={c.phone} className="contact-card">
-                <Phone className="pointer-events-none absolute bottom-5 right-5 h-32 w-32 -rotate-12 text-[#1b3a9b] opacity-[0.06]" aria-hidden />
+              <div key={c.phone} className="contact-card card-has-watermark">
+                <Phone className="card-watermark card-watermark-sm" aria-hidden />
                 <span className="contact-card-name">{lang === "bn" ? c.label : c.labelEn}</span>
                 <span className="contact-card-phone">{num(c.phone)}</span>
                 <span className="contact-card-actions">

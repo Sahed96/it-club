@@ -21,16 +21,16 @@ export default function GoogleButton({
     }
   }
   return (
-    <div className="mt-7">
-      <div className="flex items-center gap-4 text-[15px] font-semibold text-neutral-500">
-        <span className="h-px flex-1 bg-neutral-300" />
+    <div className="google-auth">
+      <div className="google-auth-divider">
+        <span className="google-auth-line" />
         অথবা
-        <span className="h-px flex-1 bg-neutral-300" />
+        <span className="google-auth-line" />
       </div>
       <button
         type="button"
         onClick={onGoogle}
-        className="mt-4 flex h-14 w-full items-center justify-center gap-3 rounded-[12px] border-[1.5px] border-[#b9d4f2] bg-white px-6 text-[17px] font-extrabold text-neutral-800 shadow-sm transition hover:bg-sky-50"
+        className="google-auth-btn"
       >
         <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden>
           <path

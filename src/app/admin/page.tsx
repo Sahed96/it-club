@@ -439,7 +439,7 @@ export default function AdminPage() {
           <LoginSplit
             variant={mode}
             artLabel={t(STR.admin.loginTitle)}
-            caption={t(STR.login.adminSide)}
+            caption={mode === "login" ? t(STR.login.adminSide) : t(STR.login.registerSide)}
             title={
               <>
                 <ShieldCheck className="mr-2 inline h-6 w-6" />
@@ -479,12 +479,12 @@ export default function AdminPage() {
                     onKeyDown={(e) => { if (e.key === "Enter") login(); }} />
                 </div>
                 {loginError && <p className="err">{loginError}</p>}
-                <Button className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={login} disabled={busy}>
+                <Button className="auth-submit-btn h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={login} disabled={busy}>
                   <LogIn className="h-5 w-5" /> {busy ? "অপেক্ষা করুন…" : t(STR.admin.loginBtn)}
                 </Button>
                 <p className="text-center text-[15px] font-semibold text-neutral-600">
                   অ্যাকাউন্ট নেই?{" "}
-                  <button type="button" className="font-extrabold text-[#1b3a9b] hover:underline" onClick={() => setMode("register")}>
+                  <button type="button" className="auth-switch-link font-extrabold text-[#1b3a9b] hover:underline" onClick={() => setMode("register")}>
                     রেজিস্ট্রেশন করুন
                   </button>
                 </p>
@@ -518,12 +518,12 @@ export default function AdminPage() {
                     onKeyDown={(e) => { if (e.key === "Enter") register(); }} />
                 </div>
                 {regError && <p className="err">{regError}</p>}
-                <Button className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={register} disabled={busy}>
+                <Button className="auth-submit-btn h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={register} disabled={busy}>
                   <FaUserPlus className="h-5 w-5" /> {busy ? "অপেক্ষা করুন…" : "রেজিস্ট্রেশন করুন"}
                 </Button>
                 <p className="text-center text-[15px] font-semibold text-neutral-600">
                   অ্যাকাউন্ট আছে?{" "}
-                  <button type="button" className="font-extrabold text-[#1b3a9b] hover:underline" onClick={() => setMode("login")}>
+                  <button type="button" className="auth-switch-link font-extrabold text-[#1b3a9b] hover:underline" onClick={() => setMode("login")}>
                     লগইন করুন
                   </button>
                 </p>

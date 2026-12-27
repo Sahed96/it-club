@@ -21,11 +21,11 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 shadow-[0_-4px_20px_rgba(27,58,155,0.12)] md:hidden dark:border-slate-700 dark:bg-slate-900/95"
+      className="mobile-bottom-nav"
       aria-label="মোবাইল মেনু"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto flex max-w-[560px] items-stretch px-2 py-1.5">
+      <div className="mobile-bottom-nav-inner">
         {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
           const active = pathname === href && !dashboardActive;
           return (
@@ -46,12 +46,12 @@ export default function BottomNav() {
                       }
                     : undefined
               }
-              className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 transition-colors active:bg-slate-100 dark:active:bg-slate-800"
+              className="mobile-bottom-nav-tab"
             >
               <span
                 className={cn(
-                  "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                  active ? "bg-[#1b3a9b] text-white" : "text-slate-500 dark:text-slate-400",
+                  "mobile-bottom-nav-icon",
+                  active ? "is-active" : "is-idle",
                 )}
               >
                 {key === "admin" && loggedIn ? (
@@ -62,8 +62,8 @@ export default function BottomNav() {
               </span>
               <span
                 className={cn(
-                  "text-[11px] leading-tight font-bold whitespace-nowrap",
-                  active ? "text-[#1b3a9b] dark:text-[#9db1e8]" : "text-slate-500 dark:text-slate-400",
+                  "mobile-bottom-nav-label",
+                  active ? "is-active-label" : "is-idle",
                 )}
               >
                 {key === "admin" && loggedIn ? t(STR.nav.logout) : t(STR.nav[key])}
@@ -83,17 +83,17 @@ export default function BottomNav() {
               }
               void resolveDashboardHref().then((h) => router.push(h));
             }}
-            className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 transition-colors active:bg-green-50"
+            className="mobile-bottom-nav-tab"
           >
             <span
               className={cn(
-                "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                dashboardActive ? "bg-[#009444] text-white" : "bg-[#e8f5e9] text-[#007a38]",
+                "mobile-bottom-nav-icon",
+                dashboardActive ? "is-dashboard-active" : "is-dashboard",
               )}
             >
               <FaTachometerAlt className="h-[22px] w-[22px]" aria-hidden />
             </span>
-            <span className="text-[11px] leading-tight font-bold whitespace-nowrap text-[#007a38]">
+            <span className="mobile-bottom-nav-label is-dashboard-label">
               {t(STR.nav.dashboard)}
             </span>
           </Link>

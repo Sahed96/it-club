@@ -322,6 +322,10 @@ export const STR = {
       "স্বাগতম! লগইন করে আপনার ড্যাশবোর্ডে যান",
       "Welcome! Log in to open the admin dashboard",
     ),
+    registerSide: L(
+      "নতুন অ্যাকাউন্ট খুলুন, তারপর আবেদন করুন",
+      "Create a new account, then apply for membership",
+    ),
     statusSide: L(
       "স্বাগতম! মোবাইল নম্বর ও আবেদন আইডি দিয়ে আপনার স্ট্যাটাস দেখুন",
       "Welcome! Check your status with your mobile number and application ID",

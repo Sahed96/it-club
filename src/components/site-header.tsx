@@ -25,10 +25,10 @@ export default function SiteHeader() {
             <span className="r big">I</span>
             <span className="b">NFORMATION</span>{" "}
             <span className="r big">T</span>
-            <span className="b">ECHNOLOGY-</span>
+            <span className="b">ECHNOLOGY -</span>{" "}
             <span className="k">(</span>
             <span className="r">SIT</span>
-            <span className="k">)</span>
+            <span className="k">)</span>{" "}
             <span className="r big">F</span>
             <span className="b">OUNDATION</span>
           </h1>

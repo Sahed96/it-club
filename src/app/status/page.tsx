@@ -271,7 +271,7 @@ export default function StatusPage() {
             </div>
             {error && <p className="err">{error}</p>}
             <Button
-              className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]"
+              className="auth-submit-btn h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]"
               onClick={lookup}
               disabled={searching}
             >
