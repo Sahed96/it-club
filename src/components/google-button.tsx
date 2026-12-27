@@ -21,7 +21,7 @@ export default function GoogleButton({
     }
   }
   return (
-    <div className="mt-4">
+    <div className="mt-7">
       <div className="flex items-center gap-3 text-xs font-semibold text-neutral-500">
         <span className="h-px flex-1 bg-neutral-300" />
         অথবা
@@ -30,7 +30,7 @@ export default function GoogleButton({
       <button
         type="button"
         onClick={onGoogle}
-        className="mx-auto mt-3 flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 shadow-sm transition hover:bg-neutral-50"
+        className="mt-4 flex h-14 w-full items-center justify-center gap-3 rounded-[14px] border-[1.5px] border-[#b9d4f2] bg-white px-6 text-[17px] font-extrabold text-neutral-800 shadow-sm transition hover:bg-sky-50"
       >
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
           <path
