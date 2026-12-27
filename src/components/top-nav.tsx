@@ -80,7 +80,7 @@ export default function TopNav() {
             pathname === href && !(loggedIn && href === dashboardHref) && "active",
           )}
         >
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-3">
             {key === "admin" && loggedIn ? (
               <FaSignOutAlt className="h-4 w-4" aria-hidden />
             ) : (
@@ -103,7 +103,7 @@ export default function TopNav() {
           }}
           className={cn("nav-link nav-dashboard", pathname === dashboardHref && "active")}
         >
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-3">
             <FaTachometerAlt className="h-4 w-4" aria-hidden />
             {t(STR.nav.dashboard)}
           </span>

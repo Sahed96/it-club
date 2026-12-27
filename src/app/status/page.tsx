@@ -365,7 +365,7 @@ export default function StatusPage() {
                       <p className="text-[15px] text-neutral-700">
                         {t(STR.status.cancelText)}
                       </p>
-                      <div className="mt-4 flex flex-wrap justify-end gap-2">
+                      <div className="mt-4 flex flex-wrap justify-end gap-3">
                         <Button variant="outline" onClick={() => setCancelOpen(false)}>
                           {t(STR.status.cancelKeep)}
                         </Button>

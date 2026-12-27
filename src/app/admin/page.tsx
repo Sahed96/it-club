@@ -643,7 +643,7 @@ export default function AdminPage() {
                   ) : admins.map((a) => {
                     const isMe = a.email.toLowerCase() === myEmail;
                     return (
-                      <div key={a.email} className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-3">
+                      <div key={a.email} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-white p-5">
                         <FaUserShield className="h-5 w-5 shrink-0 text-[#009444]" />
                         <div className="min-w-0 flex-1">
                           <p className="break-all font-bold">{a.email}{isMe ? " (আপনি)" : ""}</p>
@@ -684,7 +684,7 @@ export default function AdminPage() {
                     {adminCandidates.map((a) => {
                       const already = adminEmails.has(a.email.toLowerCase());
                       return (
-                        <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-3">
+                        <div key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-white p-5">
                           <div className="min-w-0 flex-1">
                             <p className="font-bold">{a.name}</p>
                             <p className="break-all text-sm font-semibold text-neutral-600">{a.email} • {num(a.mobile)}</p>
@@ -747,7 +747,7 @@ export default function AdminPage() {
                     {cancelRequests.map((a) => (
                       <div
                         key={a.id}
-                        className="flex flex-wrap items-center gap-2 rounded-xl border bg-white p-3"
+                        className="flex flex-wrap items-center gap-2 rounded-2xl border bg-white p-5"
                       >
                         <div className="min-w-0 flex-1">
                           <p className="font-bold">{a.name}</p>

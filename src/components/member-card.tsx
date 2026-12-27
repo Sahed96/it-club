@@ -108,7 +108,7 @@ export default function MemberCard({
             <p className="text-sm font-semibold text-neutral-600">
               {t(STR.card.appId)} <span className="num-latin">{app.id}</span>
             </p>
-            <div className="mt-1 flex flex-wrap gap-1.5">
+            <div className="mt-1 flex flex-wrap gap-3">
               <StatusBadge status={app.status} />
               {app.memberNo && (
                 <span className="rounded-full bg-[#1b3a9b] px-2.5 py-0.5 text-xs font-bold text-white">
@@ -167,7 +167,7 @@ export default function MemberCard({
                 <div><dt className="font-bold">{t(STR.card.senderMobile)} </dt><dd className="inline">{num(app.senderMobile)}</dd></div>
                 <div><dt className="font-bold">{t(STR.card.date)} </dt><dd className="inline">{new Date(app.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB")}</dd></div>
               </dl>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-3">
                 {Object.entries(photoUrls).map(([key, src]) =>
                   src ? (
                     <figure key={key} className="text-center">
