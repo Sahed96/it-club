@@ -8,7 +8,7 @@ export default function SiteFooter() {
       <div className="project-box">
         Project
         <br />
-        Head Office :
+        Head Office
       </div>
       <div className="footer-text">
         <p>
