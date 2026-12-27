@@ -172,7 +172,7 @@ input,select,textarea,button{font:inherit}
 .govt-logo-img{width:10cqw;max-width:100%;height:auto;display:block;object-fit:contain}
 .sit-logo-img{width:11.8cqw;max-width:100%;height:auto;display:block;object-fit:contain}
 .banner-top{text-align:center;min-width:0;width:100%;padding:0 .4cqw;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.site-title{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(19px,2.55cqw,52px);line-height:1.1;letter-spacing:-.015em;white-space:nowrap;max-width:100%}
+.site-title{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(19px,2.42cqw,50px);line-height:1.1;letter-spacing:-.015em;white-space:nowrap;max-width:100%}
 .site-title .big{font-size:1.34em}
 .govt-approved{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(14px,2cqw,42px);line-height:1.18;white-space:nowrap;margin-top:.55cqw}
 .approved-by{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;color:#92278f;font-weight:700;font-size:clamp(11px,1.35cqw,28px);line-height:1.25;white-space:nowrap}
@@ -183,7 +183,7 @@ input,select,textarea,button{font:inherit}
   .head-grid{grid-template-columns:42px minmax(0,1fr) 54px;gap:4px 6px}
   .govt-logo-img{width:40px}
   .sit-logo-img{width:52px}
-  .site-title{font-size:20px;line-height:1.18;white-space:normal;text-wrap:balance}
+  .site-title{font-size:18px;line-height:1.18;white-space:normal;text-wrap:balance}
   .govt-approved{font-size:14.5px;margin-top:3px;white-space:normal;text-wrap:balance}
   .approved-by{font-size:11.5px;white-space:normal;text-wrap:balance}
   .badge-area{grid-template-columns:72px minmax(0,1fr);gap:0 6px;margin-top:6px}
