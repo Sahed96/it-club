@@ -27,7 +27,7 @@ export const CLUB = {
 
 export const CONTACTS = [
   { label: "পরিচালক (আইটি)", labelEn: "Director (IT)", phone: "০১৯০৫-৩৫৩৫৬০", tel: "+8801905353560" },
-  { label: "পরিচালক (প্রোগ্রাম)", labelEn: "Director (Program)", phone: "০১৩০৪-৬০৩১৭১", tel: "+8801304603171" },
+  { label: "পরিচালক (প্রোগ্রাম)", labelEn: "Director (Program)", phone: "০১৯২৫-৬৮৯৭৫৪", tel: "+8801925689754" },
   { label: "পরিচালক (প্রশাসন)", labelEn: "Director (Admin)", phone: "০১৮১৯-১১৯১০১", tel: "+8801819119101" },
 ] as const;
 
