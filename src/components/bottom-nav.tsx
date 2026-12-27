@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FaTachometerAlt } from "react-icons/fa";
+import { FaSignOutAlt, FaTachometerAlt } from "react-icons/fa";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS, useNavAuth } from "@/components/top-nav";
 import { STR, useLang } from "@/lib/i18n";
-import { resolveDashboardHref } from "@/lib/store";
+import { resolveDashboardHref, signOut } from "@/lib/store";
 
 // Mobile bottom navigation: full-width sticky bar, equal tabs with icon
-// + label, nothing squeezed. লগইন always stays; when logged in a fifth
-// light-green ড্যাশবোর্ড tab is added. PC uses the top navigation.
+// + label, nothing squeezed. লগইন tab becomes লগআউট when logged in,
+// plus a fifth light-green ড্যাশবোর্ড tab. PC uses the top navigation.
 export default function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
@@ -38,7 +39,12 @@ export default function BottomNav() {
                       e.preventDefault();
                       void resolveDashboardHref().then((h) => router.push(h));
                     }
-                  : undefined
+                  : key === "admin" && loggedIn
+                    ? (e) => {
+                        e.preventDefault();
+                        void signOut().then(() => router.push("/admin"));
+                      }
+                    : undefined
               }
               className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 transition-colors active:bg-slate-100 dark:active:bg-slate-800"
             >
@@ -48,7 +54,11 @@ export default function BottomNav() {
                   active ? "bg-[#1b3a9b] text-white" : "text-slate-500 dark:text-slate-400",
                 )}
               >
-                <Icon className="h-[22px] w-[22px]" aria-hidden />
+                {key === "admin" && loggedIn ? (
+                  <FaSignOutAlt className="h-[22px] w-[22px]" aria-hidden />
+                ) : (
+                  <Icon className="h-[22px] w-[22px]" aria-hidden />
+                )}
               </span>
               <span
                 className={cn(
@@ -56,17 +66,21 @@ export default function BottomNav() {
                   active ? "text-[#1b3a9b] dark:text-[#9db1e8]" : "text-slate-500 dark:text-slate-400",
                 )}
               >
-                {t(STR.nav[key])}
+                {key === "admin" && loggedIn ? t(STR.nav.logout) : t(STR.nav[key])}
               </span>
             </Link>
           );
         })}
-        {loggedIn && (
-          <Link
-            href={dashboardHref}
+        <Link
+            href={loggedIn ? dashboardHref : "/admin"}
             aria-current={dashboardActive ? "page" : undefined}
             onClick={(e) => {
               e.preventDefault();
+              if (!loggedIn) {
+                toast.info("আগে লগইন করুন");
+                router.push("/admin");
+                return;
+              }
               void resolveDashboardHref().then((h) => router.push(h));
             }}
             className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 transition-colors active:bg-green-50"
@@ -83,7 +97,6 @@ export default function BottomNav() {
               {t(STR.nav.dashboard)}
             </span>
           </Link>
-        )}
       </div>
     </nav>
   );
