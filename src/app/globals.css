@@ -2327,3 +2327,46 @@ input[type="file"]{display:none!important}
 @media(max-width:640px){
   .pw-check{font-size:14.5px}
 }
+
+/* ===== Consent / declaration checkboxes (apply step 2) =====
+   The shadcn checkbox relies on layered Tailwind utilities that the
+   unlayered global reset defeats, so the box rendered invisible.
+   Semantic unlayered rules pin a clearly visible box: white with a
+   navy border unchecked, green with a white tick when checked. */
+.check-field{margin:14px 0 0}
+label.check-label{
+  display:flex;align-items:center;gap:14px;
+  min-height:56px;padding:14px 18px;
+  background:#f4f9ff;border:1.5px solid #b9d4f2;border-radius:12px;
+  font-size:16.5px;font-weight:700;line-height:1.6;color:#1e293b;
+  cursor:pointer;transition:border-color .2s ease,background .2s ease;
+}
+label.check-label:hover{border-color:#0072bc;background:#eef4ff}
+label.check-label:has([data-slot="checkbox"][data-checked]){
+  background:#e8f7ee;border-color:#009444;
+}
+[data-slot="checkbox"]{
+  position:relative;flex-shrink:0;
+  width:26px;height:26px;border-radius:7px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#ffffff;border:2px solid #1b3a9b;color:#ffffff;
+  cursor:pointer;outline:none;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+[data-slot="checkbox"]:hover{border-color:#0072bc;box-shadow:0 0 0 4px rgba(0,114,188,.14)}
+[data-slot="checkbox"]:focus-visible{border-color:#0072bc;box-shadow:0 0 0 4px rgba(0,114,188,.28)}
+[data-slot="checkbox"][data-checked]{
+  background:#009444;border-color:#009444;color:#ffffff;
+  box-shadow:0 4px 12px rgba(0,148,68,.30);
+}
+[data-slot="checkbox"][aria-invalid="true"]{border-color:#e30613}
+[data-slot="checkbox-indicator"]{
+  display:flex;align-items:center;justify-content:center;line-height:0;
+}
+[data-slot="checkbox-indicator"] svg{width:15px;height:15px;display:block}
+.check-field .err{margin-top:8px}
+.check-field .err:empty{margin-top:0}
+@media(max-width:640px){
+  label.check-label{padding:13px 15px;font-size:15.5px;gap:12px}
+  [data-slot="checkbox"]{width:25px;height:25px}
+}

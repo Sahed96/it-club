@@ -547,6 +547,7 @@ export default function ApplyPage() {
                 <Label className="check-label" htmlFor="f-docs-ack">
                   <Checkbox
                     id="f-docs-ack"
+                    aria-invalid={Boolean(errors.docsAck)}
                     checked={data.docsAck}
                     onCheckedChange={(v) => set("docsAck", v === true)}
                   />
@@ -561,6 +562,7 @@ export default function ApplyPage() {
                 <Label className="check-label" htmlFor="f-declaration">
                   <Checkbox
                     id="f-declaration"
+                    aria-invalid={Boolean(errors.declaration)}
                     checked={data.declaration}
                     onCheckedChange={(v) => set("declaration", v === true)}
                   />
