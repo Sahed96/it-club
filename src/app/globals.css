@@ -907,3 +907,38 @@ button{letter-spacing:0}
 .icon-badge{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.22);flex:none}
 .icon-badge svg{width:17px;height:17px}
 .icon-badge--light{background:#e8f0fe;color:#1b3a9b}
+
+/* Admin dashboard: sidebar left, content right; tabs on top on mobile. */
+.dash-wrap:has(.admin-shell){max-width:1280px;padding:8px 16px 36px}
+.admin-shell{display:grid;grid-template-columns:264px minmax(0,1fr);gap:24px;align-items:start}
+.admin-sidebar{position:sticky;top:16px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:22px 16px;box-shadow:0 12px 32px rgba(27,58,155,.08)}
+.admin-sidebar-title{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800;color:#1b3a9b;margin:0 6px 18px}
+.admin-nav{display:flex;flex-direction:column;gap:10px}
+.admin-nav-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:10px 14px;border:1.5px solid transparent;border-radius:16px;background:transparent;font:inherit;font-size:16.5px;font-weight:800;color:#334155;text-align:left;cursor:pointer;transition:background .18s ease,color .18s ease}
+.admin-nav-btn .icon-badge{background:#e8f0fe;color:#1b3a9b;width:40px;height:40px}
+.admin-nav-btn .icon-badge svg{width:19px;height:19px}
+.admin-nav-btn:hover{background:#f1f6ff}
+.admin-nav-btn.active{background:#1b3a9b;color:#fff;box-shadow:0 10px 24px rgba(27,58,155,.28)}
+.admin-nav-btn.active .icon-badge{background:rgba(255,255,255,.22);color:#fff}
+.admin-nav-label{flex:1;min-width:0}
+.admin-nav-count{flex:none;min-width:32px;padding:3px 10px;border-radius:999px;background:#ffc107;color:#3a2c00;font-size:14px;font-weight:800;text-align:center}
+.admin-nav-logout{margin-top:18px;border-top:1.5px solid var(--line);border-radius:0 0 16px 16px;padding-top:18px;color:#b91c1c}
+.admin-nav-logout .icon-badge{background:#fee2e2;color:#b91c1c}
+.admin-main{min-width:0}
+.admin-error{display:flex;flex-wrap:wrap;align-items:center;gap:18px;background:#fef2f2;border:1.5px solid #fecaca;border-radius:18px;padding:22px 24px;margin-bottom:22px}
+.admin-error-badge{width:48px;height:48px;background:#fee2e2;color:#b91c1c}
+.admin-error-badge svg{width:22px;height:22px}
+.stat-card .stat-icon{width:46px;height:46px;margin-bottom:10px}
+.stat-card .stat-icon svg{width:21px;height:21px}
+@media (max-width:900px){
+  .dash-wrap:has(.admin-shell){padding:8px 10px 30px}
+  .admin-shell{grid-template-columns:minmax(0,1fr);gap:16px}
+  .admin-sidebar{position:static;padding:14px 12px;border-radius:18px}
+  .admin-sidebar-title{margin:2px 6px 12px;font-size:16.5px}
+  .admin-nav{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .admin-nav-btn{width:auto;flex:1 1 auto;justify-content:center;min-height:52px;padding:8px 12px;border-radius:999px;font-size:15px;gap:9px}
+  .admin-nav-btn .icon-badge{width:34px;height:34px}
+  .admin-nav-btn .icon-badge svg{width:16px;height:16px}
+  .admin-nav-label{flex:none;white-space:nowrap}
+  .admin-nav-logout{margin-top:10px;border-top:none;padding-top:8px}
+}

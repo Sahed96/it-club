@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus } from "react-icons/fa";
+import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus, FaChartPie, FaClipboardList, FaDownload, FaExclamationTriangle, FaSyncAlt, FaHourglassHalf, FaSearchPlus, FaCheckCircle, FaTimesCircle, FaIdCard } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,6 +60,9 @@ export default function AdminPage() {
   const [regPass2, setRegPass2] = useState("");
   const [regError, setRegError] = useState("");
   const [apps, setApps] = useState<Application[]>([]);
+  const [appsError, setAppsError] = useState("");
+  const [appsLoaded, setAppsLoaded] = useState(false);
+  const [section, setSection] = useState<"summary" | "apps" | "admins" | "download" | "deleted">("summary");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | ApplicationStatus>("all");
   // Manual member entry (offline forms).
@@ -80,7 +83,6 @@ export default function AdminPage() {
     try { setDeleted(JSON.parse(localStorage.getItem("itclub_deleted_apps") || "{}")); }
     catch { /* ignore */ }
   }, []);
-  const [showDeleted, setShowDeleted] = useState(false);
   const [exporting, setExporting] = useState(false);
   // Admin management: allowlist by Gmail. Add from applicant search
   // (tick 'অ্যাডমিন করুন') or by typing a Gmail; remove with confirmation.
@@ -171,8 +173,12 @@ export default function AdminPage() {
   const refresh = useCallback(async () => {
     try {
       setApps(await fetchApplications());
+      setAppsError("");
+      setAppsLoaded(true);
     } catch (err) {
-      toast.error(friendlyError(err));
+      // Show the error in the dashboard itself — never fake empty 0 counts.
+      setAppsError(friendlyError(err));
+      setAppsLoaded(true);
     }
   }, []);
 
@@ -391,7 +397,7 @@ export default function AdminPage() {
   const deletedCount = apps.filter((a) => deleted[a.id]).length;
   const filtered = useMemo(() => {
     const q = query.trim();
-    let list = apps.filter((a) => showDeleted ? Boolean(deleted[a.id]) : !deleted[a.id]);
+    let list = apps.filter((a) => section === "deleted" ? Boolean(deleted[a.id]) : !deleted[a.id]);
     if (statusFilter !== "all") list = list.filter((a) => a.status === statusFilter);
     if (!q) return list;
     // Search by name, application ID, mobile (Bengali or Latin digits)
@@ -405,7 +411,7 @@ export default function AdminPage() {
         (qDigits && digitsOnly(a.mobile).includes(qDigits)) ||
         (qDigits && digitsOnly(a.trxId).includes(qDigits)),
     );
-  }, [apps, query, statusFilter, deleted, showDeleted]);
+  }, [apps, query, statusFilter, deleted, section]);
 
   return (
     <>
@@ -517,44 +523,94 @@ export default function AdminPage() {
             <GoogleButton context={t(STR.admin.googleContext)} redirectPath="/admin" />
           </LoginSplit>
         ) : (
-          <>
-            <div className="mb-4 flex items-center justify-between">
+          <div className="admin-shell">
+            <aside className="admin-sidebar" aria-label="অ্যাডমিন মেনু">
+              <p className="admin-sidebar-title"><span className="icon-badge icon-badge--light"><FaUserShield /></span> অ্যাডমিন ড্যাশবোর্ড</p>
+              <nav className="admin-nav">
+                {([
+                  { key: "summary", label: "সারসংক্ষেপ", icon: FaChartPie },
+                  { key: "apps", label: "আবেদন তালিকা", icon: FaClipboardList, badge: appsLoaded && !appsError ? counts.total - deletedCount : undefined },
+                  { key: "admins", label: "অ্যাডমিন ব্যবস্থাপনা", icon: FaUserShield },
+                  { key: "download", label: "ডাউনলোড", icon: FaDownload },
+                  { key: "deleted", label: "মুছে ফেলা", icon: FaTrashAlt, badge: deletedCount || undefined },
+                ] as const).map((item) => (
+                  <button key={item.key} type="button" aria-pressed={section === item.key}
+                    className={section === item.key ? "admin-nav-btn active" : "admin-nav-btn"}
+                    onClick={() => setSection(item.key)}>
+                    <span className="icon-badge"><item.icon /></span>
+                    <span className="admin-nav-label">{item.label}</span>
+                    {"badge" in item && item.badge !== undefined && (
+                      <span className="admin-nav-count">{num(item.badge)}</span>
+                    )}
+                  </button>
+                ))}
+              </nav>
+              <button type="button" className="admin-nav-btn admin-nav-logout" onClick={logout}>
+                <span className="icon-badge"><LogOut /></span>
+                <span className="admin-nav-label">{t(STR.admin.logout)}</span>
+              </button>
+            </aside>
+
+            <div className="admin-main">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <p className="font-bold text-neutral-700">
-                {t(STR.admin.welcome)} {num(counts.total)}
-                {lang === "bn" ? "টি" : ""}
+                {appsError
+                  ? "স্বাগতম, অ্যাডমিন"
+                  : !appsLoaded
+                    ? "স্বাগতম, অ্যাডমিন — আবেদন লোড হচ্ছে…"
+                    : <>{t(STR.admin.welcome)} {num(counts.total)}{lang === "bn" ? "টি" : ""}</>}
               </p>
               <Button variant="outline" size="sm" onClick={logout}>
                 <LogOut className="h-4 w-4" /> {t(STR.admin.logout)}
               </Button>
             </div>
 
+            {appsError && (
+              <div className="admin-error" role="alert">
+                <span className="icon-badge admin-error-badge"><FaExclamationTriangle /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-extrabold text-red-800">আবেদনের তথ্য লোড করা যায়নি</p>
+                  <p className="mt-1 font-semibold text-red-700">{appsError}</p>
+                  <p className="mt-1 text-sm font-semibold text-red-700">তথ্য না আসায় সংখ্যা দেখানো হচ্ছে না — আবার চেষ্টা করুন।</p>
+                </div>
+                <Button className="min-h-[52px] bg-red-700 px-6 font-extrabold hover:bg-red-800" onClick={() => void refresh()}>
+                  <FaSyncAlt className="h-4 w-4" /> আবার চেষ্টা করুন
+                </Button>
+              </div>
+            )}
+
+            {section === "summary" && (<>
             <div className="stat-grid">
               <div className="stat-card">
-                <div className="n">{num(counts.total)}</div>
+                <span className="icon-badge icon-badge--light stat-icon"><FaClipboardList /></span><div className="n">{appsError || !appsLoaded ? "—" : num(counts.total)}</div>
                 <div className="l">{t(STR.admin.countTotal)}</div>
               </div>
               <div className="stat-card">
-                <div className="n">{num(apps.filter((a) => a.status === "approved" && a.memberNo).length)}</div>
+                <span className="icon-badge icon-badge--light stat-icon"><FaIdCard /></span><div className="n">{appsError || !appsLoaded ? "—" : num(apps.filter((a) => a.status === "approved" && a.memberNo).length)}</div>
                 <div className="l">{t(STR.admin.countMembers)}</div>
               </div>
               <div className="stat-card">
-                <div className="n">{num(counts.pending)}</div>
+                <span className="icon-badge icon-badge--light stat-icon"><FaHourglassHalf /></span><div className="n">{appsError || !appsLoaded ? "—" : num(counts.pending)}</div>
                 <div className="l">{t(STR.admin.countPending)}</div>
               </div>
               <div className="stat-card">
-                <div className="n">{num(counts.verifying)}</div>
+                <span className="icon-badge icon-badge--light stat-icon"><FaSearchPlus /></span><div className="n">{appsError || !appsLoaded ? "—" : num(counts.verifying)}</div>
                 <div className="l">{t(STR.admin.countVerifying)}</div>
               </div>
               <div className="stat-card">
-                <div className="n">{num(counts.approved)}</div>
+                <span className="icon-badge icon-badge--light stat-icon"><FaCheckCircle /></span><div className="n">{appsError || !appsLoaded ? "—" : num(counts.approved)}</div>
                 <div className="l">{t(STR.admin.countApproved)}</div>
               </div>
               <div className="stat-card">
-                <div className="n">{num(counts.rejected)}</div>
+                <span className="icon-badge icon-badge--light stat-icon"><FaTimesCircle /></span><div className="n">{appsError || !appsLoaded ? "—" : num(counts.rejected)}</div>
                 <div className="l">{t(STR.admin.countRejected)}</div>
               </div>
             </div>
 
+            </>)}
+
+            {section === "admins" && (
+            <>
             {/* Admin management — allowlist by Gmail, no passwords collected. */}
             <Card className="mb-4">
               <CardContent className="pt-4">
@@ -657,6 +713,10 @@ export default function AdminPage() {
               </CardContent>
             </Card>
 
+            </>
+            )}
+
+            {section === "summary" && (<>
             {/* Cancel requests from applicants — admin confirms or dismisses. */}
             {cancelRequests.length > 0 && (
               <Card className="mb-4 border-amber-300 bg-amber-50">
@@ -692,6 +752,9 @@ export default function AdminPage() {
               </Card>
             )}
 
+            </>)}
+
+            {section === "apps" && (<>
             {/* Manual member entry — for members who submitted offline. */}
             <Card className="mb-4">
               <CardContent className="pt-4">
@@ -798,6 +861,15 @@ export default function AdminPage() {
               </CardContent>
             </Card>
 
+            </>)}
+
+            {section === "download" && (<>
+              <Card className="mb-4"><CardContent className="pt-4">
+                <h3 className="flex items-center gap-2 text-lg font-bold">
+                  <span className="icon-badge icon-badge--light"><FaDownload /></span> তথ্য ডাউনলোড
+                </h3>
+                <p className="mt-2 font-semibold text-neutral-600">সব আবেদনকারীর তথ্য CSV বা Excel-এ, আর ছবিসহ পুরো তথ্য ZIP ফাইলে ডাউনলোড করুন।</p>
+              </CardContent></Card>
             <div className="admin-export-bar">
               <Button variant="outline" disabled={exporting} onClick={() => void onExport("csv")}>
                 <FaFileCsv className="h-4 w-4" /> CSV ডাউনলোড
@@ -808,10 +880,15 @@ export default function AdminPage() {
               <Button variant="outline" disabled={exporting} onClick={() => void onExport("zip")}>
                 <FaFileArchive className="h-4 w-4" /> {exporting ? "তৈরি হচ্ছে…" : "ZIP (ছবিসহ)"}
               </Button>
-              <Button variant={showDeleted ? "default" : "outline"} className={showDeleted ? "bg-red-700 hover:bg-red-800" : ""} onClick={() => setShowDeleted((v) => !v)}>
-                <FaTrashAlt className="h-4 w-4" /> মুছে ফেলা ({num(deletedCount)})
-              </Button>
             </div>
+            </>)}
+
+            {(section === "apps" || section === "deleted") && (<>
+              {section === "deleted" && (
+                <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 font-semibold text-red-800">
+                  মুছে ফেলা আবেদন এখানে থাকে — ৩০ দিনের মধ্যে ফিরিয়ে আনা যাবে।
+                </p>
+              )}
             <div className="toolbar">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
@@ -840,9 +917,15 @@ export default function AdminPage() {
               </Select>
             </div>
 
-            {filtered.length === 0 ? (
+            {appsError ? (
+              <p className="rounded-xl border border-red-200 bg-red-50 p-6 text-center font-bold text-red-800">
+                আবেদন লোড করা যায়নি — উপরের "আবার চেষ্টা করুন" বাটনে চাপ দিন।
+              </p>
+            ) : !appsLoaded ? (
+              <p className="rounded-xl border bg-white p-6 text-center font-semibold text-neutral-600">আবেদন লোড হচ্ছে…</p>
+            ) : filtered.length === 0 ? (
               <p className="rounded-xl border bg-white p-6 text-center font-semibold text-neutral-600">
-                {t(STR.admin.noResults)}
+                {section === "deleted" ? "মুছে ফেলা কোনো আবেদন নেই।" : t(STR.admin.noResults)}
               </p>
             ) : (
               <div className="member-grid">
@@ -865,7 +948,9 @@ export default function AdminPage() {
             <p className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-3 text-center text-sm font-semibold text-amber-900">
               {t(STR.admin.trxNote)}
             </p>
-          </>
+            </>)}
+            </div>
+          </div>
         )}
       </div>
     </>
