@@ -621,19 +621,6 @@ export default function ApplyPage() {
       </p>
       </div>
 
-      <section className="contact">
-        <h2>{t(STR.home.contactTitle)}</h2>
-        <div className="sub">
-          {t(STR.home.contactSub)}
-        </div>
-        <p className="time">
-          <span className="lbl">{t(STR.home.hoursLabel)}</span> {CLUB.hours}
-        </p>
-        <div className="address">{CLUB.headOffice}</div>
-        <div className="founder">
-          <span className="who">{lang === "bn" ? "প্রতিষ্ঠাতা:" : "Founder:"}</span> {CLUB.founder}
-        </div>
-      </section>
     </>
   );
 }
