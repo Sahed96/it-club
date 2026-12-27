@@ -141,8 +141,8 @@ export default function HomePage() {
               const Icon = GOAL_ICONS[i % GOAL_ICONS.length];
               return (
                 <Card key={g.no} className="goal-card border-[#d8b98a] bg-white shadow-none">
-                  <CardContent className="flex h-full flex-col pt-4">
-                    <div className="mb-1 flex items-start justify-between gap-3">
+                  <CardContent className="goal-card-content flex h-full flex-col pt-4">
+                    <div className="goal-card-head mb-1 flex items-start justify-between gap-3">
                       <div className="gnum">{num(g.no)}</div>
                       <div className={`goal-tile inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${GOAL_TILES[i % GOAL_TILES.length]}`}>
                         <Icon className="h-6 w-6" />
@@ -150,7 +150,7 @@ export default function HomePage() {
                     </div>
                     <h3>{g.title}</h3>
                     <p className="text-[15px] leading-relaxed text-neutral-700">{lang === "bn" ? g.text : g.textEn}</p>
-                    <span className="mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-[#e8f0fe] px-3 py-1 pt-1 text-[13px] font-bold text-[#1b3a9b]">বাস্তব প্রশিক্ষণ</span>
+                    <span className="goal-chip mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-[#e8f0fe] px-3 py-1 pt-1 text-[13px] font-bold text-[#1b3a9b]">বাস্তব প্রশিক্ষণ</span>
                   </CardContent>
                 </Card>
               );

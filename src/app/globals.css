@@ -1648,3 +1648,38 @@ input[type="file"]{display:none!important}
 .mobile-bottom-nav-icon.is-dashboard{background:#e8f5e9;color:#007a38}
 .mobile-bottom-nav-icon.is-dashboard-active{background:#009444;color:#fff}
 .mobile-bottom-nav-label.is-dashboard-label{color:#007a38}
+
+
+/* ===== Goals cards: icons back, no squeeze, equal height =====
+   8-in-one-line on very wide screens squeezed text and pushed the
+   icon tile out. Semantic unlayered classes so utilities lost to
+   the global reset cannot break the card layout again. */
+.goals-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.goal-card{height:100%;min-width:0;overflow:hidden}
+.goal-card-content{display:flex;flex-direction:column;height:100%;padding:20px;box-sizing:border-box;min-width:0}
+.goal-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.goal-card .gnum{font-size:26px;font-weight:800;color:#e30613;line-height:1.2;flex:none}
+.goal-tile{display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none;border-radius:14px;color:#fff;box-shadow:0 6px 16px rgba(27,58,155,.22)}
+.goal-tile svg{width:24px;height:24px;flex:none;display:block}
+.goals-grid>.goal-card:nth-child(8n+1) .goal-tile{background:linear-gradient(135deg,#1b3a9b,#0072bc)}
+.goals-grid>.goal-card:nth-child(8n+2) .goal-tile{background:linear-gradient(135deg,#009444,#00b35c)}
+.goals-grid>.goal-card:nth-child(8n+3) .goal-tile{background:linear-gradient(135deg,#f5b800,#ffc107);color:#1a1a1a}
+.goals-grid>.goal-card:nth-child(8n+4) .goal-tile{background:linear-gradient(135deg,#e30613,#ff4d4d)}
+.goals-grid>.goal-card:nth-child(8n+5) .goal-tile{background:linear-gradient(135deg,#0072bc,#00a3e0)}
+.goals-grid>.goal-card:nth-child(8n+6) .goal-tile{background:linear-gradient(135deg,#009444,#007a38)}
+.goals-grid>.goal-card:nth-child(8n+7) .goal-tile{background:linear-gradient(135deg,#1b3a9b,#2b4fc4)}
+.goals-grid>.goal-card:nth-child(8n+8) .goal-tile{background:linear-gradient(135deg,#e30613,#c40010)}
+.goal-card h3{font-size:18px;font-weight:700;line-height:1.45;margin:14px 0 8px;overflow-wrap:break-word}
+.goal-card p{font-size:15px;line-height:1.7;margin:0 0 16px;overflow-wrap:break-word}
+.goal-chip{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;background:#e8f0fe;color:#1b3a9b;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap}
+@media(max-width:1100px){.goals-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:640px){
+  .goals-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .goal-card-content{padding:14px}
+  .goal-card .gnum{font-size:21px}
+  .goal-tile{width:38px;height:38px;border-radius:11px}
+  .goal-tile svg{width:20px;height:20px}
+  .goal-card h3{font-size:15px;margin:10px 0 6px}
+  .goal-card p{font-size:13.5px!important;line-height:1.6;margin-bottom:12px}
+  .goal-chip{padding:5px 10px;font-size:12px}
+}
