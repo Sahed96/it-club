@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt } from "react-icons/fa";
 import { toast } from "sonner";
@@ -36,6 +35,7 @@ import {
   type ApplicationStatus,
 } from "@/lib/store";
 import { STR, payMethodLabel, useLang } from "@/lib/i18n";
+import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import { SUBJECTS } from "@/lib/site";
 import { downloadCsv, downloadExcel, downloadZipWithPhotos } from "@/lib/admin-export";
 
@@ -44,7 +44,6 @@ export default function AdminPage() {
   const router = useRouter();
   const [authed, setAuthed] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [userEmail, setUserEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -119,32 +118,59 @@ export default function AdminPage() {
   }, []);
 
   // Session check: allowlisted admin -> dashboard (live list via
-  // realtime); signed-in applicant -> login form with a status link.
+  // realtime); signed-in applicant -> own dashboard (/status).
   useEffect(() => {
     let alive = true;
     let unsubscribe: (() => void) | undefined;
     (async () => {
+      let redirecting = false;
       try {
         const user = await getCurrentUser();
         if (!alive) return;
-        setUserEmail(user?.email ?? "");
-        if (user && (await isCurrentUserAdmin())) {
-          if (!alive) return;
-          setAuthed(true);
-          await refresh();
-          unsubscribe = subscribeApplications(() => void refresh());
+        if (user) {
+          if (await isCurrentUserAdmin()) {
+            if (!alive) return;
+            setAuthed(true);
+            await refresh();
+            unsubscribe = subscribeApplications(() => void refresh());
+          } else {
+            redirecting = true;
+            router.replace("/status");
+            return;
+          }
         }
       } catch {
         /* stay on the login form */
       } finally {
-        if (alive) setCheckingAuth(false);
+        if (alive && !redirecting) setCheckingAuth(false);
       }
     })();
+    // Login (email or Google return) while on this page: go straight
+    // to the right dashboard without showing the form again.
+    let authSub: { unsubscribe: () => void } | undefined;
+    if (isSupabaseConfigured) {
+      const { data } = getSupabase().auth.onAuthStateChange((event, session) => {
+        if (!alive || !session?.user) return;
+        if (event !== "SIGNED_IN" && event !== "INITIAL_SESSION") return;
+        void (async () => {
+          if (await isCurrentUserAdmin()) {
+            if (!alive) return;
+            setAuthed(true);
+            setCheckingAuth(false);
+            await refresh();
+          } else {
+            router.replace("/status");
+          }
+        })();
+      });
+      authSub = data.subscription;
+    }
     return () => {
       alive = false;
       unsubscribe?.();
+      authSub?.unsubscribe();
     };
-  }, [refresh]);
+  }, [refresh, router]);
 
   async function login() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -158,7 +184,7 @@ export default function AdminPage() {
     setBusy(true);
     try {
       const user = await signInWithEmail(email.trim(), password);
-      setUserEmail(user?.email ?? email.trim());
+      void user;
       setLoginError("");
       if (await isCurrentUserAdmin()) {
         setAuthed(true);
@@ -210,7 +236,6 @@ export default function AdminPage() {
   async function logout() {
     await signOut();
     setAuthed(false);
-    setUserEmail("");
     setApps([]);
   }
 
@@ -332,7 +357,9 @@ export default function AdminPage() {
       </div>
 
       <div className="dash-wrap">
-        {!authed ? (
+        {checkingAuth && !authed ? (
+          <p className="py-10 text-center font-bold text-neutral-600">অপেক্ষা করুন…</p>
+        ) : !authed ? (
           <LoginSplit
             artSrc="/lottie/success-check.json"
             artLabel={t(STR.admin.loginTitle)}
@@ -353,13 +380,6 @@ export default function AdminPage() {
               <p className="py-6 text-center font-bold text-neutral-600">অপেক্ষা করুন…</p>
             ) : (
               <>
-            {userEmail && (
-              <p className="mb-4 rounded-xl border border-sky-300 bg-sky-50 p-3 text-center text-[15px] font-bold text-sky-900">
-                আপনি {userEmail} হিসেবে লগইন করা আছেন।{" "}
-                <Link href="/status" className="underline">আমার স্ট্যাটাস দেখুন</Link>{" "}
-                <button type="button" className="underline" onClick={logout}>লগআউট</button>
-              </p>
-            )}
             <div className="auth-toggle" role="group" aria-label="লগইন বা রেজিস্ট্রেশন">
               <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")}>
                 লগইন
