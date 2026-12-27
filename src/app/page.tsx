@@ -147,7 +147,7 @@ export default function HomePage() {
       <Reveal>
         <section className="section" id="fees">
           <h2>{t(STR.home.feesTitle)}</h2>
-          <p className="sub">{t(STR.home.feesSub)} <CountUp value={TOTAL_FEE} /> {lang === "bn" ? "টাকা" : "BDT"}</p>
+          <p className="sub">{t(STR.home.feesSub)} {num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}</p>
           <table className="fee">
             <tbody>
               {FEES.map((f) => (
@@ -164,7 +164,7 @@ export default function HomePage() {
                 </td>
                 <td className="c3">
                   <strong>
-                    <CountUp value={TOTAL_FEE} /> {lang === "bn" ? "টাকা" : "BDT"}
+                    {num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}
                   </strong>
                 </td>
               </tr>

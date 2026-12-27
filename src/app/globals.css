@@ -167,21 +167,32 @@ input,select,textarea,button{font:inherit}
   background-size:7cqw auto;
   border-bottom:.45cqw solid #00a651;
   padding:1cqw 1.3cqw 1.1cqw}
-.head-grid{display:grid;grid-template-columns:12.2cqw minmax(0,1fr) 13.8cqw;gap:.4cqw 1.2cqw;align-items:center;justify-items:center}
+.head-grid{display:grid;grid-template-columns:10.5cqw minmax(0,1fr) 12cqw;gap:.4cqw 1cqw;align-items:center;justify-items:center}
 .logo-cell{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
-.govt-logo-img{width:10.8cqw;max-width:100%;height:auto;display:block;object-fit:contain}
-.sit-logo-img{width:12.6cqw;max-width:100%;height:auto;display:block;object-fit:contain}
+.govt-logo-img{width:9.2cqw;max-width:100%;height:auto;display:block;object-fit:contain}
+.sit-logo-img{width:11cqw;max-width:100%;height:auto;display:block;object-fit:contain}
 .banner-top{text-align:center;min-width:0;width:100%;padding:0 .4cqw;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.site-title{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(22px,3.15cqw,42px);line-height:1.08;letter-spacing:-.01em;white-space:nowrap}
+.site-title{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(20px,2.62cqw,40px);line-height:1.1;letter-spacing:0;white-space:normal;text-wrap:balance;max-width:100%}
 .site-title .big{font-size:1.34em}
-.govt-approved{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(16px,2.38cqw,32px);line-height:1.18;white-space:nowrap;margin-top:.55cqw}
-.approved-by{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;color:#92278f;font-weight:700;font-size:clamp(13px,1.56cqw,21px);line-height:1.2;white-space:nowrap}
+.govt-approved{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:clamp(15px,2.05cqw,30px);line-height:1.18;white-space:normal;text-wrap:balance;margin-top:.55cqw}
+.approved-by{font-family:'PT Sans Narrow','Arial Narrow',Arial,sans-serif;color:#92278f;font-weight:700;font-size:clamp(12px,1.38cqw,20px);line-height:1.25;white-space:normal;text-wrap:balance}
 /* Phones: the banner lines cannot fit on one line at a readable size, so
    they wrap to two lines here instead of clipping or shrinking away. */
 @container (max-width:560px){
-  .site-title{white-space:normal;text-wrap:balance;font-size:clamp(17px,4.5cqw,22px)}
-  .govt-approved{white-space:normal;text-wrap:balance;font-size:clamp(13px,3.2cqw,16px)}
-  .approved-by{white-space:normal;text-wrap:balance;font-size:clamp(11px,2.4cqw,14px)}
+  .head{padding:8px 8px 9px}
+  .head-grid{grid-template-columns:46px minmax(0,1fr) 58px;gap:4px 6px}
+  .govt-logo-img{width:44px}
+  .sit-logo-img{width:56px}
+  .site-title{font-size:18.5px;line-height:1.16}
+  .govt-approved{font-size:14.5px;margin-top:3px}
+  .approved-by{font-size:11.5px}
+  .badge-area{grid-template-columns:72px minmax(0,1fr);gap:0 6px;margin-top:6px}
+  .nsda-badge{padding:6px 3px;border-radius:9px}
+  .nsda-badge strong{font-size:19px}
+  .nsda-badge .enlisted{font-size:9.5px;letter-spacing:.3em;margin-left:.3em}
+  .nsda-badge small{font-size:8px;white-space:normal;line-height:1.25}
+  .projects-label{font-size:14px;padding:5px 3px;border-radius:9px;margin-top:5px}
+  .projects-list{font-size:9.6px;line-height:1.42;padding:6px 8px;border-radius:10px}
 }
 .badge-area{grid-column:1/-1;display:grid;grid-template-columns:12.4cqw 1fr;gap:0 1cqw;align-items:stretch;margin-top:.5cqw}
 .nsda-badge{background:#ed1c24;color:#fff;text-align:center;padding:.55cqw .4cqw .7cqw;line-height:1.05;border-radius:1.5cqw;font-family:Arial,Helvetica,sans-serif}
@@ -487,9 +498,11 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
    inputs get real breathing room, so nothing looks squeezed. */
 .login-split{display:grid;grid-template-columns:1fr;overflow:hidden;background:#fff;border:1.5px solid var(--line);border-radius:24px;box-shadow:0 2px 6px rgba(27,58,155,.08),0 14px 36px rgba(27,58,155,.10);max-width:880px;margin:0 auto 18px}
 @media(min-width:768px){.login-split{grid-template-columns:5fr 6fr}}
-.login-art{background:linear-gradient(180deg,#e8f2ff,#dbeafe);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px 20px;text-align:center}
+.login-art{background:linear-gradient(180deg,#e8f2ff,#dbeafe);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 18px 12px;text-align:center}
+@media(min-width:768px){.login-art{padding:28px 20px;gap:8px}}
 .login-art .login-art-caption{font-weight:800;font-size:18px;color:#1b3a9b;line-height:1.5}
-.login-form{padding:26px 24px}
+.login-form{padding:20px 20px 24px}
+@media(min-width:768px){.login-form{padding:26px 24px}}
 .login-form h2{font-family:var(--font-poppins),var(--font-hind),var(--font-bn),sans-serif;font-weight:700;color:#1b3a9b;font-size:22px;text-align:center}
 .login-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
 .login-pill{display:inline-flex;align-items:center;gap:6px;background:#e8f2ff;color:#1b3a9b;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700}

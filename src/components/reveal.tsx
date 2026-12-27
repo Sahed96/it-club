@@ -21,7 +21,15 @@ export default function Reveal({
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.set(el, { opacity: 0, y: 16 });
+    // Content already on screen stays visible — never blank the first
+    // paint waiting for an animation.
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) return;
+    gsap.set(el, { opacity: 0, y: 14 });
+    // Safety: whatever happens, content becomes visible.
+    const safety = window.setTimeout(() => {
+      gsap.set(el, { opacity: 1, y: 0 });
+    }, 1600);
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -37,10 +45,13 @@ export default function Reveal({
           }
         });
       },
-      { threshold: 0.12 },
+      { threshold: 0.04, rootMargin: "0px 0px -4% 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      window.clearTimeout(safety);
+      io.disconnect();
+    };
   }, [delay]);
 
   return (

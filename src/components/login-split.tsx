@@ -30,11 +30,11 @@ export default function LoginSplit({
   return (
     <div className="login-split">
       <div className="login-art">
-        <div className="flex h-40 w-40 items-center justify-center md:h-56 md:w-56">
+        <div className="flex h-24 w-24 items-center justify-center md:h-56 md:w-56">
           <LottiePlayer
             src={artSrc}
             label={artLabel}
-            className="h-40 w-40 md:h-56 md:w-56"
+            className="h-24 w-24 md:h-56 md:w-56"
           />
         </div>
         <p className="login-art-caption">{caption}</p>
