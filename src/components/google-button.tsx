@@ -1,12 +1,25 @@
 "use client";
 
 import { toast } from "sonner";
+import { friendlyError, signInWithGoogle } from "@/lib/store";
 
-// Small SECONDARY Google sign-in button. Primary login stays the form
-// itself (mobile + application ID for applicants, email + password for
-// admins). Google sign-in is a placeholder until Supabase Auth OAuth is
-// wired up — the button is honest about that instead of pretending to work.
-export default function GoogleButton({ context }: { context: string }) {
+// Small SECONDARY Google sign-in button (Supabase Auth OAuth). Primary
+// login stays the form itself (email + password; mobile + application
+// ID for status lookup). Needs the Google provider enabled in Supabase.
+export default function GoogleButton({
+  context,
+  redirectPath = "/status",
+}: {
+  context: string;
+  redirectPath?: string;
+}) {
+  async function onGoogle() {
+    try {
+      await signInWithGoogle(`${window.location.origin}${redirectPath}`);
+    } catch (err) {
+      toast.error(friendlyError(err));
+    }
+  }
   return (
     <div className="mt-4">
       <div className="flex items-center gap-3 text-xs font-semibold text-neutral-500">
@@ -16,11 +29,7 @@ export default function GoogleButton({ context }: { context: string }) {
       </div>
       <button
         type="button"
-        onClick={() =>
-          toast.info(
-            "Google লগইন শীঘ্রই আসছে — Supabase Auth দিয়ে যুক্ত হবে। আপাতত উপরের ফরমটি ব্যবহার করুন।",
-          )
-        }
+        onClick={onGoogle}
         className="mx-auto mt-3 flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 shadow-sm transition hover:bg-neutral-50"
       >
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
@@ -44,7 +53,7 @@ export default function GoogleButton({ context }: { context: string }) {
         Google দিয়ে লগইন করুন
       </button>
       <p className="mt-2 text-center text-xs text-neutral-500">
-        {context} — Google লগইন গৌণ উপায়; Supabase Auth দিয়ে যুক্ত হবে।
+        {context} — Google লগইন গৌণ উপায়।
       </p>
     </div>
   );

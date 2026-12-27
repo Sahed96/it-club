@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,28 +20,31 @@ import GoogleButton from "@/components/google-button";
 import LoginSplit from "@/components/login-split";
 import MemberCard from "@/components/member-card";
 import {
-  ADMIN_SESSION_KEY,
-  confirmCancel,
-  countMembers,
+  approveApplicationRemote,
   digitsOnly,
-  dismissCancelRequest,
-  findApplicationsByMobile,
-  generateMemberNo,
-  loadApplications,
-  saveManualMember,
-  updateApplication,
+  fetchApplications,
+  friendlyError,
+  getCurrentUser,
+  isCurrentUserAdmin,
+  saveManualMemberRemote,
+  signInWithEmail,
+  signOut,
+  signUpWithEmail,
+  subscribeApplications,
+  updateApplicationRemote,
   type Application,
   type ApplicationStatus,
 } from "@/lib/store";
 import { STR, payMethodLabel, useLang } from "@/lib/i18n";
 import { SUBJECTS } from "@/lib/site";
 
-const DEMO_USER = "admin";
-const DEMO_PASS = "admin123";
-
 export default function AdminPage() {
   const { lang, t, num } = useLang();
+  const router = useRouter();
   const [authed, setAuthed] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [userEmail, setUserEmail] = useState("");
+  const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -64,32 +69,72 @@ export default function AdminPage() {
   const [entryTrx, setEntryTrx] = useState("");
   const [entryError, setEntryError] = useState("");
 
-  useEffect(() => {
+  const refresh = useCallback(async () => {
     try {
-      setAuthed(sessionStorage.getItem(ADMIN_SESSION_KEY) === "1");
-    } catch {
-      /* ignore */
+      setApps(await fetchApplications());
+    } catch (err) {
+      toast.error(friendlyError(err));
     }
-    setApps(loadApplications());
   }, []);
 
-  function login() {
-    // Demo-only login. Later: Supabase Auth (email + password).
-    if (email.trim() === DEMO_USER && password === DEMO_PASS) {
+  // Session check: allowlisted admin -> dashboard (live list via
+  // realtime); signed-in applicant -> login form with a status link.
+  useEffect(() => {
+    let alive = true;
+    let unsubscribe: (() => void) | undefined;
+    (async () => {
       try {
-        sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+        const user = await getCurrentUser();
+        if (!alive) return;
+        setUserEmail(user?.email ?? "");
+        if (user && (await isCurrentUserAdmin())) {
+          if (!alive) return;
+          setAuthed(true);
+          await refresh();
+          unsubscribe = subscribeApplications(() => void refresh());
+        }
       } catch {
-        /* ignore */
+        /* stay on the login form */
+      } finally {
+        if (alive) setCheckingAuth(false);
       }
-      setAuthed(true);
+    })();
+    return () => {
+      alive = false;
+      unsubscribe?.();
+    };
+  }, [refresh]);
+
+  async function login() {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setLoginError("সঠিক ইমেইল ঠিকানা লিখুন।");
+      return;
+    }
+    if (!password) {
+      setLoginError("পাসওয়ার্ড লিখুন।");
+      return;
+    }
+    setBusy(true);
+    try {
+      const user = await signInWithEmail(email.trim(), password);
+      setUserEmail(user?.email ?? email.trim());
       setLoginError("");
-      toast.success(t(STR.admin.loginOk));
-    } else {
-      setLoginError(t(STR.admin.loginError));
+      if (await isCurrentUserAdmin()) {
+        setAuthed(true);
+        await refresh();
+        toast.success(t(STR.admin.loginOk));
+      } else {
+        toast.success("লগইন হয়েছে। আপনার আবেদনের স্ট্যাটাস দেখুন।");
+        router.push("/status");
+      }
+    } catch (err) {
+      setLoginError(friendlyError(err));
+    } finally {
+      setBusy(false);
     }
   }
 
-  function register() {
+  async function register() {
     if (!regName.trim()) return setRegError("আপনার নাম লিখুন।");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regEmail.trim()))
       return setRegError("সঠিক ইমেইল ঠিকানা লিখুন।");
@@ -98,87 +143,113 @@ export default function AdminPage() {
     if (regPass.length < 6) return setRegError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
     if (regPass !== regPass2) return setRegError("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");
     setRegError("");
-    // Account creation wires to Supabase Auth next; keep the flow honest.
-    toast.success("রেজিস্ট্রেশনের তথ্য ঠিক আছে — অ্যাকাউন্ট তৈরি Supabase Auth যুক্ত হলেই চালু হবে। এখন লগইন করুন।");
-    setEmail(regEmail.trim());
-    setMode("login");
-  }
-
-  function logout() {
+    setBusy(true);
     try {
-      sessionStorage.removeItem(ADMIN_SESSION_KEY);
-    } catch {
-      /* ignore */
+      const { session } = await signUpWithEmail(regEmail.trim(), regPass, {
+        name: regName.trim(),
+        phone: digitsOnly(regPhone),
+      });
+      if (session) {
+        toast.success("রেজিস্ট্রেশন হয়েছে। এখন আবেদন করুন।");
+        router.push("/apply");
+      } else {
+        toast.success(
+          "রেজিস্ট্রেশন হয়েছে। আপনার ইমেইলে পাঠানো লিংকে ক্লিক করে অ্যাকাউন্ট যাচাই করুন, তারপর লগইন করুন।",
+        );
+        setEmail(regEmail.trim());
+        setMode("login");
+      }
+    } catch (err) {
+      setRegError(friendlyError(err));
+    } finally {
+      setBusy(false);
     }
-    setAuthed(false);
   }
 
-  function refresh() {
-    setApps(loadApplications());
+  async function logout() {
+    await signOut();
+    setAuthed(false);
+    setUserEmail("");
+    setApps([]);
+  }
+
+  async function runAction(fn: () => Promise<void>) {
+    try {
+      await fn();
+      await refresh();
+    } catch (err) {
+      toast.error(friendlyError(err));
+    }
   }
 
   function onVerify(id: string) {
-    updateApplication(id, { status: "verifying", paymentStatus: "যাচাই চলছে" });
-    refresh();
-    toast.info(t(STR.admin.verifying));
+    void runAction(async () => {
+      await updateApplicationRemote(id, { status: "verifying", paymentStatus: "যাচাই চলছে" });
+      toast.info(t(STR.admin.verifying));
+    });
   }
 
   function onApprove(id: string) {
-    const app = apps.find((a) => a.id === id);
-    const memberNo = app?.memberNo || generateMemberNo();
-    updateApplication(id, {
-      status: "approved",
-      paymentStatus: "যাচাইকৃত",
-      memberNo,
+    void runAction(async () => {
+      const memberNo = await approveApplicationRemote(id);
+      toast.success(`${t(STR.admin.approved)} ${memberNo}`);
     });
-    refresh();
-    toast.success(`${t(STR.admin.approved)} ${memberNo}`);
   }
 
   function onReject(id: string) {
-    updateApplication(id, { status: "rejected" });
-    refresh();
-    toast.error(t(STR.admin.rejected));
+    void runAction(async () => {
+      await updateApplicationRemote(id, { status: "rejected" });
+      toast.error(t(STR.admin.rejected));
+    });
   }
 
   function onConfirmCancel(id: string) {
-    confirmCancel(id);
-    refresh();
-    toast.success(t(STR.admin.cancelDone));
+    void runAction(async () => {
+      await updateApplicationRemote(id, { status: "rejected", cancelRequested: false });
+      toast.success(t(STR.admin.cancelDone));
+    });
   }
 
   function onDismissCancel(id: string) {
-    dismissCancelRequest(id);
-    refresh();
-    toast.info(t(STR.admin.cancelDismissed));
+    void runAction(async () => {
+      await updateApplicationRemote(id, { cancelRequested: false });
+      toast.info(t(STR.admin.cancelDismissed));
+    });
   }
 
-  function submitEntry() {
+  async function submitEntry() {
     const mobile = digitsOnly(entryMobile);
     if (!entryName.trim() || !/^01[3-9]\d{8}$/.test(mobile) || !entrySubject) {
       setEntryError(t(STR.admin.entryError));
       return;
     }
-    const app = saveManualMember({
-      name: entryName,
-      father: entryFather,
-      mobile,
-      subject: entrySubject,
-      school: entrySchool,
-      payMethod: entryPayMethod,
-      trxId: entryTrx,
-    });
-    setEntryError("");
-    setEntryName("");
-    setEntryFather("");
-    setEntryMobile("");
-    setEntrySubject("");
-    setEntrySchool("");
-    setEntryPayMethod("");
-    setEntryTrx("");
-    setEntryOpen(false);
-    refresh();
-    toast.success(`${t(STR.admin.entrySuccess)} ${app.memberNo}`);
+    setBusy(true);
+    try {
+      const app = await saveManualMemberRemote({
+        name: entryName,
+        father: entryFather,
+        mobile,
+        subject: entrySubject,
+        school: entrySchool,
+        payMethod: entryPayMethod,
+        trxId: entryTrx,
+      });
+      setEntryError("");
+      setEntryName("");
+      setEntryFather("");
+      setEntryMobile("");
+      setEntrySubject("");
+      setEntrySchool("");
+      setEntryPayMethod("");
+      setEntryTrx("");
+      setEntryOpen(false);
+      await refresh();
+      toast.success(`${t(STR.admin.entrySuccess)} ${app.memberNo}`);
+    } catch (err) {
+      setEntryError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   const counts = useMemo(() => {
@@ -197,20 +268,17 @@ export default function AdminPage() {
     let list = apps;
     if (statusFilter !== "all") list = list.filter((a) => a.status === statusFilter);
     if (!q) return list;
-    // Mobile lookup (works with Bengali or Latin digits) — so an applicant
-    // who lost the application ID can be found by mobile number.
-    const byMobile = findApplicationsByMobile(q);
+    // Search by name, application ID, mobile (Bengali or Latin digits)
+    // or TrxID — so an applicant who lost the ID can be found by mobile.
     const qLower = q.toLowerCase();
     const qDigits = digitsOnly(q);
-    const extra = list.filter(
+    return list.filter(
       (a) =>
         a.id.toLowerCase().includes(qLower) ||
         a.name.includes(q) ||
         (qDigits && digitsOnly(a.mobile).includes(qDigits)) ||
         (qDigits && digitsOnly(a.trxId).includes(qDigits)),
     );
-    const merged = [...byMobile, ...extra];
-    return merged.filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i);
   }, [apps, query, statusFilter]);
 
   return (
@@ -239,6 +307,17 @@ export default function AdminPage() {
               { icon: BadgeCheck, text: t(STR.login.adminPill3) },
             ]}
           >
+            {checkingAuth ? (
+              <p className="py-6 text-center font-bold text-neutral-600">অপেক্ষা করুন…</p>
+            ) : (
+              <>
+            {userEmail && (
+              <p className="mb-4 rounded-xl border border-sky-300 bg-sky-50 p-3 text-center text-[15px] font-bold text-sky-900">
+                আপনি {userEmail} হিসেবে লগইন করা আছেন।{" "}
+                <Link href="/status" className="underline">আমার স্ট্যাটাস দেখুন</Link>{" "}
+                <button type="button" className="underline" onClick={logout}>লগআউট</button>
+              </p>
+            )}
             <div className="auth-toggle" role="group" aria-label="লগইন বা রেজিস্ট্রেশন">
               <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")}>
                 লগইন
@@ -250,9 +329,9 @@ export default function AdminPage() {
             {mode === "login" ? (
               <div className="auth-panel space-y-6" key="login">
                 <div className="auth-field">
-                  <Label htmlFor="ad-email">ইমেইল / ফোন নম্বর</Label>
+                  <Label htmlFor="ad-email">ইমেইল</Label>
                   <Input id="ad-email" value={email} onChange={(e) => setEmail(e.target.value)}
-                    placeholder="ইমেইল অথবা 01XXXXXXXXX" autoComplete="username" />
+                    placeholder="example@mail.com" type="email" inputMode="email" autoComplete="email" />
                 </div>
                 <div className="auth-field">
                   <Label htmlFor="ad-pass">{t(STR.admin.passLabel)}</Label>
@@ -262,8 +341,8 @@ export default function AdminPage() {
                     onKeyDown={(e) => { if (e.key === "Enter") login(); }} />
                 </div>
                 {loginError && <p className="err">{loginError}</p>}
-                <Button className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={login}>
-                  <LogIn className="h-5 w-5" /> {t(STR.admin.loginBtn)}
+                <Button className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={login} disabled={busy}>
+                  <LogIn className="h-5 w-5" /> {busy ? "অপেক্ষা করুন…" : t(STR.admin.loginBtn)}
                 </Button>
                 <p className="text-center text-[15px] font-semibold text-neutral-600">
                   অ্যাকাউন্ট নেই?{" "}
@@ -301,8 +380,8 @@ export default function AdminPage() {
                     onKeyDown={(e) => { if (e.key === "Enter") register(); }} />
                 </div>
                 {regError && <p className="err">{regError}</p>}
-                <Button className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={register}>
-                  <FaUserPlus className="h-5 w-5" /> রেজিস্ট্রেশন করুন
+                <Button className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={register} disabled={busy}>
+                  <FaUserPlus className="h-5 w-5" /> {busy ? "অপেক্ষা করুন…" : "রেজিস্ট্রেশন করুন"}
                 </Button>
                 <p className="text-center text-[15px] font-semibold text-neutral-600">
                   অ্যাকাউন্ট আছে?{" "}
@@ -312,7 +391,9 @@ export default function AdminPage() {
                 </p>
               </div>
             )}
-            <GoogleButton context={t(STR.admin.googleContext)} />
+              </>
+            )}
+            <GoogleButton context={t(STR.admin.googleContext)} redirectPath="/admin" />
           </LoginSplit>
         ) : (
           <>
@@ -332,7 +413,7 @@ export default function AdminPage() {
                 <div className="l">{t(STR.admin.countTotal)}</div>
               </div>
               <div className="stat-card">
-                <div className="n">{num(countMembers())}</div>
+                <div className="n">{num(apps.filter((a) => a.status === "approved" && a.memberNo).length)}</div>
                 <div className="l">{t(STR.admin.countMembers)}</div>
               </div>
               <div className="stat-card">
@@ -485,6 +566,7 @@ export default function AdminPage() {
                     <Button
                       className="mt-3 bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]"
                       onClick={submitEntry}
+                      disabled={busy}
                     >
                       <Check className="h-4 w-4" /> {t(STR.admin.entrySubmit)}
                     </Button>

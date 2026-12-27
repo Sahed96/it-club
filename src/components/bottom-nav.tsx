@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "@/components/top-nav";
 import { STR, useLang } from "@/lib/i18n";
-import { dashboardHref } from "@/lib/store";
+import { resolveDashboardHref } from "@/lib/store";
 
 // Mobile bottom navigation: a full-width sticky bar (Bootstrap-style),
 // four equal tabs with icon + label, nothing squeezed. The active tab
@@ -38,7 +38,7 @@ export default function BottomNav() {
                 isStatus
                   ? (e) => {
                       e.preventDefault();
-                      router.push(dashboardHref());
+                      void resolveDashboardHref().then((href) => router.push(href));
                     }
                   : undefined
               }

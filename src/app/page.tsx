@@ -10,7 +10,7 @@ import Reveal from "@/components/reveal";
 import CountUp from "@/components/count-up";
 import { CLUB, CONTACTS, FEES, GOALS, HOW_STEPS, TOTAL_FEE } from "@/lib/site";
 import { STR, useLang } from "@/lib/i18n";
-import { countMembers, loadApplications, SEED_APPLICATION_COUNT, SEED_MEMBER_COUNT } from "@/lib/store";
+import { fetchPublicCounts } from "@/lib/store";
 
 // Goal icons + pastel tiles (Bogura Helpline style: a small coloured icon
 // tile in each card). The tile sits top-right and fills the empty corner.
@@ -44,14 +44,23 @@ const STEP_TILES = [
 export default function HomePage() {
   const { lang, t, num } = useLang();
   // Total members (approved, with a member number) and total
-  // applications. They start at the seed counts so the pill and stats
-  // are in the FIRST PAINT (SSR HTML), then the real store counts
-  // replace them after mount.
-  const [memberCount, setMemberCount] = useState<number>(SEED_MEMBER_COUNT);
-  const [appCount, setAppCount] = useState<number>(SEED_APPLICATION_COUNT);
+  // applications, from the get_public_counts RPC (no personal data).
+  const [memberCount, setMemberCount] = useState<number>(0);
+  const [appCount, setAppCount] = useState<number>(0);
   useEffect(() => {
-    setMemberCount(countMembers());
-    setAppCount(loadApplications().length);
+    let alive = true;
+    fetchPublicCounts()
+      .then((c) => {
+        if (!alive) return;
+        setMemberCount(c.members);
+        setAppCount(c.applications);
+      })
+      .catch(() => {
+        /* counts stay 0 if the database is unreachable */
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
   return (
     <>
@@ -83,8 +92,8 @@ export default function HomePage() {
       </Reveal>
 
       {/* Stats strip (Helpline-style): pastel cards, icon tile, a big
-          count-up number and a small label. Numbers come from the store
-          (localStorage demo data), so they are real, not made up. */}
+          count-up number and a small label. Numbers come from the
+          get_public_counts RPC, so they are real, not made up. */}
       <Reveal>
         <section aria-label={t(STR.home.memberCount)} className="home-stats">
           <div className="stat2 sky">

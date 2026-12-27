@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FaArrowLeft as ArrowLeft, FaArrowRight as ArrowRight, FaCheck as Check, FaCheckCircle as CheckCircle2, FaCopy as Copy, FaFileAlt as FileText, FaPaperPlane as Send, FaUpload as Upload } from "react-icons/fa";
 import gsap from "gsap";
@@ -25,8 +25,10 @@ import {
   bnToEn,
   compressImage,
   digitsOnly,
+  friendlyError,
   generateApplicationId,
-  saveApplication,
+  getCurrentUser,
+  submitApplication,
   type ApplicationPhotos,
 } from "@/lib/store";
 
@@ -103,7 +105,34 @@ export default function ApplyPage() {
   const [previews, setPreviews] = useState<Partial<Record<keyof ApplicationPhotos, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submittedId, setSubmittedId] = useState("");
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  // Submitting needs an account (RLS: the row belongs to the signed-in
+  // applicant). Prefill name/email/mobile from the account when known.
+  useEffect(() => {
+    let alive = true;
+    getCurrentUser()
+      .then((user) => {
+        if (!alive) return;
+        setLoggedIn(Boolean(user));
+        if (user) {
+          const meta = user.user_metadata ?? {};
+          setData((d) => ({
+            ...d,
+            name: d.name || (typeof meta.name === "string" ? meta.name : ""),
+            mobile: d.mobile || (typeof meta.phone === "string" ? meta.phone : ""),
+            email: d.email || user.email || "",
+          }));
+        }
+      })
+      .catch(() => {
+        if (alive) setLoggedIn(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Photo fields — labels come from the i18n dictionary so the form
   // reads in the current language; stored values stay the same.
@@ -227,13 +256,15 @@ export default function ApplyPage() {
         paymentStatus: "অযাচাইকৃত",
         memberNo: "",
         createdAt: new Date().toISOString(),
-        sample: false,
       };
-      saveApplication(app);
-      setSubmittedId(app.id);
+      const saved = await submitApplication(app);
+      setSubmittedId(saved.id);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
-      setSummary(t(STR.apply.errCompress));
+    } catch (err) {
+      const message = friendlyError(err);
+      setSummary(message);
+      toast.error(message);
+      if (message.includes("লগইন")) setLoggedIn(false);
     } finally {
       setSubmitting(false);
     }
@@ -314,6 +345,15 @@ export default function ApplyPage() {
       <p className="form-intro">
         {t(STR.apply.intro)}
       </p>
+
+      {loggedIn === false && (
+        <p className="mx-auto mb-4 flex max-w-[760px] flex-wrap items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-center text-[15px] font-bold text-amber-900">
+          আবেদন জমা দিতে আগে লগইন বা রেজিস্ট্রেশন করুন।
+          <Link href="/admin" className="text-[#1b3a9b] underline">
+            লগইন করুন
+          </Link>
+        </p>
+      )}
 
       <div className="steps-bar" role="list" aria-label={t(STR.apply.title)}>
         {STR.apply.steps.map((s, i) => (

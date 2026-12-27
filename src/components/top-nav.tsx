@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { FaFileAlt as FileText, FaHome as Home, FaSearch as SearchCheck, FaSignInAlt as LogIn } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 import { STR, useLang } from "@/lib/i18n";
-import { dashboardHref } from "@/lib/store";
+import { resolveDashboardHref } from "@/lib/store";
 
 export const NAV_ITEMS = [
   { href: "/", key: "home", icon: Home },
@@ -31,7 +31,7 @@ export default function TopNav() {
             key === "status"
               ? (e) => {
                   e.preventDefault();
-                  router.push(dashboardHref());
+                  void resolveDashboardHref().then((href) => router.push(href));
                 }
               : undefined
           }

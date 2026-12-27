@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { FaCheck as Check, FaEye as Eye, FaSearch as FileSearch, FaTimes as X } from "react-icons/fa";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import StatusBadge from "@/components/status-badge";
-import type { Application } from "@/lib/store";
+import { signedPhotoUrl, type Application } from "@/lib/store";
 import {
   STR,
   genderLabel,
@@ -44,17 +44,30 @@ export default function MemberCard({
 }) {
   const { lang, t, num } = useLang();
   const [open, setOpen] = useState(false);
+  // Photos are storage paths in the private bucket; resolve signed URLs.
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let alive = true;
+    const entries = Object.entries(app.photos).filter(([, v]) => v);
+    Promise.all(
+      entries.map(async ([key, path]) => [key, await signedPhotoUrl(path as string)] as const),
+    ).then((pairs) => {
+      if (!alive) return;
+      const urls: Record<string, string> = {};
+      for (const [key, url] of pairs) if (url) urls[key] = url;
+      setPhotoUrls(urls);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [app.photos]);
   return (
-    <Card
-      className={
-        app.sample ? "border-dashed bg-[#fffdf4]" : "bg-[#fffdf4]"
-      }
-    >
+    <Card className="bg-[#fffdf4]">
       <CardContent className="pt-4">
         <div className="flex gap-3">
-          {app.photos.photo ? (
+          {photoUrls.photo ? (
             <Image
-              src={app.photos.photo}
+              src={photoUrls.photo}
               alt={`${app.name}-এর ছবি`}
               width={74}
               height={84}
@@ -69,9 +82,6 @@ export default function MemberCard({
           <div className="min-w-0">
             <h3 className="text-lg font-bold leading-snug">
               {app.name}
-              {app.sample && (
-                <span className="sample-tag">{t(STR.card.sample)}</span>
-              )}
             </h3>
             <p className="text-sm font-semibold text-neutral-600">
               {t(STR.card.appId)} <span className="num-latin">{app.id}</span>
@@ -136,7 +146,7 @@ export default function MemberCard({
                 <div><dt className="font-bold">{t(STR.card.date)} </dt><dd className="inline">{new Date(app.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB")}</dd></div>
               </dl>
               <div className="mt-2 flex flex-wrap gap-2">
-                {Object.entries(app.photos).map(([key, src]) =>
+                {Object.entries(photoUrls).map(([key, src]) =>
                   src ? (
                     <figure key={key} className="text-center">
                       <Image

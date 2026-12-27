@@ -20,9 +20,12 @@ import LoginSplit from "@/components/login-split";
 import StatusBadge from "@/components/status-badge";
 import {
   digitsOnly,
-  findApplication,
-  isAdminSession,
-  requestCancel,
+  fetchApplicationStatus,
+  fetchMyApplication,
+  friendlyError,
+  isCurrentUserAdmin,
+  requestCancelRemote,
+  subscribeApplications,
   type Application,
 } from "@/lib/store";
 import {
@@ -41,12 +44,39 @@ export default function StatusPage() {
   const [app, setApp] = useState<Application | null>(null);
   const [adminLoggedIn, setAdminLoggedIn] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  // True when the shown application is the signed-in applicant's own
+  // (full row, cancel allowed); false for the public ID+mobile lookup.
+  const [ownApp, setOwnApp] = useState(false);
 
+  // Signed-in applicants see their own application at once, live via
+  // realtime (approve/reject reflects without refresh).
   useEffect(() => {
-    setAdminLoggedIn(isAdminSession());
+    let alive = true;
+    isCurrentUserAdmin()
+      .then((v) => {
+        if (alive) setAdminLoggedIn(v);
+      })
+      .catch(() => {});
+    const loadMine = () => {
+      fetchMyApplication()
+        .then((mine) => {
+          if (!alive || !mine) return;
+          setApp(mine);
+          setOwnApp(true);
+          setSearched(true);
+        })
+        .catch(() => {});
+    };
+    loadMine();
+    const unsubscribe = subscribeApplications(loadMine);
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
   }, []);
 
-  function lookup() {
+  async function lookup() {
     const m = digitsOnly(mobile);
     if (!/^01[3-9]\d{8}$/.test(m)) {
       setError(t(STR.status.errMobile));
@@ -57,16 +87,45 @@ export default function StatusPage() {
       return;
     }
     setError("");
-    setApp(findApplication(appId, m));
-    setSearched(true);
+    setSearching(true);
+    try {
+      const found = await fetchApplicationStatus(appId, m);
+      setApp(
+        found
+          ? {
+              ...found,
+              father: "",
+              mother: "",
+              gender: "",
+              school: "",
+              address: "",
+              nid: "",
+              mobile: m,
+              email: "",
+              payMethod: "",
+              senderMobile: "",
+              trxId: "",
+              photos: {},
+            }
+          : null,
+      );
+      setOwnApp(false);
+      setSearched(true);
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setSearching(false);
+    }
   }
 
-  function doCancel() {
+  async function doCancel() {
     if (!app) return;
-    const updated = requestCancel(app.id);
-    if (updated) {
+    try {
+      const updated = await requestCancelRemote(app.id);
       setApp(updated);
       toast.success(t(STR.status.cancelSent));
+    } catch (err) {
+      toast.error(friendlyError(err));
     }
     setCancelOpen(false);
   }
@@ -139,11 +198,12 @@ export default function StatusPage() {
             <Button
               className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]"
               onClick={lookup}
+              disabled={searching}
             >
-              <SearchCheck className="h-5 w-5" /> {t(STR.status.lookupBtn)}
+              <SearchCheck className="h-5 w-5" /> {searching ? "খোঁজা হচ্ছে…" : t(STR.status.lookupBtn)}
             </Button>
           </div>
-          <GoogleButton context={t(STR.status.googleContext)} />
+          <GoogleButton context={t(STR.status.googleContext)} redirectPath="/status" />
         </LoginSplit>
 
         {searched && !app && (
@@ -173,9 +233,15 @@ export default function StatusPage() {
                   <div>
                     <dt className="font-bold text-neutral-600">{t(STR.status.paymentLabel)} </dt>
                     <dd className="inline">
-                      {payMethodLabel(app.payMethod, lang)} — TrxID:{" "}
-                      <span className="num-latin font-bold">{app.trxId}</span> (
-                      {paymentStatusLabel(app.paymentStatus, t)})
+                      {app.trxId ? (
+                        <>
+                          {payMethodLabel(app.payMethod, lang)} — TrxID:{" "}
+                          <span className="num-latin font-bold">{app.trxId}</span> (
+                          {paymentStatusLabel(app.paymentStatus, t)})
+                        </>
+                      ) : (
+                        paymentStatusLabel(app.paymentStatus, t)
+                      )}
                     </dd>
                   </div>
                   {app.memberNo && (
@@ -212,7 +278,8 @@ export default function StatusPage() {
                 {t(STR.status.cancelRequested)}
               </p>
             )}
-            {(app.status === "pending" || app.status === "verifying") &&
+            {ownApp &&
+              (app.status === "pending" || app.status === "verifying") &&
               !app.cancelRequested && (
                 <>
                   <p className="text-center">
