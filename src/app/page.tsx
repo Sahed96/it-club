@@ -243,7 +243,7 @@ export default function HomePage() {
             <MapPin className="mr-1 inline h-5 w-5" />
             {CLUB.headOffice}
             <br />
-            <a className="map-btn" href="https://www.google.com/maps/dir/?api=1&destination=24.83735,89.38105" target="_blank" rel="noopener noreferrer">
+            <a className="map-btn" href="https://maps.app.goo.gl/tLpwkqR4d5c8jUYz5" target="_blank" rel="noopener noreferrer">
               <FaDirections className="h-5 w-5" /> লোকেশন দেখুন
             </a>
           </div>
