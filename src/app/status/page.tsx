@@ -220,7 +220,7 @@ export default function StatusPage() {
           </div>
         )}
         <LoginSplit
-          artSrc="/lottie/form-check.json"
+          variant="search"
           artLabel={t(STR.status.lookupBtn)}
           caption={t(STR.login.statusSide)}
           title={

@@ -361,7 +361,7 @@ export default function AdminPage() {
           <p className="py-10 text-center font-bold text-neutral-600">অপেক্ষা করুন…</p>
         ) : !authed ? (
           <LoginSplit
-            artSrc="/lottie/success-check.json"
+            variant={mode}
             artLabel={t(STR.admin.loginTitle)}
             caption={t(STR.login.adminSide)}
             title={
