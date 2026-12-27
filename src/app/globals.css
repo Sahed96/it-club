@@ -180,10 +180,10 @@ input,select,textarea,button{font:inherit}
    they wrap to two lines here instead of clipping or shrinking away. */
 @container (max-width:560px){
   .head{padding:8px 8px 9px}
-  .head-grid{grid-template-columns:46px minmax(0,1fr) 58px;gap:4px 6px}
-  .govt-logo-img{width:44px}
-  .sit-logo-img{width:56px}
-  .site-title{font-size:18.5px;line-height:1.16;white-space:normal;text-wrap:balance}
+  .head-grid{grid-template-columns:42px minmax(0,1fr) 54px;gap:4px 6px}
+  .govt-logo-img{width:40px}
+  .sit-logo-img{width:52px}
+  .site-title{font-size:20px;line-height:1.18;white-space:normal;text-wrap:balance}
   .govt-approved{font-size:14.5px;margin-top:3px;white-space:normal;text-wrap:balance}
   .approved-by{font-size:11.5px;white-space:normal;text-wrap:balance}
   .badge-area{grid-template-columns:72px minmax(0,1fr);gap:0 6px;margin-top:6px}
