@@ -3096,3 +3096,16 @@ body{font-size:17px;line-height:1.65}
   .stat-num-text--date{font-size:18px}
   .home-stats .stat2>.stat-sub{grid-column:auto;text-align:center;font-size:14px}
 }
+
+/* Contact section: sky panel on the cream page gets rounded corners
+   (was a square-cornered box), with a soft border and shadow so it
+   reads as one finished panel, not a cut-off band. */
+.contact{
+  border-radius:28px;
+  border:1.5px solid #bfe3f5;
+  box-shadow:0 10px 30px rgba(27,58,155,.08);
+  overflow:clip;
+}
+@media(max-width:640px){
+  .contact{border-radius:20px}
+}
