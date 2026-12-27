@@ -109,8 +109,8 @@ export default function StatusPage() {
             </Link>
           }
         >
-          <div className="space-y-4">
-            <div className="space-y-1.5">
+          <div className="space-y-6">
+            <div className="auth-field">
               <Label htmlFor="st-mobile">{t(STR.status.mobileLabel)}</Label>
               <Input
                 id="st-mobile"
@@ -121,7 +121,7 @@ export default function StatusPage() {
                 placeholder="01XXXXXXXXX"
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="auth-field">
               <Label htmlFor="st-id">{t(STR.status.idLabel)}</Label>
               <Input
                 id="st-id"
@@ -137,7 +137,7 @@ export default function StatusPage() {
             </div>
             {error && <p className="err">{error}</p>}
             <Button
-              className="h-12 w-full rounded-full bg-[#1b3a9b] text-[17px] font-extrabold hover:bg-[#142a75]"
+              className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]"
               onClick={lookup}
             >
               <SearchCheck className="h-5 w-5" /> {t(STR.status.lookupBtn)}
@@ -148,20 +148,20 @@ export default function StatusPage() {
 
         {searched && !app && (
           <Card className="mx-auto max-w-[560px] border-red-300 bg-red-50">
-            <CardContent className="pt-4 text-center font-semibold text-red-800">
+            <CardContent className="p-6 text-center text-[17px] font-semibold leading-relaxed text-red-800">
               {t(STR.status.notFound)}
             </CardContent>
           </Card>
         )}
 
         {app && (
-          <div className="mx-auto max-w-[640px] space-y-4">
-            <Card className="bg-[#fffdf4]">
-              <CardContent className="pt-4">
+          <div className="status-result mx-auto max-w-[640px] space-y-5">
+            <Card className="rounded-[20px] border-[#eef2f7] bg-white shadow-[0_10px_30px_rgba(27,58,155,.10)]">
+              <CardContent className="p-6 sm:p-8">
                 <p className="status-line">
                   {t(STR.status.statusLabel)} <StatusBadge status={app.status} user />
                 </p>
-                <dl className="mt-2 space-y-1 text-[16px]">
+                <dl className="mt-5 space-y-3 text-[17px] leading-relaxed">
                   <div>
                     <dt className="font-bold text-neutral-600">{t(STR.status.nameLabel)} </dt>
                     <dd className="inline font-semibold">{app.name}</dd>

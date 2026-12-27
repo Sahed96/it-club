@@ -371,3 +371,337 @@ export function compressImage(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+// =====================================================================
+// Supabase data layer (async). Pages migrate to these functions; the
+// localStorage functions above stay only until every page is switched.
+// Schema: supabase/schema.sql — applications, admins, RLS, RPCs,
+// private 'application-files' bucket, realtime on applications.
+// =====================================================================
+import { APPLICATION_FILES_BUCKET, getSupabase } from "@/lib/supabase";
+
+export type PaymentStatus = "unverified" | "verifying" | "verified" | "rejected";
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  unverified: "অযাচাইকৃত",
+  verifying: "যাচাই চলছে",
+  verified: "যাচাইকৃত",
+  rejected: "বাতিল",
+};
+
+const PAYMENT_TO_CODE: Record<string, PaymentStatus> = {
+  "অযাচাইকৃত": "unverified",
+  "যাচাই চলছে": "verifying",
+  "যাচাইকৃত": "verified",
+  unverified: "unverified",
+  verifying: "verifying",
+  verified: "verified",
+  rejected: "rejected",
+};
+
+export function paymentStatusCode(value: string): PaymentStatus {
+  return PAYMENT_TO_CODE[value] ?? "unverified";
+}
+
+interface ApplicationRow {
+  id: string;
+  user_id: string | null;
+  name: string;
+  father: string;
+  mother: string;
+  gender: string;
+  subject: string;
+  school: string;
+  address: string;
+  nid: string;
+  mobile: string;
+  email: string;
+  pay_method: string;
+  sender_mobile: string;
+  trx_id: string;
+  photo_path: string | null;
+  stamp_photo_path: string | null;
+  nid_photo_path: string | null;
+  parent_nid_photo_path: string | null;
+  guardian_sign_path: string | null;
+  status: ApplicationStatus;
+  payment_status: PaymentStatus;
+  member_no: string | null;
+  cancel_requested: boolean;
+  cancel_requested_at: string | null;
+  manual: boolean;
+  created_at: string;
+}
+
+const PHOTO_COLUMNS = {
+  photo: "photo_path",
+  stampPhoto: "stamp_photo_path",
+  nidPhoto: "nid_photo_path",
+  parentNidPhoto: "parent_nid_photo_path",
+  guardianSign: "guardian_sign_path",
+} as const;
+
+function rowToApplication(row: ApplicationRow): Application {
+  return {
+    id: row.id,
+    name: row.name,
+    father: row.father,
+    mother: row.mother,
+    gender: row.gender,
+    subject: row.subject,
+    school: row.school,
+    address: row.address,
+    nid: row.nid,
+    mobile: row.mobile,
+    email: row.email,
+    payMethod: row.pay_method,
+    senderMobile: row.sender_mobile,
+    trxId: row.trx_id,
+    // Storage paths, not data URLs. Use signedPhotoUrl() to display.
+    photos: {
+      photo: row.photo_path ?? undefined,
+      stampPhoto: row.stamp_photo_path ?? undefined,
+      nidPhoto: row.nid_photo_path ?? undefined,
+      parentNidPhoto: row.parent_nid_photo_path ?? undefined,
+      guardianSign: row.guardian_sign_path ?? undefined,
+    },
+    status: row.status,
+    paymentStatus: PAYMENT_STATUS_LABELS[row.payment_status] ?? row.payment_status,
+    memberNo: row.member_no ?? "",
+    createdAt: row.created_at,
+    cancelRequested: row.cancel_requested,
+    cancelRequestedAt: row.cancel_requested_at ?? undefined,
+    manual: row.manual,
+  };
+}
+
+function applicationToRow(app: Application, userId: string | null) {
+  return {
+    id: app.id,
+    user_id: userId,
+    name: app.name,
+    father: app.father,
+    mother: app.mother,
+    gender: app.gender,
+    subject: app.subject,
+    school: app.school,
+    address: app.address,
+    nid: app.nid,
+    mobile: digitsOnly(app.mobile),
+    email: app.email,
+    pay_method: app.payMethod,
+    sender_mobile: digitsOnly(app.senderMobile),
+    trx_id: app.trxId,
+    photo_path: app.photos.photo ?? null,
+    stamp_photo_path: app.photos.stampPhoto ?? null,
+    nid_photo_path: app.photos.nidPhoto ?? null,
+    parent_nid_photo_path: app.photos.parentNidPhoto ?? null,
+    guardian_sign_path: app.photos.guardianSign ?? null,
+    status: app.status,
+    payment_status: paymentStatusCode(app.paymentStatus),
+    member_no: app.memberNo || null,
+    cancel_requested: Boolean(app.cancelRequested),
+    manual: Boolean(app.manual),
+  };
+}
+
+async function currentUserId(): Promise<string | null> {
+  const { data } = await getSupabase().auth.getUser();
+  return data.user?.id ?? null;
+}
+
+// Upload one compressed data-URL photo to the private bucket.
+// Path pattern required by storage policies: <user_id>/<application_id>/<file>.jpg
+export async function uploadApplicationPhoto(
+  applicationId: string,
+  kind: keyof ApplicationPhotos,
+  dataUrl: string,
+): Promise<string> {
+  const userId = await currentUserId();
+  if (!userId) throw new Error("আগে লগইন করুন");
+  const blob = await (await fetch(dataUrl)).blob();
+  const path = `${userId}/${applicationId}/${kind}.jpg`;
+  const { error } = await getSupabase()
+    .storage.from(APPLICATION_FILES_BUCKET)
+    .upload(path, blob, { contentType: "image/jpeg", upsert: true });
+  if (error) throw error;
+  return path;
+}
+
+export async function signedPhotoUrl(path: string): Promise<string | null> {
+  if (!path || path.startsWith("data:")) return path || null;
+  const { data, error } = await getSupabase()
+    .storage.from(APPLICATION_FILES_BUCKET)
+    .createSignedUrl(path, 60 * 60);
+  return error ? null : data.signedUrl;
+}
+
+// Submit: upload photos first, then insert the row (RLS requires the
+// applicant to be signed in and the row to start pending/unverified).
+export async function submitApplication(app: Application): Promise<Application> {
+  const userId = await currentUserId();
+  if (!userId) throw new Error("আবেদন জমা দিতে আগে লগইন করুন");
+  const photos: ApplicationPhotos = {};
+  for (const kind of Object.keys(PHOTO_COLUMNS) as (keyof ApplicationPhotos)[]) {
+    const value = app.photos[kind];
+    if (value?.startsWith("data:")) {
+      photos[kind] = await uploadApplicationPhoto(app.id, kind, value);
+    } else if (value) {
+      photos[kind] = value;
+    }
+  }
+  const row = applicationToRow(
+    { ...app, photos, status: "pending", paymentStatus: "unverified", memberNo: "" },
+    userId,
+  );
+  const { data, error } = await getSupabase()
+    .from("applications")
+    .insert(row)
+    .select()
+    .single();
+  if (error) throw error;
+  return rowToApplication(data as ApplicationRow);
+}
+
+// Admin list (RLS: admin sees all, applicant sees only own).
+export async function fetchApplications(): Promise<Application[]> {
+  const { data, error } = await getSupabase()
+    .from("applications")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as ApplicationRow[]).map(rowToApplication);
+}
+
+export async function fetchMyApplication(): Promise<Application | null> {
+  const userId = await currentUserId();
+  if (!userId) return null;
+  const { data, error } = await getSupabase()
+    .from("applications")
+    .select("*")
+    .eq("user_id", userId)
+    .neq("status", "rejected")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? rowToApplication(data as ApplicationRow) : null;
+}
+
+// Public status lookup without an account (ID + mobile must both match).
+export async function fetchApplicationStatus(
+  id: string,
+  mobile: string,
+): Promise<Pick<Application, "id" | "name" | "subject" | "status" | "memberNo" | "createdAt"> & { paymentStatus: string } | null> {
+  const { data, error } = await getSupabase().rpc("get_application_status", {
+    p_id: id.trim().toUpperCase(),
+    p_mobile: digitsOnly(mobile),
+  });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) return null;
+  return {
+    id: row.id,
+    name: row.name,
+    subject: row.subject,
+    status: row.status,
+    paymentStatus: PAYMENT_STATUS_LABELS[row.payment_status as PaymentStatus] ?? row.payment_status,
+    memberNo: row.member_no ?? "",
+    createdAt: row.created_at,
+  };
+}
+
+export async function fetchPublicCounts(): Promise<{ members: number; applications: number }> {
+  const { data, error } = await getSupabase().rpc("get_public_counts");
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    members: Number(row?.members ?? 0),
+    applications: Number(row?.applications ?? 0),
+  };
+}
+
+export async function updateApplicationRemote(
+  id: string,
+  patch: Partial<Application>,
+): Promise<Application> {
+  const row: Record<string, unknown> = {};
+  if (patch.status) row.status = patch.status;
+  if (patch.paymentStatus) row.payment_status = paymentStatusCode(patch.paymentStatus);
+  if (patch.memberNo !== undefined) row.member_no = patch.memberNo || null;
+  if (patch.cancelRequested !== undefined) {
+    row.cancel_requested = patch.cancelRequested;
+    row.cancel_requested_at = patch.cancelRequested ? new Date().toISOString() : null;
+  }
+  const { data, error } = await getSupabase()
+    .from("applications")
+    .update(row)
+    .eq("id", id)
+    .select()
+    .single();
+  if (error) throw error;
+  return rowToApplication(data as ApplicationRow);
+}
+
+// Admin approve: assigns the next ITC-M-#### member number server-side.
+export async function approveApplicationRemote(id: string): Promise<string> {
+  const { data, error } = await getSupabase().rpc("approve_application", { p_id: id });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function requestCancelRemote(id: string): Promise<Application> {
+  return updateApplicationRemote(id, { cancelRequested: true });
+}
+
+// Realtime: admin list / applicant status update without refresh.
+export function subscribeApplications(onChange: () => void): () => void {
+  const channel = getSupabase()
+    .channel("applications-changes")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "applications" },
+      () => onChange(),
+    )
+    .subscribe();
+  return () => {
+    void getSupabase().removeChannel(channel);
+  };
+}
+
+// Auth helpers: email + password, Google OAuth, admin allowlist check.
+export async function signInWithEmail(email: string, password: string) {
+  const { data, error } = await getSupabase().auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  return data.user;
+}
+
+export async function signUpWithEmail(email: string, password: string) {
+  const { data, error } = await getSupabase().auth.signUp({ email, password });
+  if (error) throw error;
+  return data.user;
+}
+
+export async function signInWithGoogle(redirectTo: string) {
+  const { error } = await getSupabase().auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo },
+  });
+  if (error) throw error;
+}
+
+export async function signOut() {
+  await getSupabase().auth.signOut();
+}
+
+export async function isCurrentUserAdmin(): Promise<boolean> {
+  const { data } = await getSupabase().auth.getUser();
+  const email = data.user?.email;
+  if (!email) return false;
+  const { data: rows, error } = await getSupabase()
+    .from("admins")
+    .select("email")
+    .eq("email", email.toLowerCase())
+    .limit(1);
+  return !error && Boolean(rows?.length);
+}

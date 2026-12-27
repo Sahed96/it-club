@@ -752,3 +752,23 @@ main{padding-bottom:0!important}
 .apply-note p{display:flex;align-items:center;gap:12px;margin:0;font-size:16px;font-weight:700;color:#5d4037;line-height:1.7}
 .group .grid{align-items:start}
 .group label{display:block;margin-bottom:10px;line-height:1.4}
+
+/* Status + Login/Register: Helpline form style, site theme */
+.login-split{border:1px solid #eef2f7;border-radius:24px;box-shadow:0 10px 34px rgba(27,58,155,.12)}
+.login-form{padding:28px 22px 30px}
+@media(min-width:768px){.login-form{padding:36px 38px}}
+.login-form h2{font-size:26px;line-height:1.35}
+.auth-field label{font-weight:700;font-size:17px;color:#1e293b;margin-bottom:10px;line-height:1.4}
+.auth-field .hint{margin-top:8px;line-height:1.6}
+.auth-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef4ff;border:1px solid #dbeafe;border-radius:16px;padding:6px;margin-bottom:26px}
+.auth-toggle button{min-height:52px;border-radius:12px;font-size:17px;font-weight:800;color:#1b3a9b;transition:background .25s,color .25s,box-shadow .25s}
+.auth-toggle button[aria-pressed="true"]{background:#1b3a9b;color:#fff;box-shadow:0 8px 20px rgba(27,58,155,.28)}
+.auth-panel{animation:authIn .35s ease both}
+@keyframes authIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.login-art{position:relative;overflow:hidden}
+.login-art::before,.login-art::after{content:"";position:absolute;border-radius:50%;background:rgba(255,193,7,.35);animation:authFloat 5s ease-in-out infinite}
+.login-art::before{width:90px;height:90px;top:18px;left:18px}
+.login-art::after{width:60px;height:60px;bottom:22px;right:22px;animation-delay:1.4s;background:rgba(0,148,68,.22)}
+@keyframes authFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media(prefers-reduced-motion:reduce){.auth-panel,.login-art::before,.login-art::after{animation:none}}
+.status-result{animation:authIn .4s ease both}

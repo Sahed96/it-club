@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X } from "react-icons/fa";
+import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +43,13 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [regName, setRegName] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regPass, setRegPass] = useState("");
+  const [regPass2, setRegPass2] = useState("");
+  const [regError, setRegError] = useState("");
   const [apps, setApps] = useState<Application[]>([]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | ApplicationStatus>("all");
@@ -80,6 +87,21 @@ export default function AdminPage() {
     } else {
       setLoginError(t(STR.admin.loginError));
     }
+  }
+
+  function register() {
+    if (!regName.trim()) return setRegError("আপনার নাম লিখুন।");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regEmail.trim()))
+      return setRegError("সঠিক ইমেইল ঠিকানা লিখুন।");
+    if (!/^01[3-9]\d{8}$/.test(digitsOnly(regPhone)))
+      return setRegError("সঠিক ১১ অঙ্কের মোবাইল নম্বর লিখুন।");
+    if (regPass.length < 6) return setRegError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+    if (regPass !== regPass2) return setRegError("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");
+    setRegError("");
+    // Account creation wires to Supabase Auth next; keep the flow honest.
+    toast.success("রেজিস্ট্রেশনের তথ্য ঠিক আছে — অ্যাকাউন্ট তৈরি Supabase Auth যুক্ত হলেই চালু হবে। এখন লগইন করুন।");
+    setEmail(regEmail.trim());
+    setMode("login");
   }
 
   function logout() {
@@ -208,7 +230,7 @@ export default function AdminPage() {
             title={
               <>
                 <ShieldCheck className="mr-2 inline h-6 w-6" />
-                {t(STR.admin.loginTitle)}
+                {mode === "login" ? "লগইন করুন" : "রেজিস্ট্রেশন করুন"}
               </>
             }
             pills={[
@@ -217,39 +239,79 @@ export default function AdminPage() {
               { icon: BadgeCheck, text: t(STR.login.adminPill3) },
             ]}
           >
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="ad-email">{t(STR.admin.emailLabel)}</Label>
-                <Input
-                  id="ad-email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin"
-                  autoComplete="username"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="ad-pass">{t(STR.admin.passLabel)}</Label>
-                <Input
-                  id="ad-pass"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") login();
-                  }}
-                />
-              </div>
-              {loginError && <p className="err">{loginError}</p>}
-              <Button
-                className="h-12 w-full rounded-full bg-[#1b3a9b] text-[17px] font-extrabold hover:bg-[#142a75]"
-                onClick={login}
-              >
-                <LogIn className="h-5 w-5" /> {t(STR.admin.loginBtn)}
-              </Button>
+            <div className="auth-toggle" role="group" aria-label="লগইন বা রেজিস্ট্রেশন">
+              <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")}>
+                লগইন
+              </button>
+              <button type="button" aria-pressed={mode === "register"} onClick={() => setMode("register")}>
+                রেজিস্ট্রেশন
+              </button>
             </div>
+            {mode === "login" ? (
+              <div className="auth-panel space-y-6" key="login">
+                <div className="auth-field">
+                  <Label htmlFor="ad-email">ইমেইল / ফোন নম্বর</Label>
+                  <Input id="ad-email" value={email} onChange={(e) => setEmail(e.target.value)}
+                    placeholder="ইমেইল অথবা 01XXXXXXXXX" autoComplete="username" />
+                </div>
+                <div className="auth-field">
+                  <Label htmlFor="ad-pass">{t(STR.admin.passLabel)}</Label>
+                  <Input id="ad-pass" type="password" value={password}
+                    onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
+                    autoComplete="current-password"
+                    onKeyDown={(e) => { if (e.key === "Enter") login(); }} />
+                </div>
+                {loginError && <p className="err">{loginError}</p>}
+                <Button className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={login}>
+                  <LogIn className="h-5 w-5" /> {t(STR.admin.loginBtn)}
+                </Button>
+                <p className="text-center text-[15px] font-semibold text-neutral-600">
+                  অ্যাকাউন্ট নেই?{" "}
+                  <button type="button" className="font-extrabold text-[#1b3a9b] hover:underline" onClick={() => setMode("register")}>
+                    রেজিস্ট্রেশন করুন
+                  </button>
+                </p>
+              </div>
+            ) : (
+              <div className="auth-panel space-y-6" key="register">
+                <div className="auth-field">
+                  <Label htmlFor="rg-name"><FaUser className="h-4 w-4 text-[#1b3a9b]" /> নাম *</Label>
+                  <Input id="rg-name" value={regName} onChange={(e) => setRegName(e.target.value)}
+                    placeholder="আপনার পুরো নাম" autoComplete="name" />
+                </div>
+                <div className="auth-field">
+                  <Label htmlFor="rg-email"><FaEnvelope className="h-4 w-4 text-[#1b3a9b]" /> ইমেইল *</Label>
+                  <Input id="rg-email" type="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)}
+                    placeholder="example@mail.com" autoComplete="email" />
+                </div>
+                <div className="auth-field">
+                  <Label htmlFor="rg-phone"><FaMobileAlt className="h-4 w-4 text-[#1b3a9b]" /> ফোন নম্বর *</Label>
+                  <Input id="rg-phone" type="tel" inputMode="tel" value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)} placeholder="01XXXXXXXXX" autoComplete="tel" />
+                </div>
+                <div className="auth-field">
+                  <Label htmlFor="rg-pass"><Lock className="h-4 w-4 text-[#1b3a9b]" /> পাসওয়ার্ড *</Label>
+                  <Input id="rg-pass" type="password" value={regPass} onChange={(e) => setRegPass(e.target.value)}
+                    placeholder="কমপক্ষে ৬ অক্ষর" autoComplete="new-password" />
+                </div>
+                <div className="auth-field">
+                  <Label htmlFor="rg-pass2"><Lock className="h-4 w-4 text-[#1b3a9b]" /> আবার পাসওয়ার্ড *</Label>
+                  <Input id="rg-pass2" type="password" value={regPass2} onChange={(e) => setRegPass2(e.target.value)}
+                    placeholder="পাসওয়ার্ড আবার লিখুন" autoComplete="new-password"
+                    onKeyDown={(e) => { if (e.key === "Enter") register(); }} />
+                </div>
+                {regError && <p className="err">{regError}</p>}
+                <Button className="h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={register}>
+                  <FaUserPlus className="h-5 w-5" /> রেজিস্ট্রেশন করুন
+                </Button>
+                <p className="text-center text-[15px] font-semibold text-neutral-600">
+                  অ্যাকাউন্ট আছে?{" "}
+                  <button type="button" className="font-extrabold text-[#1b3a9b] hover:underline" onClick={() => setMode("login")}>
+                    লগইন করুন
+                  </button>
+                </p>
+              </div>
+            )}
             <GoogleButton context={t(STR.admin.googleContext)} />
           </LoginSplit>
         ) : (
