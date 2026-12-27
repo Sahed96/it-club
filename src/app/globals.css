@@ -2987,3 +2987,56 @@ body{font-size:17px;line-height:1.65}
   .member-card .member-photo,
   .member-card .member-photo-empty{width:74px;height:86px}
 }
+
+/* Stat glyph white + footer icon on the text line.
+   Cause (stat): the older colour rules
+   .home-stats .stat2.sky>div.stat-icon (four classes) outrank the
+   gradient rules .home-stats .stat2>div.stat-icon--sky (three
+   classes), so the blue/green glyph stayed blue/green on the
+   blue/green gradient and looked buried. The amber glyph was dark
+   on yellow, which is why only that one read clearly. These
+   selectors carry both classes and win; glyph is pure white,
+   full opacity, slightly larger. Admin stat badges pinned too.
+   Footer: rows are flex-centred, but the line box reserves
+   descender space, so the circle sat a touch above the visible
+   cap-height line; a 2px optical drop puts icon centre on the
+   text centre. */
+.home-stats .stat2.sky>div.stat-icon.stat-icon--sky,
+.home-stats .stat2.green>div.stat-icon.stat-icon--green{
+  color:#fff!important;opacity:1;
+}
+.home-stats .stat2.amber>div.stat-icon.stat-icon--amber{
+  color:#5b3a00!important;opacity:1;
+}
+.home-stats .stat2>div.stat-icon svg{
+  display:block;width:29px;height:29px;flex:none;
+  color:inherit;fill:currentColor;opacity:1;
+}
+.home-stats .stat2>div.stat-icon svg path{fill:currentColor;opacity:1}
+.stat-card .stat-icon{color:#fff!important;opacity:1}
+.stat-card:nth-child(3) .stat-icon{color:#5b3a00!important}
+.stat-card .stat-icon svg{
+  display:block;flex:none;color:inherit;fill:currentColor;opacity:1;
+}
+.stat-card .stat-icon svg path{fill:currentColor;opacity:1}
+@media(max-width:640px){
+  .home-stats .stat2>div.stat-icon svg{width:25px;height:25px}
+}
+.footer-strip .footer-text p{
+  display:flex;align-items:center;gap:12px;line-height:1.5;
+}
+.footer-strip .footer-text p>span{
+  display:block;min-width:0;line-height:1.5;
+}
+.footer-strip .footer-icon{
+  display:block;align-self:center;flex:0 0 34px;
+  width:34px;height:34px;box-sizing:border-box;
+  margin:0;padding:7px;transform:translateY(2px);
+}
+@media(max-width:767px){
+  .footer-strip .footer-text p{gap:9px}
+  .footer-strip .footer-icon{
+    flex-basis:29px;width:29px;height:29px;padding:6px;
+    transform:translateY(1px);
+  }
+}
