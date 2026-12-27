@@ -969,7 +969,7 @@ export default function AdminPage() {
               </div>
             )}
 
-            <p className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-3 text-center text-sm font-semibold text-amber-900">
+            <p className="admin-trx-note rounded-xl border border-amber-300 bg-amber-50 text-center font-semibold text-amber-900">
               {t(STR.admin.trxNote)}
             </p>
             </>)}

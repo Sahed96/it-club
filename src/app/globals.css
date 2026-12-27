@@ -1296,3 +1296,15 @@ div:has(>[data-slot="button"]){gap:14px}
 }
 .admin-toolbar .admin-search-box>input.admin-search-input::placeholder,
 #adm-search::placeholder{font-size:17px;opacity:1}
+
+/* Admin TrxID note box: clear space below the member cards above it.
+   Unlayered so the *{margin:0;padding:0} reset cannot squeeze it
+   against the card grid (Tailwind mt-6/p-3 were being defeated). */
+.admin-trx-note{
+  margin:24px 0 0;
+  padding:20px;
+  border-radius:12px;
+  font-size:16.5px;
+  line-height:1.75;
+  text-align:center;
+}
