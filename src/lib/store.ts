@@ -564,7 +564,19 @@ export async function saveManualMemberRemote(data: {
 
 // Bengali, user-facing message for common Supabase/Postgres errors.
 export function friendlyError(err: unknown): string {
-  const msg = err instanceof Error ? err.message : String(err ?? "");
+  // Supabase PostgrestError/AuthError are plain objects ({message, code,
+  // details, hint}), not Error instances — String(err) gave the useless
+  // "[object Object]". Pull the real fields out so the actual cause shows.
+  let msg = "";
+  if (err instanceof Error) msg = err.message;
+  else if (err && typeof err === "object") {
+    const e = err as Record<string, unknown>;
+    const parts = [e.message, e.details, e.hint]
+      .filter((v): v is string => typeof v === "string" && Boolean(v.trim()));
+    msg = parts.join(" — ");
+    if (typeof e.code === "string" && e.code) msg = msg ? `${msg} (${e.code})` : e.code;
+    if (!msg) { try { msg = JSON.stringify(err); } catch { msg = ""; } }
+  } else msg = String(err ?? "");
   const lower = msg.toLowerCase();
   if (lower.includes("আগে লগইন") || lower.includes("লগইন করুন")) return msg;
   if (lower.includes("invalid login credentials"))
@@ -583,7 +595,7 @@ export function friendlyError(err: unknown): string {
     return "এই তথ্য দিয়ে আগেই আবেদন করা হয়েছে।";
   }
   if (lower.includes("row-level security") || lower.includes("permission"))
-    return "অনুমতি নেই। লগইন করে আবার চেষ্টা করুন।";
+    return `অনুমতি নেই। লগইন করে আবার চেষ্টা করুন। (${msg})`;
   if (lower.includes("failed to fetch") || lower.includes("network"))
     return "ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।";
   return msg || "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।";

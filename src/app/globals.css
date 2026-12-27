@@ -792,9 +792,12 @@ button{letter-spacing:0}
 .profile-name{margin:0;font-size:22px;font-weight:800;color:#1e293b;line-height:1.4;overflow-wrap:anywhere}
 .profile-email{margin:4px 0 0;font-size:16px;color:#64748b;overflow-wrap:anywhere}
 .profile-status{margin:10px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px;font-weight:700;color:#334155}
-.profile-admin-btn{margin-left:auto;flex:none;min-height:64px;border-radius:16px;padding-left:36px;padding-right:36px;font-size:18px;font-weight:800;background:#009444;color:#fff;box-shadow:0 10px 24px rgba(0,148,68,.28)}
+.profile-actions{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.profile-logout-btn{min-height:56px;border-radius:16px;padding-left:28px;padding-right:28px;font-size:17px;font-weight:800;color:#b91c1c;border:1.5px solid #fecaca;background:#fff}
+.profile-logout-btn:hover{background:#fef2f2}
+.profile-admin-btn{flex:none;min-height:64px;border-radius:16px;padding-left:36px;padding-right:36px;font-size:18px;font-weight:800;background:#009444;color:#fff;box-shadow:0 10px 24px rgba(0,148,68,.28)}
 .profile-admin-btn:hover{background:#007a38}
-@media(max-width:767px){.profile-card{padding:22px;gap:16px}.profile-avatar{width:64px;height:64px}.profile-name{font-size:20px}.profile-admin-btn{margin-left:0;width:100%;flex-basis:100%;min-height:58px}}
+@media(max-width:767px){.profile-card{padding:22px;gap:16px}.profile-avatar{width:64px;height:64px}.profile-name{font-size:20px}.profile-actions{margin-left:0;width:100%;flex-basis:100%}.profile-actions>*{flex:1}.profile-admin-btn{min-height:58px}.profile-logout-btn{min-height:58px}}
 
 /* CSS auth art (replaces empty Lottie box): floating member card */
 .auth-art{position:relative;width:230px;height:230px;margin:10px auto 4px;display:flex;align-items:center;justify-content:center}
@@ -942,3 +945,12 @@ button{letter-spacing:0}
   .admin-nav-label{flex:none;white-space:nowrap}
   .admin-nav-logout{margin-top:10px;border-top:none;padding-top:8px}
 }
+
+.admin-profile .profile-card{max-width:none}
+
+/* Helpline form style everywhere: bold label above with gap, 56px input */
+[data-slot="label"]{font-weight:700;font-size:17px;color:#1e293b;line-height:1.4;margin-bottom:10px}
+.group label,.auth-field label{margin-bottom:10px}
+.admin-main [data-slot="card"]{border-radius:20px}
+.admin-main [data-slot="card-content"]{padding:28px}
+@media(max-width:767px){.admin-main [data-slot="card-content"]{padding:22px 18px}}

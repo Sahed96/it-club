@@ -18,6 +18,7 @@ import DigitalCard from "@/components/digital-card";
 import GoogleButton from "@/components/google-button";
 import LoginSplit from "@/components/login-split";
 import StatusBadge from "@/components/status-badge";
+import ProfileHeader, { profileFromUser } from "@/components/profile-header";
 import {
   digitsOnly,
   fetchApplicationStatus,
@@ -26,6 +27,7 @@ import {
   getCurrentUser,
   isCurrentUserAdmin,
   requestCancelRemote,
+  signOut,
   subscribeApplications,
   type Application,
 } from "@/lib/store";
@@ -81,13 +83,7 @@ export default function StatusPage() {
         if (!alive) return;
         setAuthChecked(true);
         if (!user) return;
-        const meta = user.user_metadata ?? {};
-        setProfile({
-          name:
-            meta.full_name || meta.name || user.email?.split("@")[0] || "",
-          email: user.email ?? "",
-          avatar: meta.avatar_url || meta.picture || "",
-        });
+        setProfile(profileFromUser(user));
       })
       .catch(() => { if (alive) setAuthChecked(true); });
     const loadMine = () => {
@@ -168,53 +164,38 @@ export default function StatusPage() {
 
   return (
     <>
-      <div className="page-title">
-        <div className="bn">{t(STR.status.title)}</div>
-        <div className="en">{STR.status.title.en}</div>
-        <div className="established">{t(STR.status.sub)}</div>
-      </div>
+      {!profile && (
+        <div className="page-title">
+          <div className="bn">{t(STR.status.title)}</div>
+          <div className="en">{STR.status.title.en}</div>
+          <div className="established">{t(STR.status.sub)}</div>
+        </div>
+      )}
 
       <div className="dash-wrap">
         {profile && (
-          <div className="profile-card">
-            {profile.avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={profile.avatar}
-                alt={profile.name}
-                className="profile-avatar"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <span className="profile-avatar profile-avatar-letter" aria-hidden>
-                {profile.name.trim().charAt(0).toUpperCase() || "?"}
-              </span>
-            )}
-            <div className="profile-info">
-              <p className="profile-name">{profile.name}</p>
-              <p className="profile-email">{profile.email}</p>
-              <p className="profile-status">
-                {ownApp && app ? (
-                  <>
-                    {t(STR.status.statusLabel)}{" "}
-                    <StatusBadge status={app.status} user />
-                  </>
-                ) : adminLoggedIn ? (
-                  "আপনি অ্যাডমিন হিসেবে লগইন করা আছেন"
-                ) : (
-                  "আপনার আবেদনের অবস্থা নিচে দেখুন"
-                )}
-              </p>
-            </div>
+          <ProfileHeader
+            profile={profile}
+            onLogout={async () => { await signOut(); setProfile(null); setAdminLoggedIn(false); setOwnApp(false); setApp(null); setSearched(false); }}
+            statusLine={
+              ownApp && app ? (
+                <>
+                  {t(STR.status.statusLabel)}{" "}
+                  <StatusBadge status={app.status} user />
+                </>
+              ) : adminLoggedIn ? (
+                "আপনি অ্যাডমিন হিসেবে লগইন করা আছেন"
+              ) : (
+                "আপনার আবেদনের অবস্থা নিচে দেখুন"
+              )
+            }
+          >
             {adminLoggedIn && (
-              <Button
-                className="profile-admin-btn"
-                render={<Link href="/admin" />}
-              >
+              <Button className="profile-admin-btn" render={<Link href="/admin" />}>
                 <ShieldCheck className="h-6 w-6" /> অ্যাডমিন ড্যাশবোর্ডে যান
               </Button>
             )}
-          </div>
+          </ProfileHeader>
         )}
         {profile && adminChecked && !adminLoggedIn && mineLoaded && !ownApp && (
           <div className="no-app-card">

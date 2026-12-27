@@ -18,6 +18,7 @@ import {
 import GoogleButton from "@/components/google-button";
 import LoginSplit from "@/components/login-split";
 import MemberCard from "@/components/member-card";
+import ProfileHeader, { profileFromUser, type ProfileInfo } from "@/components/profile-header";
 import {
   addAdmin,
   approveApplicationRemote,
@@ -88,6 +89,7 @@ export default function AdminPage() {
   // (tick 'অ্যাডমিন করুন') or by typing a Gmail; remove with confirmation.
   const [admins, setAdmins] = useState<AdminEntry[]>([]);
   const [myEmail, setMyEmail] = useState("");
+  const [profile, setProfile] = useState<ProfileInfo | null>(null);
   const [newAdminEmail, setNewAdminEmail] = useState("");
   const [adminBusy, setAdminBusy] = useState(false);
   const [adminSearch, setAdminSearch] = useState("");
@@ -98,6 +100,7 @@ export default function AdminPage() {
       const [list, user] = await Promise.all([fetchAdmins(), getCurrentUser()]);
       setAdmins(list);
       setMyEmail((user?.email ?? "").toLowerCase());
+      setProfile(profileFromUser(user));
     } catch (err) { toast.error(friendlyError(err)); }
   }, []);
   useEffect(() => { if (authed) void refreshAdmins(); }, [authed, refreshAdmins]);
@@ -195,6 +198,7 @@ export default function AdminPage() {
         if (user) {
           if (await isCurrentUserAdmin()) {
             if (!alive) return;
+            setProfile(profileFromUser(user));
             setAuthed(true);
             await refresh();
             unsubscribe = subscribeApplications(() => void refresh());
@@ -220,6 +224,7 @@ export default function AdminPage() {
         void (async () => {
           if (await isCurrentUserAdmin()) {
             if (!alive) return;
+            setProfile(profileFromUser(session.user));
             setAuthed(true);
             setCheckingAuth(false);
             await refresh();
@@ -252,6 +257,7 @@ export default function AdminPage() {
       void user;
       setLoginError("");
       if (await isCurrentUserAdmin()) {
+        setProfile(profileFromUser(user));
         setAuthed(true);
         await refresh();
         toast.success(t(STR.admin.loginOk));
@@ -300,6 +306,7 @@ export default function AdminPage() {
 
   async function logout() {
     await signOut();
+    setProfile(null);
     setAuthed(false);
     setApps([]);
   }
@@ -415,11 +422,13 @@ export default function AdminPage() {
 
   return (
     <>
-      <div className="page-title">
-        <div className="bn">{t(STR.admin.title)}</div>
-        <div className="en">{STR.admin.title.en}</div>
-        <div className="established">{t(STR.admin.sub)}</div>
-      </div>
+      {!authed && (
+        <div className="page-title">
+          <div className="bn">{t(STR.admin.title)}</div>
+          <div className="en">{STR.admin.title.en}</div>
+          <div className="established">{t(STR.admin.sub)}</div>
+        </div>
+      )}
 
       <div className="dash-wrap">
         {checkingAuth && !authed ? (
@@ -523,6 +532,13 @@ export default function AdminPage() {
             <GoogleButton context={t(STR.admin.googleContext)} redirectPath="/admin" />
           </LoginSplit>
         ) : (
+          <>
+          {profile && (
+            <div className="admin-profile">
+              <ProfileHeader profile={profile} onLogout={logout}
+                statusLine="আপনি অ্যাডমিন হিসেবে লগইন করা আছেন" />
+            </div>
+          )}
           <div className="admin-shell">
             <aside className="admin-sidebar" aria-label="অ্যাডমিন মেনু">
               <p className="admin-sidebar-title"><span className="icon-badge icon-badge--light"><FaUserShield /></span> অ্যাডমিন ড্যাশবোর্ড</p>
@@ -657,9 +673,9 @@ export default function AdminPage() {
                 <div className="mt-5">
                   <Label htmlFor="adm-search">আবেদনকারী খুঁজুন (নাম / মোবাইল / Gmail)</Label>
                   <div className="relative mt-1">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+                    <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
                     <Input id="adm-search" value={adminSearch} onChange={(e) => setAdminSearch(e.target.value)}
-                      placeholder="নাম, মোবাইল নম্বর বা Gmail লিখুন" className="pl-9" />
+                      placeholder="নাম, মোবাইল নম্বর বা Gmail লিখুন" className="pl-12" />
                   </div>
                   {adminSearch.trim() && adminCandidates.length === 0 && (
                     <p className="mt-2 text-sm font-semibold text-neutral-600">এই খোঁজে কোনো আবেদনকারী পাওয়া যায়নি।</p>
@@ -891,13 +907,13 @@ export default function AdminPage() {
               )}
             <div className="toolbar">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+                <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
                 <Input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t(STR.admin.searchPh)}
-                  className="pl-9"
+                  className="pl-12"
                 />
               </div>
               <Select
@@ -951,6 +967,7 @@ export default function AdminPage() {
             </>)}
             </div>
           </div>
+          </>
         )}
       </div>
     </>
