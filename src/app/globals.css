@@ -1075,3 +1075,10 @@ label{margin-bottom:10px;line-height:1.5}
 .dark [data-slot="select-item"]:hover,
 .dark [data-slot="select-item"][data-highlighted],
 .dark [data-slot="select-item"][data-selected]{background:#1e2a4a}
+
+/* Button rows: 14px gap everywhere, buttons never touch.
+   Unlayered on purpose so it wins over Tailwind gap utilities. */
+.admin-export-bar,.member-actions,.modal-actions,.dash-actions,
+.step-nav,.profile-actions,.login-pills,
+[data-slot="dialog-footer"]{gap:14px}
+div:has(> [data-slot="button"]){gap:14px}
