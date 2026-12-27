@@ -75,7 +75,7 @@ export default function HomePage() {
           (localStorage demo data), so they are real, not made up. */}
       <Reveal>
         <section aria-label={t(STR.home.memberCount)} className="home-stats">
-          <div className="flex flex-col items-center gap-1 rounded-2xl border border-sky-200 bg-sky-100 px-3 py-5 text-center shadow-sm sm:py-6">
+          <div className="stat2 sky">
             <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-sky-700 shadow-sm">
               <Users className="h-6 w-6" aria-hidden />
             </div>
@@ -86,7 +86,7 @@ export default function HomePage() {
               {t(STR.home.memberCount)}
             </div>
           </div>
-          <div className="flex flex-col items-center gap-1 rounded-2xl border border-green-200 bg-green-100 px-3 py-5 text-center shadow-sm sm:py-6">
+          <div className="stat2 green">
             <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-700 shadow-sm">
               <FileText className="h-6 w-6" aria-hidden />
             </div>
@@ -97,7 +97,7 @@ export default function HomePage() {
               {t(STR.home.statsApps)}
             </div>
           </div>
-          <div className="flex flex-col items-center gap-1 rounded-2xl border border-amber-200 bg-amber-100 px-3 py-5 text-center shadow-sm sm:py-6">
+          <div className="stat2 amber">
             <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-700 shadow-sm">
               <Target className="h-6 w-6" aria-hidden />
             </div>
