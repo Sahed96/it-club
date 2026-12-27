@@ -6,8 +6,6 @@ import { FileText, Home, SearchCheck, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STR, useLang } from "@/lib/i18n";
 import { dashboardHref } from "@/lib/store";
-import LanguageToggle from "@/components/language-toggle";
-import ThemeToggle from "@/components/theme-toggle";
 
 export const NAV_ITEMS = [
   { href: "/", key: "home", icon: Home },
@@ -47,8 +45,6 @@ export default function TopNav() {
         </Link>
       ))}
       <span className="ml-auto inline-flex items-center gap-1">
-        <LanguageToggle />
-        <ThemeToggle />
       </span>
     </nav>
   );

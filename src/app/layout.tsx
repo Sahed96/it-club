@@ -5,8 +5,6 @@ import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import TopNav from "@/components/top-nav";
 import BottomNav from "@/components/bottom-nav";
-import LanguageToggle from "@/components/language-toggle";
-import ThemeToggle from "@/components/theme-toggle";
 import { Toaster } from "@/components/ui/sonner";
 import ThemeProvider from "@/components/theme-provider";
 import { LanguageProvider } from "@/lib/i18n";
@@ -86,16 +84,6 @@ export default function RootLayout({
               <SiteHeader />
               <TopNav />
               <div className="body">{children}</div>
-              {/* Mobile language + theme: quiet pills above the footer,
-                  not a bar under the banner. */}
-              <div className="flex items-center justify-center gap-3 bg-[var(--paper)] px-4 pt-2 pb-4 md:hidden">
-                <span className="flex items-center rounded-full bg-[#1b3a9b] px-2 py-0.5">
-                  <LanguageToggle />
-                </span>
-                <span className="flex items-center rounded-full bg-[#1b3a9b] px-2 py-0.5">
-                  <ThemeToggle />
-                </span>
-              </div>
               <SiteFooter />
             </div>
             <BottomNav />
