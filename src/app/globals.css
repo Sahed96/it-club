@@ -639,3 +639,11 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
   .nsda-badge .enlisted{font-size:10px;letter-spacing:.28em;margin-left:.28em}
   .nsda-badge small{font-size:8.5px;white-space:normal;line-height:1.3;word-break:break-word}
 }
+/* Mobile banner compact */
+@media(max-width:640px){
+  .projects-list{font-size:10px;line-height:1.45;padding:7px 9px}
+  .projects-label{font-size:13px;padding:6px 3px}
+  .site-title{font-size:20px}
+  .govt-approved{font-size:14px}
+  .approved-by{font-size:10.5px}
+}
