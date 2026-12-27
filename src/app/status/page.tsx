@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowRight as ArrowRight, FaIdCard as IdCard, FaLock as Lock, FaSearch as SearchCheck, FaTimesCircle as XCircle, FaBolt as Zap } from "react-icons/fa";
+import { FaArrowRight as ArrowRight, FaIdCard as IdCard, FaLock as Lock, FaSearch as SearchCheck, FaShieldAlt as ShieldCheck, FaTimesCircle as XCircle, FaBolt as Zap } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import {
   fetchApplicationStatus,
   fetchMyApplication,
   friendlyError,
+  getCurrentUser,
   isCurrentUserAdmin,
   requestCancelRemote,
   subscribeApplications,
@@ -48,6 +49,12 @@ export default function StatusPage() {
   // True when the shown application is the signed-in applicant's own
   // (full row, cancel allowed); false for the public ID+mobile lookup.
   const [ownApp, setOwnApp] = useState(false);
+  // Signed-in profile (name/photo/email) for the dashboard profile card.
+  const [profile, setProfile] = useState<{
+    name: string;
+    email: string;
+    avatar: string;
+  } | null>(null);
 
   // Signed-in applicants see their own application at once, live via
   // realtime (approve/reject reflects without refresh).
@@ -56,6 +63,18 @@ export default function StatusPage() {
     isCurrentUserAdmin()
       .then((v) => {
         if (alive) setAdminLoggedIn(v);
+      })
+      .catch(() => {});
+    getCurrentUser()
+      .then((user) => {
+        if (!alive || !user) return;
+        const meta = user.user_metadata ?? {};
+        setProfile({
+          name:
+            meta.full_name || meta.name || user.email?.split("@")[0] || "",
+          email: user.email ?? "",
+          avatar: meta.avatar_url || meta.picture || "",
+        });
       })
       .catch(() => {});
     const loadMine = () => {
@@ -139,13 +158,44 @@ export default function StatusPage() {
       </div>
 
       <div className="dash-wrap">
-        {adminLoggedIn && (
-          <p className="mx-auto mb-4 flex max-w-[560px] flex-wrap items-center justify-center gap-2 rounded-xl border border-sky-300 bg-sky-50 p-3 text-center text-sm font-bold text-sky-900">
-            {t(STR.status.adminNotice)}{" "}
-            <Link href="/admin" className="underline">
-              {t(STR.status.adminGo)}
-            </Link>
-          </p>
+        {profile && (
+          <div className="profile-card">
+            {profile.avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.avatar}
+                alt={profile.name}
+                className="profile-avatar"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <span className="profile-avatar profile-avatar-letter" aria-hidden>
+                {profile.name.trim().charAt(0).toUpperCase() || "?"}
+              </span>
+            )}
+            <div className="profile-info">
+              <p className="profile-name">{profile.name}</p>
+              <p className="profile-email">{profile.email}</p>
+              <p className="profile-status">
+                {ownApp && app ? (
+                  <>
+                    {t(STR.status.statusLabel)}{" "}
+                    <StatusBadge status={app.status} user />
+                  </>
+                ) : (
+                  "আপনার আবেদনের অবস্থা নিচে দেখুন"
+                )}
+              </p>
+            </div>
+            {adminLoggedIn && (
+              <Button
+                className="profile-admin-btn"
+                render={<Link href="/admin" />}
+              >
+                <ShieldCheck className="h-5 w-5" /> অ্যাডমিন ড্যাশবোর্ডে প্রবেশ
+              </Button>
+            )}
+          </div>
         )}
         <LoginSplit
           artSrc="/lottie/form-check.json"
