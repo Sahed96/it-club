@@ -356,6 +356,17 @@ export async function updateApplicationRemote(
 ): Promise<Application> {
   const row: Record<string, unknown> = {};
   if (patch.status) row.status = patch.status;
+  // Admin edit/modify of member details.
+  const textFields = {
+    name: "name", father: "father", mother: "mother", gender: "gender",
+    subject: "subject", school: "school", address: "address", nid: "nid",
+    mobile: "mobile", email: "email", payMethod: "pay_method",
+    senderMobile: "sender_mobile", trxId: "trx_id",
+  } as const;
+  for (const [key, col] of Object.entries(textFields)) {
+    const v = patch[key as keyof typeof textFields];
+    if (v !== undefined) row[col] = key === "mobile" || key === "senderMobile" ? digitsOnly(v) : v;
+  }
   if (patch.paymentStatus) row.payment_status = paymentStatusCode(patch.paymentStatus);
   if (patch.memberNo !== undefined) row.member_no = patch.memberNo || null;
   if (patch.cancelRequested !== undefined) {

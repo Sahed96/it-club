@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser } from "react-icons/fa";
+import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,7 @@ import {
 } from "@/lib/store";
 import { STR, payMethodLabel, useLang } from "@/lib/i18n";
 import { SUBJECTS } from "@/lib/site";
+import { downloadCsv, downloadExcel, downloadZipWithPhotos } from "@/lib/admin-export";
 
 export default function AdminPage() {
   const { lang, t, num } = useLang();
@@ -68,6 +69,46 @@ export default function AdminPage() {
   const [entryPayMethod, setEntryPayMethod] = useState("");
   const [entryTrx, setEntryTrx] = useState("");
   const [entryError, setEntryError] = useState("");
+  // Soft-delete: schema has no deleted_at column yet, so deleted marks
+  // live in localStorage (id -> ISO time) with a 30-day restore window.
+  // TODO: move to a deleted_at column + RLS when schema is updated.
+  const [deleted, setDeleted] = useState<Record<string, string>>({});
+  useEffect(() => {
+    try { setDeleted(JSON.parse(localStorage.getItem("itclub_deleted_apps") || "{}")); }
+    catch { /* ignore */ }
+  }, []);
+  const [showDeleted, setShowDeleted] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  function persistDeleted(next: Record<string, string>) {
+    setDeleted(next);
+    try { localStorage.setItem("itclub_deleted_apps", JSON.stringify(next)); } catch {}
+  }
+  function onDeleteApp(id: string) {
+    persistDeleted({ ...deleted, [id]: new Date().toISOString() });
+    toast.success("মুছে ফেলা হয়েছে। ৩০ দিনের মধ্যে ফিরিয়ে আনা যাবে।");
+  }
+  function onRestoreApp(id: string) {
+    const next = { ...deleted }; delete next[id]; persistDeleted(next);
+    toast.success("আবেদন ফিরিয়ে আনা হয়েছে।");
+  }
+  function onEditApp(id: string, patch: Partial<Application>) {
+    void runAction(async () => {
+      await updateApplicationRemote(id, patch);
+      toast.success("তথ্য আপডেট হয়েছে।");
+    });
+  }
+  async function onExport(kind: "csv" | "excel" | "zip") {
+    const list = apps.filter((a) => !deleted[a.id]);
+    if (!list.length) { toast.error("ডাউনলোড করার মতো তথ্য নেই।"); return; }
+    setExporting(true);
+    try {
+      if (kind === "csv") downloadCsv(list);
+      else if (kind === "excel") downloadExcel(list);
+      else await downloadZipWithPhotos(list);
+      toast.success("ডাউনলোড শুরু হয়েছে।");
+    } catch (err) { toast.error(friendlyError(err)); }
+    finally { setExporting(false); }
+  }
 
   const refresh = useCallback(async () => {
     try {
@@ -263,9 +304,10 @@ export default function AdminPage() {
     [apps],
   );
 
+  const deletedCount = apps.filter((a) => deleted[a.id]).length;
   const filtered = useMemo(() => {
     const q = query.trim();
-    let list = apps;
+    let list = apps.filter((a) => showDeleted ? Boolean(deleted[a.id]) : !deleted[a.id]);
     if (statusFilter !== "all") list = list.filter((a) => a.status === statusFilter);
     if (!q) return list;
     // Search by name, application ID, mobile (Bengali or Latin digits)
@@ -279,7 +321,7 @@ export default function AdminPage() {
         (qDigits && digitsOnly(a.mobile).includes(qDigits)) ||
         (qDigits && digitsOnly(a.trxId).includes(qDigits)),
     );
-  }, [apps, query, statusFilter]);
+  }, [apps, query, statusFilter, deleted, showDeleted]);
 
   return (
     <>
@@ -575,6 +617,20 @@ export default function AdminPage() {
               </CardContent>
             </Card>
 
+            <div className="admin-export-bar">
+              <Button variant="outline" disabled={exporting} onClick={() => void onExport("csv")}>
+                <FaFileCsv className="h-4 w-4" /> CSV ডাউনলোড
+              </Button>
+              <Button variant="outline" disabled={exporting} onClick={() => void onExport("excel")}>
+                <FaFileExcel className="h-4 w-4" /> Excel ডাউনলোড
+              </Button>
+              <Button variant="outline" disabled={exporting} onClick={() => void onExport("zip")}>
+                <FaFileArchive className="h-4 w-4" /> {exporting ? "তৈরি হচ্ছে…" : "ZIP (ছবিসহ)"}
+              </Button>
+              <Button variant={showDeleted ? "default" : "outline"} className={showDeleted ? "bg-red-700 hover:bg-red-800" : ""} onClick={() => setShowDeleted((v) => !v)}>
+                <FaTrashAlt className="h-4 w-4" /> মুছে ফেলা ({num(deletedCount)})
+              </Button>
+            </div>
             <div className="toolbar">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
@@ -616,6 +672,10 @@ export default function AdminPage() {
                     onVerify={onVerify}
                     onApprove={onApprove}
                     onReject={onReject}
+                    onEdit={onEditApp}
+                    onDelete={onDeleteApp}
+                    onRestore={onRestoreApp}
+                    deletedAt={deleted[app.id]}
                   />
                 ))}
               </div>

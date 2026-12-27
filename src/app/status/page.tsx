@@ -49,6 +49,7 @@ export default function StatusPage() {
   // True when the shown application is the signed-in applicant's own
   // (full row, cancel allowed); false for the public ID+mobile lookup.
   const [ownApp, setOwnApp] = useState(false);
+  const [mineLoaded, setMineLoaded] = useState(false);
   // Signed-in profile (name/photo/email) for the dashboard profile card.
   const [profile, setProfile] = useState<{
     name: string;
@@ -80,12 +81,14 @@ export default function StatusPage() {
     const loadMine = () => {
       fetchMyApplication()
         .then((mine) => {
-          if (!alive || !mine) return;
+          if (!alive) return;
+          setMineLoaded(true);
+          if (!mine) return;
           setApp(mine);
           setOwnApp(true);
           setSearched(true);
         })
-        .catch(() => {});
+        .catch(() => { if (alive) setMineLoaded(true); });
     };
     loadMine();
     const unsubscribe = subscribeApplications(loadMine);
@@ -195,6 +198,18 @@ export default function StatusPage() {
                 <ShieldCheck className="h-5 w-5" /> অ্যাডমিন ড্যাশবোর্ডে প্রবেশ
               </Button>
             )}
+          </div>
+        )}
+        {profile && mineLoaded && !ownApp && (
+          <div className="no-app-card">
+            <p className="no-app-title">আপনার আবেদন করা নেই</p>
+            <p className="no-app-text">
+              এই মুহূর্তে আপনার কোনো আবেদন জমা নেই। আবেদন করলে এখানেই
+              আবেদনের অবস্থা, সদস্য নম্বর ও ডিজিটাল কার্ড দেখতে পারবেন।
+            </p>
+            <Button className="no-app-btn" render={<Link href="/apply" />}>
+              আবেদন করুন <ArrowRight className="h-5 w-5" />
+            </Button>
           </div>
         )}
         <LoginSplit
@@ -357,10 +372,10 @@ export default function StatusPage() {
                   </Dialog>
                 </>
               )}
-            <p className="text-center">
-              <Button variant="outline" render={<Link href="/" />}>{t(STR.common.backHome)} <ArrowRight className="h-4 w-4" />
-              </Button>
-            </p>
+            <div className="dash-actions">
+              <Button render={<Link href="/apply" />}>আবেদন করুন</Button>
+              <Button variant="outline" render={<Link href="/" />}>{t(STR.common.backHome)} <ArrowRight className="h-4 w-4" /></Button>
+            </div>
           </div>
         )}
 

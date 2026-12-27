@@ -2,16 +2,12 @@
 
 import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
-import LottiePlayer from "@/components/lottie-player";
+import { FaCheck, FaIdCard, FaUser } from "react-icons/fa";
 
-// Shared login card (Helpline-style split card): a wide white card with
-// an illustration panel on the left and the form on the right. On phones
-// it stacks (art on top, form below). The art is a light Lottie
-// (ssr:false, respects reduced motion); the page works without it.
-// Google sign-in stays a small secondary button below the form — it is
-// never the primary action (see GoogleButton).
+// Shared login card (Helpline-style split card). Left panel is a light
+// CSS animation (floating member card + check badge) — no Lottie file
+// to load, works offline, respects reduced motion via globals.css.
 export default function LoginSplit({
-  artSrc,
   artLabel,
   caption,
   title,
@@ -19,7 +15,7 @@ export default function LoginSplit({
   pills,
   footer,
 }: {
-  artSrc: string;
+  artSrc?: string;
   artLabel: string;
   caption: string;
   title: ReactNode;
@@ -30,12 +26,18 @@ export default function LoginSplit({
   return (
     <div className="login-split">
       <div className="login-art">
-        <div className="flex h-24 w-24 items-center justify-center md:h-56 md:w-56">
-          <LottiePlayer
-            src={artSrc}
-            label={artLabel}
-            className="h-24 w-24 md:h-56 md:w-56"
-          />
+        <div className="auth-art" role="img" aria-label={artLabel}>
+          <span className="auth-art-ring" aria-hidden />
+          <div className="auth-art-card" aria-hidden>
+            <span className="auth-art-avatar"><FaUser /></span>
+            <span className="auth-art-line auth-art-line-lg" />
+            <span className="auth-art-line" />
+            <span className="auth-art-chip"><FaIdCard /> ITC-M</span>
+          </div>
+          <span className="auth-art-check" aria-hidden><FaCheck /></span>
+          <span className="auth-art-dot auth-art-dot-a" aria-hidden />
+          <span className="auth-art-dot auth-art-dot-b" aria-hidden />
+          <span className="auth-art-dot auth-art-dot-c" aria-hidden />
         </div>
         <p className="login-art-caption">{caption}</p>
       </div>

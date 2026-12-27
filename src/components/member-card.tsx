@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { FaCheck as Check, FaEye as Eye, FaSearch as FileSearch, FaTimes as X } from "react-icons/fa";
+import { FaCheck as Check, FaEye as Eye, FaSearch as FileSearch, FaTimes as X, FaEdit, FaTrashAlt, FaUndo } from "react-icons/fa";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,12 +38,32 @@ export default function MemberCard({
   onVerify,
   onApprove,
   onReject,
+  onEdit,
+  onDelete,
+  onRestore,
+  deletedAt,
 }: {
   app: Application;
   onVerify: (id: string) => void;
   onApprove: (id: string) => void;
   onReject: (id: string) => void;
+  onEdit?: (id: string, patch: Partial<Application>) => void;
+  onDelete?: (id: string) => void;
+  onRestore?: (id: string) => void;
+  deletedAt?: string;
 }) {
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [draft, setDraft] = useState<Partial<Application>>({});
+  const editField = (label: string, key: keyof Application) => (
+    <div key={key}>
+      <Label>{label}</Label>
+      <Input
+        value={String(draft[key] ?? app[key] ?? "")}
+        onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
+      />
+    </div>
+  );
   const { lang, t, num } = useLang();
   const [open, setOpen] = useState(false);
   // Photos are storage paths in the private bucket; resolve signed URLs.
@@ -184,7 +206,7 @@ export default function MemberCard({
               <Check className="h-4 w-4" /> {t(STR.card.approve)}
             </Button>
           )}
-          {app.status !== "rejected" && (
+          {app.status !== "rejected" && !deletedAt && (
             <Button
               size="sm"
               variant="destructive"
@@ -193,7 +215,63 @@ export default function MemberCard({
               <X className="h-4 w-4" /> {t(STR.card.reject)}
             </Button>
           )}
+          {onEdit && !deletedAt && (
+            <Button size="sm" variant="outline" onClick={() => { setDraft({}); setEditOpen(true); }}>
+              <FaEdit className="h-4 w-4" /> সম্পাদনা
+            </Button>
+          )}
+          {onDelete && !deletedAt && (
+            <Button size="sm" variant="outline" className="text-red-700" onClick={() => setDeleteOpen(true)}>
+              <FaTrashAlt className="h-4 w-4" /> মুছুন
+            </Button>
+          )}
+          {deletedAt && onRestore && (
+            <Button size="sm" className="bg-[#009444] hover:bg-[#007a38]" onClick={() => onRestore(app.id)}>
+              <FaUndo className="h-4 w-4" /> ফিরিয়ে আনুন
+            </Button>
+          )}
         </div>
+        {deletedAt && (
+          <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800">
+            মুছে ফেলা হয়েছে: {new Date(deletedAt).toLocaleDateString("bn-BD")} — ৩০ দিনের মধ্যে ফিরিয়ে আনা যাবে।
+          </p>
+        )}
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          <DialogContent className="max-h-[85vh] overflow-y-auto">
+            <DialogHeader><DialogTitle>তথ্য সম্পাদনা — {app.name}</DialogTitle></DialogHeader>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {editField("নাম", "name")}
+              {editField("মোবাইল", "mobile")}
+              {editField("ইমেইল", "email")}
+              {editField("বিষয়", "subject")}
+              {editField("প্রতিষ্ঠান", "school")}
+              {editField("ঠিকানা", "address")}
+              {editField("পিতার নাম", "father")}
+              {editField("মাতার নাম", "mother")}
+            </div>
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={() => setEditOpen(false)}>বাতিল</Button>
+              <Button className="bg-[#1b3a9b] hover:bg-[#142a75]" onClick={() => { onEdit?.(app.id, draft); setEditOpen(false); }}>
+                <Check className="h-4 w-4" /> সংরক্ষণ করুন
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+          <DialogContent className="max-w-[420px]">
+            <DialogHeader><DialogTitle>মুছে ফেলবেন?</DialogTitle></DialogHeader>
+            <p className="text-[15px] leading-relaxed text-neutral-700">
+              {app.name}-এর আবেদন মুছে ফেলা হবে। সঙ্গে সঙ্গে চিরতরে যাবে না —
+              ৩০ দিন “মুছে ফেলা” তালিকায় থাকবে, চাইলে ফিরিয়ে আনতে পারবেন।
+            </p>
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={() => setDeleteOpen(false)}>না, থাকুক</Button>
+              <Button variant="destructive" onClick={() => { onDelete?.(app.id); setDeleteOpen(false); }}>
+                <FaTrashAlt className="h-4 w-4" /> হ্যাঁ, মুছুন
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
