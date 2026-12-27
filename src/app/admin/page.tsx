@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus, FaChartPie, FaClipboardList, FaDownload, FaExclamationTriangle, FaSyncAlt, FaHourglassHalf, FaSearchPlus, FaCheckCircle, FaTimesCircle, FaIdCard } from "react-icons/fa";
+import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus, FaChartPie, FaClipboardList, FaDownload, FaExclamationTriangle, FaSyncAlt, FaHourglassHalf, FaSearchPlus, FaCheckCircle, FaTimesCircle, FaIdCard } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -561,10 +561,6 @@ export default function AdminPage() {
                   </button>
                 ))}
               </nav>
-              <button type="button" className="admin-nav-btn admin-nav-logout" onClick={logout}>
-                <span className="icon-badge"><LogOut /></span>
-                <span className="admin-nav-label">{t(STR.admin.logout)}</span>
-              </button>
             </aside>
 
             <div className="admin-main">
@@ -576,9 +572,6 @@ export default function AdminPage() {
                     ? "স্বাগতম, অ্যাডমিন — আবেদন লোড হচ্ছে…"
                     : <>{t(STR.admin.welcome)} {num(counts.total)}{lang === "bn" ? "টি" : ""}</>}
               </p>
-              <Button variant="outline" className="admin-logout-btn" onClick={logout}>
-                <LogOut className="h-4 w-4" /> {t(STR.admin.logout)}
-              </Button>
             </div>
 
             {appsError && (
