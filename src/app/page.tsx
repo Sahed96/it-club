@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, Globe, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, Network, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Reveal from "@/components/reveal";
@@ -13,7 +13,7 @@ import { countMembers, loadApplications, SEED_APPLICATION_COUNT, SEED_MEMBER_COU
 
 // Goal icons + pastel tiles (Bogura Helpline style: a small coloured icon
 // tile in each card). The tile sits top-right and fills the empty corner.
-const GOAL_ICONS = [Cpu, Code2, BriefcaseBusiness, Globe, BrainCircuit, FileSpreadsheet, Presentation, Lightbulb];
+const GOAL_ICONS = [Cpu, Code2, BriefcaseBusiness, Network, BrainCircuit, FileSpreadsheet, Presentation, Lightbulb];
 const GOAL_TILES = [
   "bg-sky-100 text-sky-700",
   "bg-green-100 text-green-700",
@@ -21,6 +21,8 @@ const GOAL_TILES = [
   "bg-pink-100 text-pink-700",
   "bg-violet-100 text-violet-700",
   "bg-orange-100 text-orange-700",
+  "bg-cyan-100 text-cyan-700",
+  "bg-lime-100 text-lime-700",
 ];
 
 export default function HomePage() {
@@ -124,7 +126,7 @@ export default function HomePage() {
                     <div className="mb-1 flex items-start justify-between gap-3">
                       <div className="gnum">{num(g.no)}</div>
                       <div className={`goal-tile inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${GOAL_TILES[i % GOAL_TILES.length]}`}>
-                        <Icon className="h-6 w-6" />
+                        <Icon className="h-6 w-6" strokeWidth={2.2} />
                       </div>
                     </div>
                     <h3>{g.title}</h3>
