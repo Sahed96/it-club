@@ -156,7 +156,7 @@ export default function HomePage() {
           <div className="fee-total">
             {t(STR.home.feeTotal)} <span>{num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}</span>
           </div>
-          <p className="text-center font-semibold">{t(STR.home.feeNote)}</p>
+          <p className="fee-note">{t(STR.home.feeNote)}</p>
         </section>
       </Reveal>
 
