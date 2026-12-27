@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FaImage as ImagePlus, FaUpload as Upload, FaTimes as X } from "react-icons/fa";
+import { FaUpload as Upload, FaTimes as X } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { STR, useLang } from "@/lib/i18n";
 import { formatFileSize } from "@/lib/store";
@@ -108,7 +108,6 @@ export default function PhotoUpload({
               <p className="dz-title">{t(STR.apply.dropTitle)}</p>
               <p className="dz-max">{t(STR.apply.dropMax)}</p>
             </div>
-            <ImagePlus className="h-5 w-5 shrink-0 text-neutral-400" aria-hidden />
           </>
         )}
         <input
