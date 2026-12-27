@@ -1116,3 +1116,15 @@ div:has(> [data-slot="button"]){gap:14px}
   .member-actions{gap:10px}
   .member-actions>[data-slot="button"]{padding:12px 8px;font-size:14.5px;gap:7px}
 }
+
+/* Input text size: typed text 18px, placeholder 17px, labels 18px.
+   Unlayered on purpose so it wins over Tailwind layered utilities
+   and earlier smaller admin/field rules. */
+input,textarea,select,
+[data-slot="input"],[data-slot="select-trigger"],
+.admin-toolbar input[type="text"].admin-search-input,
+.admin-filter-trigger{font-size:18px;line-height:1.5}
+input::placeholder,textarea::placeholder{font-size:17px}
+[data-slot="select-item"]{font-size:18px}
+label,[data-slot="label"],.field label,.group label,.auth-field label,
+.admin-search label,.admin-filter label{font-size:18px;line-height:1.45}
