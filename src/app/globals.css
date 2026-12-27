@@ -1128,3 +1128,41 @@ input::placeholder,textarea::placeholder{font-size:17px}
 [data-slot="select-item"]{font-size:18px}
 label,[data-slot="label"],.field label,.group label,.auth-field label,
 .admin-search label,.admin-filter label{font-size:18px;line-height:1.45}
+
+/* ===== Frontend audit (frontend-design + ui-ux-pro-max) =====
+   Design only: typography floor, touch targets, focus, motion, consistency.
+   No functionality change. Bengali-first: generous line-height, no squeeze. */
+html{overflow-x:clip}
+body{font-size:17px;line-height:1.65}
+p,li,dd,dt,figcaption{line-height:1.7}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.3}
+img,svg,video{max-width:100%}
+img{height:auto}
+::selection{background:#ffc107;color:#1b3a9b}
+:focus-visible{outline:3px solid rgba(0,114,188,.55);outline-offset:2px}
+/* Touch targets >=44px (ui-ux-pro-max critical) */
+.topnav a.nav-link{min-height:48px;display:inline-flex;align-items:center;padding:12px 22px;font-size:16.5px}
+button,a[role="button"]{min-height:44px}
+[data-slot="tabs-trigger"]{min-height:48px;font-size:16px;padding:12px 20px}
+[data-slot="checkbox"]{width:24px;height:24px;border-radius:6px}
+[data-slot="badge"]{font-size:14px;min-height:32px;padding:6px 14px;line-height:1.45}
+/* Small-text floor for readable Bengali (banner/footer dense sheet exempt) */
+.text-xs{font-size:13.5px!important;line-height:1.55}
+main .text-\[11px\]{font-size:12.5px!important}
+/* No mobile backdrop-blur (120Hz rule) */
+[data-slot="dialog-overlay"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(15,23,42,.45)}
+[data-slot="dialog-content"]{font-size:16.5px;line-height:1.65;border-radius:20px}
+/* Card consistency: one radius/shadow language */
+[data-slot="card"]{border-radius:20px;box-shadow:0 8px 28px rgba(27,58,155,.08)}
+/* Table readability */
+[data-slot="table"]{font-size:16px}
+[data-slot="table-cell"],[data-slot="table-head"]{padding:14px 16px;line-height:1.55}
+/* Bottom nav labels readable, targets tall */
+@media(max-width:767px){
+  body{font-size:16.5px}
+  .topnav a.nav-link{padding:12px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
