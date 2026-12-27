@@ -531,3 +531,22 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .contact-action.whatsapp{background:#25d366}
 .contact-action.call{background:#1b3a9b}
 .contact table{margin-left:auto;margin-right:auto}
+
+/* Mobile banner fills its space (Sahed, 2026-12-27): bigger logos and
+   title so no empty corners, projects list readable. */
+@container (max-width:560px){
+  .head{padding:10px 10px 12px}
+  .head-grid{grid-template-columns:58px minmax(0,1fr) 72px;gap:6px 8px}
+  .govt-logo-img{width:56px}
+  .sit-logo-img{width:70px}
+  .site-title{font-size:22px;line-height:1.15}
+  .govt-approved{font-size:15.5px;margin-top:4px}
+  .approved-by{font-size:11.5px;line-height:1.35}
+  .badge-area{grid-template-columns:88px minmax(0,1fr);gap:0 8px;margin-top:8px}
+  .nsda-badge{padding:8px 4px;border-radius:10px}
+  .nsda-badge strong{font-size:22px}
+  .nsda-badge .enlisted{font-size:10.5px}
+  .nsda-badge small{font-size:9px}
+  .projects-label{font-size:15px;padding:7px 4px;border-radius:10px;margin-top:6px}
+  .projects-list{font-size:11.5px;line-height:1.55;padding:8px 10px;border-radius:10px}
+}
