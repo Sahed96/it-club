@@ -1042,3 +1042,33 @@ input,select,textarea{min-height:56px}
 label{margin-bottom:10px;line-height:1.5}
 .card,[data-slot="card"]{padding:24px}
 @media (max-width:767px){.card,[data-slot="card"]{padding:20px 18px}}
+
+/* Dropdown panels (all selects): roomy options, never squeezed.
+   Unlayered on purpose — the global *{padding:0} reset above beats
+   Tailwind's layered utilities, so panel/item spacing lives here. */
+[data-slot="select-content"]{
+  padding:8px;border-radius:16px;background:#fff;
+  border:1.5px solid #dbe7f7;
+  box-shadow:0 18px 44px rgba(27,58,155,.18),0 4px 14px rgba(27,58,155,.10);
+}
+[data-slot="select-content"] [role="listbox"],
+[data-slot="select-group"]{display:flex;flex-direction:column;gap:6px}
+[data-slot="select-item"]{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 40px 14px 18px;margin:0;
+  border-radius:12px;font-size:17px;line-height:1.5;
+  color:#1e293b;cursor:pointer;transition:background .15s ease;
+}
+[data-slot="select-item"]:hover,
+[data-slot="select-item"][data-highlighted]{background:#eef4ff}
+[data-slot="select-item"][data-selected]{
+  background:#e8f0fe;color:#1b3a9b;font-weight:700;
+}
+[data-slot="select-item"][data-disabled]{opacity:.5;pointer-events:none}
+[data-slot="select-label"]{padding:8px 18px;font-size:13px;font-weight:700}
+[data-slot="select-separator"]{margin:6px 10px}
+.dark [data-slot="select-content"]{background:#1a2338;border-color:#2c3a5c}
+.dark [data-slot="select-item"]{color:#e2e8f0}
+.dark [data-slot="select-item"]:hover,
+.dark [data-slot="select-item"][data-highlighted],
+.dark [data-slot="select-item"][data-selected]{background:#1e2a4a}
