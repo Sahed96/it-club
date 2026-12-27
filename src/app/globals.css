@@ -1800,3 +1800,99 @@ input[type="file"]{display:none!important}
 /* General padding rhythm: cards and groups breathe equally. */
 .group{padding:28px}
 @media(max-width:767px){.group{padding:22px 18px}}
+
+/* ===== Login page final pass: full inputs, beautiful switch/Google
+   buttons, equal pills =====
+   Root causes in Sahed's screenshot: .auth-field had align-self:start
+   inside the flex-column auth panel, so the field shrink-wrapped its
+   content and the password input stopped short of the card edge;
+   .auth-switch-link had no appearance/background/border reset, so it
+   rendered as the browser's grey default box; pills were flex-wrap
+   shrink-to-content, so widths/heights were uneven (2 + 1 orphan).
+   Unlayered final layer, design only. */
+/* --- Inputs truly full width: field stretches, input fills it --- */
+.login-form>div,.login-form .auth-panel{width:100%;min-width:0}
+.login-form .auth-field{
+  width:100%;min-width:0;align-self:stretch;
+  display:flex;flex-direction:column;align-items:stretch;
+}
+.login-form .auth-field>[data-slot="input"],
+.login-form .auth-field>input:not([type="hidden"]):not([type="file"]){
+  display:block;width:100%!important;min-width:0;box-sizing:border-box;
+  height:56px;min-height:56px;padding:12px 18px;
+  border:1.5px solid #b9d4f2;border-radius:12px;background:#fff;
+  font-size:18px;line-height:1.5;color:#1e293b;
+}
+.login-form .auth-field>[data-slot="input"]:focus,
+.login-form .auth-field>input:focus{
+  border-color:#1b3a9b;outline:none;
+  box-shadow:0 0 0 3px rgba(27,58,155,.18);
+}
+/* --- "অ্যাকাউন্ট নেই? রেজিস্ট্রেশন করুন": text + proper outlined button --- */
+.auth-panel>p:has(.auth-switch-link){
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:8px 14px;text-align:center;
+  font-size:16px;font-weight:600;color:#475569;line-height:1.5;
+}
+.auth-switch-link{
+  appearance:none;-webkit-appearance:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;margin:0;padding:10px 22px;
+  background:#eef4ff;border:1.5px solid #b9d4f2;border-radius:12px;
+  color:#1b3a9b;font:inherit;font-size:16px;font-weight:800;line-height:1.4;
+  cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.auth-switch-link:hover{
+  background:#dbeafe;border-color:#1b3a9b;text-decoration:none;
+  box-shadow:0 6px 16px rgba(27,58,155,.16);
+}
+.auth-switch-link:active{background:#c7ddfc}
+/* --- Google button: full-width white, centred, never grey default --- */
+.google-auth{margin-top:28px;width:100%}
+.google-auth-divider{
+  display:flex;align-items:center;gap:16px;
+  font-size:15px;font-weight:700;color:#64748b;line-height:1.5;
+}
+.google-auth-line{flex:1;height:1px;background:#d7e3f5}
+.google-auth-btn{
+  appearance:none;-webkit-appearance:none;
+  margin-top:16px;width:100%;min-height:56px;height:56px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:12px 24px;border-radius:12px;
+  border:1.5px solid #b9d4f2;background:#fff;color:#1e293b;
+  font:inherit;font-size:17px;font-weight:800;line-height:1.4;text-align:center;
+  box-shadow:0 2px 8px rgba(27,58,155,.10);cursor:pointer;
+  transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.google-auth-btn:hover{
+  background:#f0f7ff;border-color:#1b3a9b;
+  box-shadow:0 8px 20px rgba(27,58,155,.16);
+}
+.google-auth-btn:active{background:#e3efff}
+.google-auth-btn svg{width:24px;height:24px;flex:none}
+/* --- Pills equal: 2-column grid, same height, centred; the odd
+       third pill spans the full row instead of orphaning --- */
+.login-pills{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;justify-content:stretch;align-items:stretch;
+  width:100%;margin-top:24px;
+}
+.login-pill{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:52px;height:100%;box-sizing:border-box;
+  padding:12px 14px;border-radius:999px;
+  background:#e8f2ff;border:1px solid #cfe2fb;color:#1b3a9b;
+  font-size:14.5px;font-weight:800;line-height:1.45;text-align:center;
+}
+.login-pill svg{width:18px;height:18px;flex:none}
+.login-pills>.login-pill:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:400px){
+  .login-pills{gap:10px}
+  .login-pill{padding:10px 10px;font-size:13.5px;min-height:48px}
+  .auth-switch-link{padding:10px 18px}
+}
+.dark .login-form .auth-field>[data-slot="input"],
+.dark .login-form .auth-field>input{background:#1a2338;color:#e2e8f0;border-color:#2c3a5c}
+.dark .auth-switch-link{background:#1e2a4a;border-color:#2c3a5c;color:#9db1e8}
+.dark .google-auth-btn{background:#1a2338;border-color:#2c3a5c;color:#e2e8f0}
+.dark .login-pill{background:#1e2a4a;border-color:#2c3a5c;color:#9db1e8}
