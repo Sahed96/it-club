@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CalendarClock, BadgeCheck, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, Network, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CalendarClock, BadgeCheck, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, FilePenLine, Smartphone, IdCard, Network, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Reveal from "@/components/reveal";
@@ -25,9 +25,17 @@ const GOAL_TILES = [
   "bg-gradient-to-br from-[#e30613] to-[#c40010] text-white shadow-md shadow-red-200",
 ];
 
-const FEE_ICONS = [FileText, BadgeCheck, CalendarClock];
+const FEE_ICONS = [FileText, FilePenLine, Smartphone, IdCard, BadgeCheck, CalendarClock];
 const FEE_TILES = [
   "bg-gradient-to-br from-[#1b3a9b] to-[#0072bc] text-white shadow-md shadow-blue-200",
+  "bg-gradient-to-br from-[#f5b800] to-[#ffc107] text-neutral-900 shadow-md shadow-amber-200",
+  "bg-gradient-to-br from-[#009444] to-[#00b35c] text-white shadow-md shadow-green-200",
+];
+
+const STEP_ICONS = [FilePenLine, Smartphone, SearchCheck, IdCard];
+const STEP_TILES = [
+  "bg-gradient-to-br from-[#1b3a9b] to-[#0072bc] text-white shadow-md shadow-blue-200",
+  "bg-gradient-to-br from-[#e30613] to-[#ff4d4d] text-white shadow-md shadow-red-200",
   "bg-gradient-to-br from-[#f5b800] to-[#ffc107] text-neutral-900 shadow-md shadow-amber-200",
   "bg-gradient-to-br from-[#009444] to-[#00b35c] text-white shadow-md shadow-green-200",
 ];
@@ -178,18 +186,25 @@ export default function HomePage() {
           <h2>{t(STR.home.howTitle)}</h2>
           <p className="sub">{t(STR.home.howSub)}</p>
           <div className="how-grid">
-            {HOW_STEPS.map((s) => (
-              <Card key={s.no} className="how-card border-[#d8b98a] bg-white text-center shadow-none">
-                <CardContent className="pt-4">
-                  <div className="step-no">{num(s.no)}</div>
-                  <h3>{lang === "bn" ? s.title : s.titleEn}</h3>
-                  <p className="text-[15px] text-neutral-700">{lang === "bn" ? s.text : s.textEn}</p>
-                </CardContent>
-              </Card>
-            ))}
+            {HOW_STEPS.map((s, i) => {
+              const StepIcon = STEP_ICONS[i % STEP_ICONS.length];
+              return (
+                <Card key={s.no} className="how-card relative overflow-hidden border-0 bg-gradient-to-b from-white to-[#e8f0fe] text-center shadow-none">
+                  <StepIcon className="pointer-events-none absolute -bottom-5 -right-4 h-28 w-28 -rotate-12 text-[#1b3a9b] opacity-[0.07]" aria-hidden />
+                  <CardContent className="relative pt-5">
+                    <span className="absolute left-4 top-3 text-lg font-black text-[#e30613]">{num(s.no)}</span>
+                    <div className={`mx-auto mb-3 inline-flex h-16 w-16 items-center justify-center rounded-full ${STEP_TILES[i % STEP_TILES.length]}`}>
+                      <StepIcon className="h-8 w-8" strokeWidth={2.1} />
+                    </div>
+                    <h3>{lang === "bn" ? s.title : s.titleEn}</h3>
+                    <p className="text-[15px] text-neutral-700">{lang === "bn" ? s.text : s.textEn}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
           <p className="relative z-[1] mt-6 text-center">
-            <Button size="lg" className="open-form-btn" render={<Link href="/apply" />}>
+            <Button size="lg" className="open-form-btn !bg-[#ffc107] !text-neutral-900 hover:!bg-[#f5b800]" render={<Link href="/apply" />}>
                 {t(STR.home.openForm)} <ArrowRight className="h-5 w-5" />
             </Button>
           </p>
