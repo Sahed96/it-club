@@ -445,10 +445,17 @@ export async function signOut() {
 }
 
 export async function isCurrentUserAdmin(): Promise<boolean> {
-  const { data } = await getSupabase().auth.getUser();
+  const supabase = getSupabase();
+  const { data } = await supabase.auth.getUser();
   const email = data.user?.email;
   if (!email) return false;
-  const { data: rows, error } = await getSupabase()
+  // Primary: security-definer RPC checks the JWT email against the
+  // allowlist server-side (admins table itself is not readable by
+  // non-admins under RLS, so a direct select can silently return []).
+  const { data: rpcResult, error: rpcError } = await supabase.rpc("is_admin");
+  if (!rpcError && typeof rpcResult === "boolean") return rpcResult;
+  // Fallback: direct allowlist lookup (older schema without the RPC).
+  const { data: rows, error } = await supabase
     .from("admins")
     .select("email")
     .eq("email", email.toLowerCase())

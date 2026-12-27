@@ -44,6 +44,9 @@ export default function StatusPage() {
   const [searched, setSearched] = useState(false);
   const [app, setApp] = useState<Application | null>(null);
   const [adminLoggedIn, setAdminLoggedIn] = useState(false);
+  // False until the admin check finishes, so an admin never briefly
+  // sees the applicant "আবেদন করা নেই" card.
+  const [adminChecked, setAdminChecked] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   // True when the shown application is the signed-in applicant's own
@@ -66,9 +69,13 @@ export default function StatusPage() {
     let alive = true;
     isCurrentUserAdmin()
       .then((v) => {
-        if (alive) setAdminLoggedIn(v);
+        if (!alive) return;
+        setAdminLoggedIn(v);
+        setAdminChecked(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (alive) setAdminChecked(true);
+      });
     getCurrentUser()
       .then((user) => {
         if (!alive) return;
@@ -192,6 +199,8 @@ export default function StatusPage() {
                     {t(STR.status.statusLabel)}{" "}
                     <StatusBadge status={app.status} user />
                   </>
+                ) : adminLoggedIn ? (
+                  "আপনি অ্যাডমিন হিসেবে লগইন করা আছেন"
                 ) : (
                   "আপনার আবেদনের অবস্থা নিচে দেখুন"
                 )}
@@ -202,12 +211,12 @@ export default function StatusPage() {
                 className="profile-admin-btn"
                 render={<Link href="/admin" />}
               >
-                <ShieldCheck className="h-5 w-5" /> অ্যাডমিন ড্যাশবোর্ডে প্রবেশ
+                <ShieldCheck className="h-6 w-6" /> অ্যাডমিন ড্যাশবোর্ডে যান
               </Button>
             )}
           </div>
         )}
-        {profile && mineLoaded && !ownApp && (
+        {profile && adminChecked && !adminLoggedIn && mineLoaded && !ownApp && (
           <div className="no-app-card">
             <p className="no-app-title">আপনার আবেদন করা নেই</p>
             <p className="no-app-text">
