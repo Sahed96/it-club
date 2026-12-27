@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Inventive Technology (IT) Club">
+  <title>Inventive Technology (IT) Club — SIT Foundation</title>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2448b8"/>
+      <stop offset="0.55" stop-color="#1b3a9b"/>
+      <stop offset="1" stop-color="#122a73"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="256" cy="256" r="248"/></clipPath>
+  </defs>
+  <!-- Navy disc -->
+  <circle cx="256" cy="256" r="248" fill="url(#navy)"/>
+  <!-- Soft top highlight -->
+  <ellipse cx="196" cy="104" rx="210" ry="118" fill="#ffffff" opacity="0.07" clip-path="url(#disc)"/>
+  <!-- Inner ring -->
+  <circle cx="256" cy="256" r="224" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="5"/>
+  <!-- Yellow orbit arc with node -->
+  <path d="M 332.6 45.5 A 224 224 0 0 1 466.5 332.6" fill="none" stroke="#ffc107" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="332.6" cy="45.5" r="17" fill="#ffc107"/>
+  <circle cx="332.6" cy="45.5" r="7" fill="#1b3a9b"/>
+  <!-- I (white, geometric — no font dependency) -->
+  <path fill="#ffffff" d="M124 160h88v40h-24v112h24v40h-88v-40h24V200h-24z"/>
+  <!-- T (yellow accent) -->
+  <path fill="#ffc107" d="M240 160h148v40h-54v152h-40V200h-54z"/>
+</svg>

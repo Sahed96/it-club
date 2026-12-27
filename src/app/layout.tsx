@@ -66,6 +66,17 @@ export const metadata: Metadata = {
   title: "Inventive Technology (IT) Club — SIT Foundation, বগুড়া",
   description:
     "সিট-ফাউন্ডেশন কর্তৃক পরিচালিত ইনভেনটিভ টেকনোলজি (আইটি) ক্লাব — অনলাইনে সদস্যপদ আবেদন করুন, স্ট্যাটাস দেখুন।",
+  // Club logo: navy disc, white "I", yellow "T" (src/app/icon.svg,
+  // src/components/club-logo.tsx). SVG first for modern browsers,
+  // multi-size .ico as fallback, PNG for Apple touch icon.
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({

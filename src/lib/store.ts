@@ -396,7 +396,10 @@ export async function requestCancelRemote(id: string): Promise<Application> {
 
 // Realtime: admin list / applicant status update without refresh.
 export function subscribeApplications(onChange: () => void): () => void {
-  const channel = getSupabase()
+  // Capture this client: getSupabase() now returns a fresh client per call,
+  // so cleanup must remove the channel from the same client that made it.
+  const supabase = getSupabase();
+  const channel = supabase
     .channel("applications-changes")
     .on(
       "postgres_changes",
@@ -405,7 +408,7 @@ export function subscribeApplications(onChange: () => void): () => void {
     )
     .subscribe();
   return () => {
-    void getSupabase().removeChannel(channel);
+    void supabase.removeChannel(channel);
   };
 }
 
