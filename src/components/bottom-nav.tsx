@@ -8,21 +8,15 @@ import { NAV_ITEMS, useNavAuth } from "@/components/top-nav";
 import { STR, useLang } from "@/lib/i18n";
 import { resolveDashboardHref } from "@/lib/store";
 
-// Mobile bottom navigation: a full-width sticky bar (Bootstrap-style),
-// four equal tabs with icon + label, nothing squeezed. The active tab
-// gets a soft navy pill behind its icon. When logged in, the last tab
-// becomes a green ড্যাশবোর্ড button instead of লগইন. PC uses top nav.
+// Mobile bottom navigation: full-width sticky bar, equal tabs with icon
+// + label, nothing squeezed. লগইন always stays; when logged in a fifth
+// light-green ড্যাশবোর্ড tab is added. PC uses the top navigation.
 export default function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useLang();
   const { loggedIn, dashboardHref } = useNavAuth();
-  const activeIndex = Math.max(
-    0,
-    NAV_ITEMS.findIndex(({ href, key }) =>
-      pathname === (key === "admin" && loggedIn ? dashboardHref : href),
-    ),
-  );
+  const dashboardActive = loggedIn && pathname === dashboardHref;
 
   return (
     <nav
@@ -30,20 +24,16 @@ export default function BottomNav() {
       aria-label="মোবাইল মেনু"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto flex max-w-[520px] items-stretch px-2 py-1.5">
-        {NAV_ITEMS.map(({ href, key, icon: Icon }, i) => {
-          const active = i === activeIndex;
-          const isStatus = key === "status";
-          const showDashboard = key === "admin" && loggedIn;
-          const itemHref = showDashboard ? dashboardHref : href;
-          const ItemIcon = showDashboard ? FaTachometerAlt : Icon;
+      <div className="mx-auto flex max-w-[560px] items-stretch px-2 py-1.5">
+        {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+          const active = pathname === href && !dashboardActive;
           return (
             <Link
               key={href}
-              href={itemHref}
+              href={href}
               aria-current={active ? "page" : undefined}
               onClick={
-                isStatus || showDashboard
+                key === "status"
                   ? (e) => {
                       e.preventDefault();
                       void resolveDashboardHref().then((h) => router.push(h));
@@ -55,30 +45,45 @@ export default function BottomNav() {
               <span
                 className={cn(
                   "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                  showDashboard
-                    ? "bg-[#009444] text-white"
-                    : active
-                      ? "bg-[#1b3a9b] text-white"
-                      : "text-slate-500 dark:text-slate-400",
+                  active ? "bg-[#1b3a9b] text-white" : "text-slate-500 dark:text-slate-400",
                 )}
               >
-                <ItemIcon className="h-[22px] w-[22px]" aria-hidden />
+                <Icon className="h-[22px] w-[22px]" aria-hidden />
               </span>
               <span
                 className={cn(
                   "text-[11px] leading-tight font-bold whitespace-nowrap",
-                  showDashboard
-                    ? "text-[#009444]"
-                    : active
-                      ? "text-[#1b3a9b] dark:text-[#9db1e8]"
-                      : "text-slate-500 dark:text-slate-400",
+                  active ? "text-[#1b3a9b] dark:text-[#9db1e8]" : "text-slate-500 dark:text-slate-400",
                 )}
               >
-                {showDashboard ? t(STR.nav.dashboard) : t(STR.nav[key])}
+                {t(STR.nav[key])}
               </span>
             </Link>
           );
         })}
+        {loggedIn && (
+          <Link
+            href={dashboardHref}
+            aria-current={dashboardActive ? "page" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              void resolveDashboardHref().then((h) => router.push(h));
+            }}
+            className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 transition-colors active:bg-green-50"
+          >
+            <span
+              className={cn(
+                "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                dashboardActive ? "bg-[#009444] text-white" : "bg-[#e8f5e9] text-[#007a38]",
+              )}
+            >
+              <FaTachometerAlt className="h-[22px] w-[22px]" aria-hidden />
+            </span>
+            <span className="text-[11px] leading-tight font-bold whitespace-nowrap text-[#007a38]">
+              {t(STR.nav.dashboard)}
+            </span>
+          </Link>
+        )}
       </div>
     </nav>
   );
