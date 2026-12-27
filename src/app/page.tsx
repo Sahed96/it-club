@@ -1,0 +1,266 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, Globe, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import Reveal from "@/components/reveal";
+import CountUp from "@/components/count-up";
+import { CLUB, CONTACTS, FEES, GOALS, HOW_STEPS, TOTAL_FEE } from "@/lib/site";
+import { STR, useLang } from "@/lib/i18n";
+import { countMembers, loadApplications, SEED_APPLICATION_COUNT, SEED_MEMBER_COUNT } from "@/lib/store";
+
+// Goal icons + pastel tiles (Bogura Helpline style: a small coloured icon
+// tile in each card). The tile sits top-right and fills the empty corner.
+const GOAL_ICONS = [Cpu, Code2, BriefcaseBusiness, Globe, BrainCircuit, FileSpreadsheet, Presentation, Lightbulb];
+const GOAL_TILES = [
+  "bg-sky-100 text-sky-700",
+  "bg-green-100 text-green-700",
+  "bg-amber-100 text-amber-700",
+  "bg-pink-100 text-pink-700",
+  "bg-violet-100 text-violet-700",
+  "bg-orange-100 text-orange-700",
+];
+
+export default function HomePage() {
+  const { lang, t, num } = useLang();
+  // Total members (approved, with a member number) and total
+  // applications. They start at the seed counts so the pill and stats
+  // are in the FIRST PAINT (SSR HTML), then the real store counts
+  // replace them after mount.
+  const [memberCount, setMemberCount] = useState<number>(SEED_MEMBER_COUNT);
+  const [appCount, setAppCount] = useState<number>(SEED_APPLICATION_COUNT);
+  useEffect(() => {
+    setMemberCount(countMembers());
+    setAppCount(loadApplications().length);
+  }, []);
+  return (
+    <>
+      <div className="page-title">
+        <div className="bn">{CLUB.foundation}</div>
+        <div className="en">{CLUB.nameEn}</div>
+        <div className="established">{CLUB.established}</div>
+      </div>
+
+      <div className="slogan">{CLUB.slogan}</div>
+
+      <Reveal>
+        <section className="hero">
+          <h1>
+            {t(STR.home.heroTitleA)}
+            <br />
+            {t(STR.home.heroTitleB)}
+          </h1>
+          <p>{t(STR.home.heroSub)}</p>
+          <div className="cta-row">
+            <Button size="lg" className="h-12 rounded-full bg-[#ffc107] px-8 text-[17px] font-extrabold text-neutral-900 hover:bg-[#f5b800]" render={<Link href="/apply" />}>
+                {t(STR.home.ctaApply)} <ArrowRight className="h-5 w-5" />
+            </Button>
+            <Button size="lg" variant="secondary" className="h-12 rounded-full px-8 text-[17px] font-extrabold" render={<Link href="/status" />}>
+                <SearchCheck className="h-5 w-5" /> {t(STR.home.ctaStatus)}
+            </Button>
+          </div>
+          <p className="mt-5 flex justify-center">
+            <span className="member-count-pill">
+              <Users className="h-5 w-5" aria-hidden />
+              {t(STR.home.memberCount)}: {num(memberCount)} {t(STR.home.memberUnit)}
+            </span>
+          </p>
+        </section>
+      </Reveal>
+
+      {/* Stats strip (Helpline-style): pastel cards, icon tile, a big
+          count-up number and a small label. Numbers come from the store
+          (localStorage demo data), so they are real, not made up. */}
+      <Reveal>
+        <section aria-label={t(STR.home.memberCount)} className="mx-auto grid max-w-3xl grid-cols-3 gap-2 sm:gap-4">
+          <div className="rounded-2xl bg-sky-100 p-3 text-center sm:p-5">
+            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm">
+              <Users className="h-6 w-6" aria-hidden />
+            </div>
+            <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
+              <CountUp value={memberCount} />
+            </div>
+            <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
+              {t(STR.home.memberCount)}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-green-100 p-3 text-center sm:p-5">
+            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-green-700 shadow-sm">
+              <FileText className="h-6 w-6" aria-hidden />
+            </div>
+            <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
+              <CountUp value={appCount} />
+            </div>
+            <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
+              {t(STR.home.statsApps)}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-amber-100 p-3 text-center sm:p-5">
+            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-amber-700 shadow-sm">
+              <Target className="h-6 w-6" aria-hidden />
+            </div>
+            <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
+              <CountUp value={GOALS.length} />
+            </div>
+            <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
+              {t(STR.home.statsGoals)}
+            </div>
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="section" id="goals">
+          <h2>{t(STR.home.goalsTitle)}</h2>
+          <p className="sub">{t(STR.home.goalsSub)}</p>
+          <div className="goals-grid">
+            {GOALS.map((g, i) => {
+              const Icon = GOAL_ICONS[i % GOAL_ICONS.length];
+              return (
+                <Card key={g.no} className="goal-card border-[#d8b98a] bg-white shadow-none">
+                  <CardContent className="pt-4">
+                    <div className="mb-1 flex items-start justify-between gap-3">
+                      <div className="gnum">{num(g.no)}</div>
+                      <div className={`goal-tile inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${GOAL_TILES[i % GOAL_TILES.length]}`}>
+                        <Icon className="h-6 w-6" />
+                      </div>
+                    </div>
+                    <h3>{g.title}</h3>
+                    <p className="text-[15px] leading-relaxed text-neutral-700">{lang === "bn" ? g.text : g.textEn}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      </Reveal>
+
+      <div className="quote">
+        “কম্পিউটার দ্বারা কম্পিউটার শেখা যায়, কম্পিউটার দ্বারা কম্পিউটার সারা
+        যায়, কম্পিউটার সম্পর্কে যদি কিছু জানা যায়”
+        <br />
+        <span>”দেশীয় প্রযুক্তি নেই কোন উক্তি, সবে মিলে করি মায়ের মত ভক্তি”</span>
+      </div>
+
+      <Reveal>
+        <section className="section" id="fees">
+          <h2>{t(STR.home.feesTitle)}</h2>
+          <p className="sub">{t(STR.home.feesSub)} <CountUp value={TOTAL_FEE} /> {lang === "bn" ? "টাকা" : "BDT"}</p>
+          <table className="fee">
+            <tbody>
+              {FEES.map((f) => (
+                <tr key={f.no}>
+                  <td className="c1">{num(f.no)}</td>
+                  <td>{lang === "bn" ? f.label : f.labelEn}</td>
+                  <td className="c3">{lang === "bn" ? f.amount : f.amountEn}</td>
+                </tr>
+              ))}
+              <tr>
+                <td className="c1" />
+                <td>
+                  <strong>{t(STR.home.feeTotal)}</strong>
+                </td>
+                <td className="c3">
+                  <strong>
+                    <CountUp value={TOTAL_FEE} /> {lang === "bn" ? "টাকা" : "BDT"}
+                  </strong>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="text-center font-semibold">{t(STR.home.feeNote)}</p>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="section" id="how">
+          <h2>{t(STR.home.howTitle)}</h2>
+          <p className="sub">{t(STR.home.howSub)}</p>
+          <div className="how-grid">
+            {HOW_STEPS.map((s) => (
+              <Card key={s.no} className="how-card border-[#d8b98a] bg-white text-center shadow-none">
+                <CardContent className="pt-4">
+                  <div className="step-no">{num(s.no)}</div>
+                  <h3>{lang === "bn" ? s.title : s.titleEn}</h3>
+                  <p className="text-[15px] text-neutral-700">{lang === "bn" ? s.text : s.textEn}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <p className="relative z-[1] mt-6 text-center">
+            <Button size="lg" className="h-12 rounded-full bg-[#1b3a9b] px-8 text-[17px] font-extrabold text-white hover:bg-[#142a75]" render={<Link href="/apply" />}>
+                {t(STR.home.openForm)} <ArrowRight className="h-5 w-5" />
+            </Button>
+          </p>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="contact">
+          <h2>{t(STR.home.contactTitle)}</h2>
+          <div className="sub">{t(STR.home.contactSub)}</div>
+          {/* Big action buttons — the club's own official IT number
+              (CONTACTS[0], ০১৯০৫-৩৫৩৫৬০). No other number is used here. */}
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <a
+              href={`https://wa.me/${CONTACTS[0].tel.replace("+", "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#25d366] px-6 text-[17px] font-extrabold text-white shadow-md hover:bg-[#1eb856]"
+            >
+              <MessageCircle className="h-6 w-6" aria-hidden />
+              {t(STR.home.whatsappBtn)}
+            </a>
+            <a
+              href={`tel:${CONTACTS[0].tel}`}
+              className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#1b3a9b] px-6 text-[17px] font-extrabold text-white shadow-md hover:bg-[#142a75]"
+            >
+              <Phone className="h-6 w-6" aria-hidden />
+              {t(STR.home.callBtn)}: {num(CONTACTS[0].phone)}
+            </a>
+          </div>
+          <table>
+            <tbody>
+              <tr>
+                <th className="c0" />
+                <th>{t(STR.home.inCharge)}</th>
+                <th>{t(STR.home.mobile)}</th>
+              </tr>
+              {CONTACTS.map((c, i) => (
+                <tr key={c.phone}>
+                  <td className="c0">{num(["ক.", "খ.", "গ."][i])}</td>
+                  <td>{lang === "bn" ? c.label : c.labelEn}</td>
+                  <td>
+                    <a href={`tel:${c.tel}`}>
+                      <Phone className="mr-1 inline h-4 w-4" />
+                      {num(c.phone)}
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <p className="time">
+            <span className="lbl">{t(STR.home.hoursLabel)}</span> <Clock3 className="mr-1 inline h-5 w-5" />
+            {CLUB.hours}
+          </p>
+          <div className="network">{CLUB.network}</div>
+          <div className="address">
+            <MapPin className="mr-1 inline h-5 w-5" />
+            {CLUB.headOffice}
+          </div>
+          <div className="founder">
+            <span className="who">{lang === "bn" ? "প্রতিষ্ঠাতা:" : "Founder:"}</span> {CLUB.founder}
+          </div>
+          <p className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[15px] font-semibold text-neutral-700">
+            <CheckCircle2 className="h-4 w-4 text-[#009444]" />
+            {t(STR.home.memberNote)}
+          </p>
+        </section>
+      </Reveal>
+    </>
+  );
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>আমার স্ট্যাটাস — Inventive Technology (IT) Club</title>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<main class="sheet" aria-label="Inventive Technology (IT) Club — আবেদনের স্ট্যাটাস">
+
+  <!-- ===== Header: form-er header, same-to-same ===== -->
+  <header class="head">
+    <div class="head-grid">
+      <div class="logo-cell"><img class="govt-logo-img" src="images/govt-logo.png" alt="গণপ্রজাতন্ত্রী বাংলাদেশ সরকার লোগো" width="1280" height="1280"></div>
+
+      <div class="banner banner-top">
+        <h1 class="site-title"><span class="r big">S</span><span class="b">CIENCE</span> <span class="b">&amp;</span> <span class="r big">I</span><span class="b">NFORMATION</span> <span class="r big">T</span><span class="b">ECHNOLOGY-</span><span class="k">(</span><span class="r">SIT</span><span class="k">)</span><span class="r big">F</span><span class="b">OUNDATION</span></h1>
+        <p class="govt-approved"><span class="r">B</span><span class="g">angladesh</span> <span class="r">G</span><span class="g">overnment</span> <span class="r">A</span><span class="g">pproved</span> <span class="g">(Govt.</span> <span class="r">R</span><span class="g">egd.</span> <span class="r">N</span><span class="g">o. 3391)</span></p>
+        <p class="approved-by">Approved by: The Ministry of Health &amp; Family Planning &amp; Affiliated by: Bangladesh Nursing Council, Dhaka.</p>
+      </div>
+
+      <div class="logo-cell"><img class="sit-logo-img" src="images/sit-logo.png" alt="SIT Foundation লোগো" width="1269" height="717"></div>
+
+      <div class="badge-area">
+        <div class="nsda-badge" role="img" aria-label="NSDA Enlisted, No: STP-BOG - 001329">
+          <strong>NSDA</strong>
+          <span class="enlisted">Enlisted</span>
+          <small>No: STP-BOG - 001329</small>
+        </div>
+        <div class="projects-row">
+          <div class="projects-label">Projects :</div>
+          <div class="projects-list">(1) Diploma in Nursing &amp; Midwifery Training Institute (2) Community Paramedic Training Institute. (3) SIT-Online Education. (4) SIT-University. (5) Institute of Information &amp; Communication Technology. (6) Medical Technology &amp; Dental College. (7) Technical School &amp; College. (8) Virtual Library. (9) Poverty Alleviation Programs. (10) Kindergarden Teachers Training Program. (11) Institute of ICT &amp; Fine Arts. (12) Child Science Laboratory School &amp; College (13) SIT-Student Garments.</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="topnav" aria-label="প্রধান মেনু">
+    <span class="brand">আইটি ক্লাব</span>
+    <a class="nav-link" href="index.html">হোম</a>
+    <a class="nav-link" href="apply.html">আবেদন করুন</a>
+    <a class="nav-link active" href="applicant.html">আমার স্ট্যাটাস</a>
+    <a class="nav-link" href="admin.html">অ্যাডমিন</a>
+  </nav>
+
+  <div class="body">
+    <div class="page-title">
+      <div class="bn">আবেদনের স্ট্যাটাস</div>
+      <div class="en">APPLICANT DASHBOARD</div>
+    </div>
+
+    <div class="dash-wrap">
+      <div class="lookup-box">
+        <h2>আবেদন খুঁজুন</h2>
+        <form id="lookupForm" novalidate>
+          <div class="field" data-field="mobile">
+            <label for="f-mobile">মোবাইল নম্বর <span class="req">*</span></label>
+            <input id="f-mobile" name="mobile" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" aria-describedby="err-mobile">
+            <p class="err" id="err-mobile"></p>
+          </div>
+          <div class="field" data-field="appId">
+            <label for="f-app-id">আবেদন আইডি <span class="req">*</span></label>
+            <input id="f-app-id" name="appId" type="text" inputmode="latin" placeholder="যেমন: ITC-2026-1234" aria-describedby="err-appId" style="text-transform:uppercase">
+            <p class="err" id="err-appId"></p>
+          </div>
+          <button class="btn btn-green" type="submit" style="width:100%;margin-top:8px">স্ট্যাটাস দেখুন</button>
+        </form>
+        <div class="error-summary" id="errorSummary" role="alert" tabindex="-1" style="margin-top:12px"></div>
+      </div>
+
+      <div id="resultBox" hidden>
+        <div class="lookup-box" style="max-width:640px">
+          <p class="status-line">আবেদনের স্ট্যাটাস: <span class="badge" id="resStatus">—</span></p>
+          <table class="review-table">
+            <tr><th>আবেদনকারীর নাম</th><td id="resName">—</td></tr>
+            <tr><th>আবেদন আইডি</th><td class="num-latin" id="resId">—</td></tr>
+            <tr><th>মোবাইল নম্বর</th><td class="num-latin" id="resMobile">—</td></tr>
+            <tr><th>আগ্রহের বিষয়</th><td id="resSubject">—</td></tr>
+            <tr><th>পেমেন্ট মাধ্যম</th><td id="resPayMethod">—</td></tr>
+            <tr><th>TrxID</th><td class="num-latin" id="resTrxId">—</td></tr>
+            <tr><th>পেমেন্টের অবস্থা</th><td id="resPayStatus">—</td></tr>
+            <tr><th>সদস্য নম্বর</th><td class="num-latin" id="resMemberNo">—</td></tr>
+          </table>
+          <p id="resNote" class="muted"></p>
+        </div>
+
+        <div class="digital-card" id="digitalCard" hidden>
+          <h3>ডিজিটাল সদস্য কার্ড</h3>
+          <div class="dc-row"><span>নাম</span><strong id="dcName">—</strong></div>
+          <div class="dc-row"><span>সদস্য নম্বর</span><strong class="num-latin" id="dcMemberNo">—</strong></div>
+          <div class="dc-row"><span>আগ্রহের বিষয়</span><strong id="dcSubject">—</strong></div>
+          <div class="dc-row"><span>ক্লাব</span><strong>Inventive Technology (IT) Club</strong></div>
+          <div class="dc-row"><span>প্রধান কার্যালয়</span><strong>মালতিনগর, বগুড়া</strong></div>
+        </div>
+      </div>
+
+      <p style="text-align:center;margin-top:10px">এখনো আবেদন করেননি? <a href="apply.html">আবেদন ফরম খুলুন</a></p>
+    </div>
+
+    <section class="contact">
+      <h2>ক্লাব কর্মকর্তার সাথে যোগাযোগ ও তথ্য</h2>
+      <div class="sub">আপনার প্রযুক্তি-দক্ষতার যাত্রা শুরু হোক IT-CLUB এর মাধ্যমে।</div>
+      <table>
+        <tr><th class="c0"></th><th>পরিচালনায়</th><th>মোবাইল</th></tr>
+        <tr><td class="c0">ক.</td><td>পরিচালক (আইটি)</td><td><a href="tel:+8801905353560">০১৯০৫-৩৫৩৫৬০</a></td></tr>
+        <tr><td class="c0">খ.</td><td>পরিচালক (প্রোগ্রাম)</td><td><a href="tel:+8801304603171">০১৩০৪-৬০৩১৭১</a></td></tr>
+        <tr><td class="c0">গ.</td><td>পরিচালক (প্রশাসন)</td><td><a href="tel:+8801819119101">০১৮১৯-১১৯১০১</a></td></tr>
+      </table>
+
+      <p class="time"><span class="lbl">আইটি ক্লাব সময়:</span> বৃহস্পতিবার, শুক্রবার, শনিবার সকাল ৯:০০টা থেকে রাত ৮:০০টা পর্যন্ত খোলা থাকবে।</p>
+      <div class="network">দেশব্যাপী সিট-ফাউন্ডেশনের ৫৫৮টি প্রতিষ্ঠানের বিস্তৃত নেটওয়ার্ক</div>
+      <div class="address">প্রধান কার্যালয়: মালতিনগর এম.এস ক্লাব মাঠ সংলগ্ন, সিট-ফাউন্ডেশন ভবন, মালতিনগর, বগুড়া, বাংলাদেশ</div>
+      <div class="founder"><span class="who">প্রতিষ্ঠাতা:</span> বীর মুক্তিযোদ্ধা প্রফেসর মোঃ আব্দুল মান্নান সরকার, প্রতিষ্ঠাতা পরিচালক, নেকটার বগুড়া এবং প্রতিষ্ঠাতা চেয়ারম্যান, সিট-ফাউন্ডেশন, বগুড়া, বাংলাদেশ।</div>
+    </section>
+  </div>
+
+  <!-- ===== Footer: form-er footer, same-to-same ===== -->
+  <footer class="footer-strip">
+    <div class="project-box">Project<br>Head Office :</div>
+    <p class="footer-text"><span class="r">S</span>arkerbari, <span class="r">M</span>alatinagar, P.O Box No. 65, <span class="r">B</span>ogura-5800, <span class="r">B</span>angladesh. Mobile : 01731-982526,<br>
+    <span class="r">WhatsApp: 01511-982526</span>, 01929-991901, Web Site : <a href="https://www.sitfoundation.org" target="_blank" rel="noopener">www.sitfoundation.org</a>, E-mail : <a href="mailto:msarker558@gmail.com">msarker558@gmail.com</a></p>
+  </footer>
+
+</main>
+
+<script src="js/store.js"></script>
+<script src="js/applicant.js"></script>
+</body>
+</html>

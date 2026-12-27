@@ -1,0 +1,648 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileText,
+  Send,
+  Upload,
+} from "lucide-react";
+import gsap from "gsap";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import LottiePlayer from "@/components/lottie-player";
+import PhotoUpload from "@/components/photo-upload";
+import { CLUB, FEES, SUBJECTS, TOTAL_FEE } from "@/lib/site";
+import { STR, genderLabel, payMethodLabel, useLang } from "@/lib/i18n";
+import {
+  bnToEn,
+  compressImage,
+  digitsOnly,
+  generateApplicationId,
+  saveApplication,
+  type ApplicationPhotos,
+} from "@/lib/store";
+
+type FormData = {
+  name: string;
+  father: string;
+  mother: string;
+  gender: string;
+  subject: string;
+  address: string;
+  school: string;
+  nid: string;
+  mobile: string;
+  email: string;
+  payMethod: string;
+  senderMobile: string;
+  trxId: string;
+  docsAck: boolean;
+  declaration: boolean;
+};
+
+const EMPTY: FormData = {
+  name: "",
+  father: "",
+  mother: "",
+  gender: "",
+  subject: "",
+  address: "",
+  school: "",
+  nid: "",
+  mobile: "",
+  email: "",
+  payMethod: "",
+  senderMobile: "",
+  trxId: "",
+  docsAck: false,
+  declaration: false,
+};
+
+function Field({
+  label,
+  required,
+  error,
+  hint,
+  children,
+  full,
+}: {
+  label: string;
+  required?: boolean;
+  error?: string;
+  hint?: string;
+  children: React.ReactNode;
+  full?: boolean;
+}) {
+  return (
+    <div className={`field${full ? " full" : ""}`}>
+      <label>
+        {label} {required && <span className="req">*</span>}
+      </label>
+      {children}
+      {hint && <p className="hint">{hint}</p>}
+      <p className="err">{error || ""}</p>
+    </div>
+  );
+}
+
+export default function ApplyPage() {
+  const { lang, t, num } = useLang();
+  const [step, setStep] = useState(1);
+  const [data, setData] = useState<FormData>(EMPTY);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [summary, setSummary] = useState("");
+  const [files, setFiles] = useState<Partial<Record<keyof ApplicationPhotos, File>>>({});
+  const [previews, setPreviews] = useState<Partial<Record<keyof ApplicationPhotos, string>>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedId, setSubmittedId] = useState("");
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Photo fields — labels come from the i18n dictionary so the form
+  // reads in the current language; stored values stay the same.
+  const PHOTO_FIELDS = [
+    { key: "photo", label: t(STR.apply.photoPassport), required: true },
+    { key: "stampPhoto", label: t(STR.apply.photoStamp), required: true },
+    { key: "nidPhoto", label: t(STR.apply.photoNid), required: true },
+    { key: "parentNidPhoto", label: t(STR.apply.photoParentNid), required: true },
+    { key: "guardianSign", label: t(STR.apply.photoGuardianSign), required: true },
+  ] as const;
+
+  const set = <K extends keyof FormData>(key: K, value: FormData[K]) => {
+    setData((d) => ({ ...d, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: "" }));
+  };
+
+  function goStep(next: number) {
+    setStep(next);
+    setSummary("");
+    const el = panelRef.current;
+    if (el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function validateStep(n: number): boolean {
+    const e: Record<string, string> = {};
+    if (n === 1) {
+      if (!data.name.trim()) e.name = t(STR.apply.errName);
+      if (!data.father.trim()) e.father = t(STR.apply.errFather);
+      if (!data.mother.trim()) e.mother = t(STR.apply.errMother);
+      if (!data.gender) e.gender = t(STR.apply.errGender);
+      if (!data.subject) e.subject = t(STR.apply.errSubject);
+    }
+    if (n === 2) {
+      if (!data.address.trim()) e.address = t(STR.apply.errAddress);
+      const nid = digitsOnly(data.nid);
+      if (![10, 13, 17].includes(nid.length)) e.nid = t(STR.apply.errNid);
+      const mobile = digitsOnly(data.mobile);
+      if (!/^01[3-9]\d{8}$/.test(mobile)) e.mobile = t(STR.apply.errMobile);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) e.email = t(STR.apply.errEmail);
+      for (const f of PHOTO_FIELDS) {
+        const file = files[f.key];
+        if (!file) e[f.key] = `${f.label} ${t(STR.apply.errPhoto)}`;
+        else if (!file.type.startsWith("image/")) e[f.key] = t(STR.apply.errPhotoType);
+        else if (file.size > 2 * 1024 * 1024) e[f.key] = t(STR.apply.errPhotoSize);
+      }
+      if (!data.docsAck) e.docsAck = t(STR.apply.errDocsAck);
+      if (!data.declaration) e.declaration = t(STR.apply.errDeclaration);
+    }
+    if (n === 3) {
+      if (!data.payMethod) e.payMethod = t(STR.apply.errPayMethod);
+      const sender = digitsOnly(data.senderMobile);
+      if (!/^01[3-9]\d{8}$/.test(sender)) e.senderMobile = t(STR.apply.errSender);
+      const trx = bnToEn(data.trxId).replace(/\s/g, "").toUpperCase();
+      if (!/^[A-Z0-9]{8,15}$/.test(trx)) e.trxId = t(STR.apply.errTrx);
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  function nextStep() {
+    if (!validateStep(step)) {
+      setSummary(t(STR.apply.errSummary));
+      return;
+    }
+    goStep(step + 1);
+  }
+
+  function onPhoto(key: keyof ApplicationPhotos, file: File | undefined) {
+    if (!file) {
+      setFiles((f) => {
+        const n = { ...f };
+        delete n[key];
+        return n;
+      });
+      setPreviews((p) => {
+        const n = { ...p };
+        delete n[key];
+        return n;
+      });
+      return;
+    }
+    setFiles((f) => ({ ...f, [key]: file }));
+    setErrors((e) => ({ ...e, [key]: "" }));
+    const url = URL.createObjectURL(file);
+    setPreviews((p) => ({ ...p, [key]: url }));
+  }
+
+  async function submit() {
+    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
+      setSummary(t(STR.apply.errSummary));
+      goStep(1);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const photos: ApplicationPhotos = {};
+      for (const f of PHOTO_FIELDS) {
+        const file = files[f.key];
+        if (file) photos[f.key] = await compressImage(file);
+      }
+      const app = {
+        id: generateApplicationId(),
+        name: data.name.trim(),
+        father: data.father.trim(),
+        mother: data.mother.trim(),
+        gender: data.gender,
+        subject: data.subject,
+        address: data.address.trim(),
+        school: data.school.trim(),
+        nid: digitsOnly(data.nid),
+        mobile: digitsOnly(data.mobile),
+        email: data.email.trim(),
+        payMethod: data.payMethod,
+        senderMobile: digitsOnly(data.senderMobile),
+        trxId: bnToEn(data.trxId).replace(/\s/g, "").toUpperCase(),
+        photos,
+        status: "pending" as const,
+        paymentStatus: "অযাচাইকৃত",
+        memberNo: "",
+        createdAt: new Date().toISOString(),
+        sample: false,
+      };
+      saveApplication(app);
+      setSubmittedId(app.id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      setSummary(t(STR.apply.errCompress));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function copyId() {
+    navigator.clipboard?.writeText(submittedId).then(
+      () => toast.success(t(STR.apply.copied)),
+      () => toast.error(t(STR.apply.copyFail)),
+    );
+  }
+
+  if (submittedId) {
+    return (
+      <div className="success-box">
+        <LottiePlayer
+          src="/lottie/success-check.json"
+          label={t(STR.apply.successTitle)}
+          loop={false}
+          className="mx-auto h-28 w-28"
+        />
+        <h2>
+          <CheckCircle2 className="mr-2 inline h-7 w-7" />
+          {t(STR.apply.successTitle)}
+        </h2>
+        <p className="mt-2 font-semibold">
+          {t(STR.apply.successSave)}
+        </p>
+        <div className="app-id-big num-latin">{submittedId}</div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={copyId}
+          className="font-bold"
+        >
+          <Copy className="h-4 w-4" /> {t(STR.apply.copyId)}
+        </Button>
+        <p className="mt-3">
+          {t(STR.apply.successStatus)}
+        </p>
+        <p className="mt-4 flex flex-wrap justify-center gap-3">
+          <Button className="bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]" render={<Link href="/status" />}>{t(STR.apply.successViewStatus)}
+          </Button>
+          <Button variant="outline" render={<Link href="/" />}>{t(STR.common.backHome)}
+          </Button>
+        </p>
+      </div>
+    );
+  }
+
+  const reviewRows: [string, string][] = [
+    [t(STR.apply.fName), data.name],
+    [t(STR.apply.fFather), data.father],
+    [t(STR.apply.fMother), data.mother],
+    [t(STR.apply.fGender), genderLabel(data.gender, t)],
+    [t(STR.apply.fSubject), data.subject],
+    [t(STR.apply.fAddress), data.address],
+    [t(STR.apply.fSchool), data.school || "—"],
+    [t(STR.apply.fNid), data.nid],
+    [t(STR.apply.fMobile), data.mobile],
+    [t(STR.apply.fEmail), data.email],
+    [t(STR.apply.payMethod), payMethodLabel(data.payMethod, lang)],
+    [t(STR.apply.senderMobile), data.senderMobile],
+    ["TrxID", bnToEn(data.trxId).toUpperCase()],
+    [t(STR.apply.payTotal), `${num(TOTAL_FEE)} ${lang === "bn" ? "টাকা" : "BDT"}`],
+  ];
+
+  return (
+    <>
+      <div className="page-title">
+        <div className="bn">{t(STR.apply.title)}</div>
+        <div className="en">{CLUB.nameEn}</div>
+        <div className="established">{CLUB.established}</div>
+      </div>
+
+      <div className="form-shell">
+
+      <p className="form-intro">
+        {t(STR.apply.intro)}
+      </p>
+
+      <div className="steps-bar" role="list" aria-label={t(STR.apply.title)}>
+        {STR.apply.steps.map((s, i) => (
+          <div
+            key={t(s)}
+            role="listitem"
+            aria-current={step === i + 1 ? "step" : undefined}
+            className={`step-chip${step === i + 1 ? " active" : ""}${step > i + 1 ? " done" : ""}`}
+          >
+            {t(s)}
+          </div>
+        ))}
+      </div>
+      <Progress value={(step / 4) * 100} className="mb-4 h-2" aria-label={`${lang === "bn" ? "ধাপ" : "Step"} ${num(step)} / ${num(4)}`} />
+      {summary && (
+        <div className="error-summary show" role="alert">
+          {summary}
+        </div>
+      )}
+
+      <div ref={panelRef}>
+        {step === 1 && (
+          <fieldset className="group">
+            <legend>
+              {t(STR.apply.step1Title)}{" "}
+              {lang === "bn" && <span className="en">Personal Information</span>}
+            </legend>
+            <div className="fgrid">
+              <Field label={t(STR.apply.fName)} required error={errors.name}>
+                <Input value={data.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" />
+              </Field>
+              <Field label={t(STR.apply.fFather)} required error={errors.father}>
+                <Input value={data.father} onChange={(e) => set("father", e.target.value)} />
+              </Field>
+              <Field label={t(STR.apply.fMother)} required error={errors.mother}>
+                <Input value={data.mother} onChange={(e) => set("mother", e.target.value)} />
+              </Field>
+              <Field label={t(STR.apply.fGender)} required error={errors.gender}>
+                <Select value={data.gender} onValueChange={(v) => set("gender", v ?? "")}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t(STR.apply.select)} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="পুরুষ">{t(STR.apply.genderMale)}</SelectItem>
+                    <SelectItem value="মহিলা">{t(STR.apply.genderFemale)}</SelectItem>
+                    <SelectItem value="অন্যান্য">{t(STR.apply.genderOther)}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field label={t(STR.apply.fSubject)} required error={errors.subject} full>
+                <Select value={data.subject} onValueChange={(v) => set("subject", v ?? "")}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t(STR.apply.select)} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SUBJECTS.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {s}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            </div>
+          </fieldset>
+        )}
+
+        {step === 2 && (
+          <>
+            <fieldset className="group">
+              <legend>
+                {t(STR.apply.step2Title)}{" "}
+                {lang === "bn" && <span className="en">Education &amp; Contact</span>}
+              </legend>
+              <div className="fgrid">
+                <Field label={t(STR.apply.fAddress)} required error={errors.address} full>
+                  <textarea
+                    id="f-address"
+                    value={data.address}
+                    onChange={(e) => set("address", e.target.value)}
+                    placeholder={t(STR.apply.addressPh)}
+                    autoComplete="street-address"
+                  />
+                </Field>
+                <Field label={t(STR.apply.fSchool)} error={errors.school}>
+                  <Input
+                    value={data.school}
+                    onChange={(e) => set("school", e.target.value)}
+                    placeholder={t(STR.apply.schoolPh)}
+                  />
+                </Field>
+                <Field
+                  label={t(STR.apply.fNid)}
+                  required
+                  error={errors.nid}
+                  hint={t(STR.apply.nidHint)}
+                >
+                  <Input value={data.nid} onChange={(e) => set("nid", e.target.value)} inputMode="numeric" autoComplete="off" />
+                </Field>
+                <Field
+                  label={t(STR.apply.fMobile)}
+                  required
+                  error={errors.mobile}
+                  hint={t(STR.apply.mobileHint)}
+                >
+                  <Input value={data.mobile} onChange={(e) => set("mobile", e.target.value)} type="tel" inputMode="tel" autoComplete="tel" />
+                </Field>
+                <Field label={t(STR.apply.fEmail)} required error={errors.email}>
+                  <Input value={data.email} onChange={(e) => set("email", e.target.value)} type="email" inputMode="email" autoComplete="email" />
+                </Field>
+              </div>
+            </fieldset>
+
+            <fieldset className="group">
+              <legend>
+                {t(STR.apply.docsTitle)}{" "}
+                {lang === "bn" && <span className="en">Documents</span>}
+              </legend>
+              <p className="papers">
+                {t(STR.apply.docsNote)}
+              </p>
+              {PHOTO_FIELDS.map((f) => (
+                <PhotoUpload
+                  key={f.key}
+                  label={f.label}
+                  required={f.required}
+                  error={errors[f.key]}
+                  file={files[f.key]}
+                  preview={previews[f.key]}
+                  onChange={(file) => onPhoto(f.key, file)}
+                  onError={(msg) => setErrors((e) => ({ ...e, [f.key]: msg }))}
+                />
+              ))}
+              <div className="check-field">
+                <Label className="check-label" htmlFor="f-docs-ack">
+                  <Checkbox
+                    id="f-docs-ack"
+                    checked={data.docsAck}
+                    onCheckedChange={(v) => set("docsAck", v === true)}
+                  />
+                  <span>
+                    {t(STR.apply.docsAck)}{" "}
+                    <span className="req">*</span>
+                  </span>
+                </Label>
+                <p className="err">{errors.docsAck || ""}</p>
+              </div>
+              <div className="check-field">
+                <Label className="check-label" htmlFor="f-declaration">
+                  <Checkbox
+                    id="f-declaration"
+                    checked={data.declaration}
+                    onCheckedChange={(v) => set("declaration", v === true)}
+                  />
+                  <span>
+                    {t(STR.apply.declaration)} <span className="req">*</span>
+                  </span>
+                </Label>
+                <p className="err">{errors.declaration || ""}</p>
+              </div>
+            </fieldset>
+          </>
+        )}
+
+        {step === 3 && (
+          <fieldset className="group">
+            <legend>
+              {t(STR.apply.step3Title)}{" "}
+              {lang === "bn" && <span className="en">Payment — বিকাশ / নগদ</span>}
+            </legend>
+            <table className="fee">
+              <tbody>
+                {FEES.map((f) => (
+                  <tr key={f.no}>
+                    <td className="c1">{num(f.no)}</td>
+                    <td>{lang === "bn" ? f.label : f.labelEn}</td>
+                    <td className="c3">{lang === "bn" ? f.amount : f.amountEn}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td className="c1" />
+                  <td>
+                    <strong>{t(STR.apply.payTotal)}</strong>
+                  </td>
+                  <td className="c3">
+                    <strong>{num(TOTAL_FEE)} {lang === "bn" ? "টাকা" : "BDT"}</strong>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div className="pay-note">
+              {t(STR.apply.payNote)}
+            </div>
+            <div className="fgrid">
+              <Field label={t(STR.apply.payMethod)} required error={errors.payMethod}>
+                <Select value={data.payMethod} onValueChange={(v) => set("payMethod", v ?? "")}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t(STR.apply.select)} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="বিকাশ">{payMethodLabel("বিকাশ", lang)}</SelectItem>
+                    <SelectItem value="নগদ">{payMethodLabel("নগদ", lang)}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field label={t(STR.apply.senderMobile)} required error={errors.senderMobile}>
+                <Input value={data.senderMobile} onChange={(e) => set("senderMobile", e.target.value)} type="tel" inputMode="tel" />
+              </Field>
+              <Field
+                label="Transaction ID (TrxID)"
+                required
+                error={errors.trxId}
+                hint={t(STR.apply.trxHint)}
+                full
+              >
+                <Input
+                  value={data.trxId}
+                  onChange={(e) =>
+                    set("trxId", bnToEn(e.target.value).replace(/\s/g, "").toUpperCase())
+                  }
+                  inputMode="text"
+                  autoComplete="off"
+                  placeholder="যেমন: 9HX7K2M4PQ"
+                  style={{ textTransform: "uppercase" }}
+                />
+              </Field>
+            </div>
+          </fieldset>
+        )}
+
+        {step === 4 && (
+          <fieldset className="group">
+            <legend>
+              {t(STR.apply.step4Title)}{" "}
+              {lang === "bn" && <span className="en">Review</span>}
+            </legend>
+            <p className="form-intro">
+              {t(STR.apply.reviewIntro)}
+            </p>
+            <table className="review-table">
+              <tbody>
+                {reviewRows.map(([k, v]) => (
+                  <tr key={k}>
+                    <th>{k}</th>
+                    <td>{v}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <th>{t(STR.apply.reviewPhotos)}</th>
+                  <td>
+                    {Object.values(previews).filter(Boolean).length > 0 ? (
+                      Object.values(previews).map((src, i) =>
+                        src ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={i} src={src} alt={t(STR.apply.photoPreview)} />
+                        ) : null,
+                      )
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </fieldset>
+        )}
+      </div>
+
+      <div className="step-nav">
+        {step > 1 ? (
+          <Button type="button" variant="outline" onClick={() => goStep(step - 1)}>
+            <ArrowLeft className="h-4 w-4" /> {t(STR.apply.prev)}
+          </Button>
+        ) : (
+          <span />
+        )}
+        {step < 4 ? (
+          <Button
+            type="button"
+            className="bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]"
+            onClick={nextStep}
+          >
+            {t(STR.apply.next)} <ArrowRight className="h-4 w-4" />
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            className="bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]"
+            onClick={submit}
+            disabled={submitting}
+          >
+            <Send className="h-4 w-4" />
+            {submitting ? t(STR.apply.submitting) : t(STR.apply.submit)}
+          </Button>
+        )}
+      </div>
+
+      <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-neutral-600">
+        <FileText className="h-4 w-4" />
+        {t(STR.apply.feeLine)}
+      </p>
+      <p className="flex items-center justify-center gap-1.5 text-center text-sm text-neutral-600">
+        <Upload className="h-4 w-4" />
+        {t(STR.apply.compressNote)}
+      </p>
+      </div>
+
+      <section className="contact">
+        <h2>{t(STR.home.contactTitle)}</h2>
+        <div className="sub">
+          {t(STR.home.contactSub)}
+        </div>
+        <p className="time">
+          <span className="lbl">{t(STR.home.hoursLabel)}</span> {CLUB.hours}
+        </p>
+        <div className="address">{CLUB.headOffice}</div>
+        <div className="founder">
+          <span className="who">{lang === "bn" ? "প্রতিষ্ঠাতা:" : "Founder:"}</span> {CLUB.founder}
+        </div>
+      </section>
+    </>
+  );
+}
