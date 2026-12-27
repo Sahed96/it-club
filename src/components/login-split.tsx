@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "react-icons";
 import LottiePlayer from "@/components/lottie-player";
 
 // Shared login card (Helpline-style split card): a wide white card with
@@ -24,7 +24,7 @@ export default function LoginSplit({
   caption: string;
   title: ReactNode;
   children: ReactNode;
-  pills: { icon: LucideIcon; text: string }[];
+  pills: { icon: IconType; text: string }[];
   footer?: ReactNode;
 }) {
   return (

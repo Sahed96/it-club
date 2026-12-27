@@ -2,16 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  CheckCircle2,
-  Copy,
-  FileText,
-  Send,
-  Upload,
-} from "lucide-react";
+import { FaArrowLeft as ArrowLeft, FaArrowRight as ArrowRight, FaCheck as Check, FaCheckCircle as CheckCircle2, FaCopy as Copy, FaFileAlt as FileText, FaPaperPlane as Send, FaUpload as Upload } from "react-icons/fa";
 import gsap from "gsap";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";

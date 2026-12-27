@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { FaMoon as Moon, FaSun as Sun } from "react-icons/fa";
 import { useTheme } from "next-themes";
 import { useLang } from "@/lib/i18n";
 
@@ -35,9 +35,9 @@ export default function ThemeToggle({
       }
     >
       {dark ? (
-        <Sun className={pill ? "h-5 w-5" : compact ? "h-5 w-5" : "h-4 w-4"} strokeWidth={2.2} aria-hidden />
+        <Sun className={pill ? "h-5 w-5" : compact ? "h-5 w-5" : "h-4 w-4"} aria-hidden />
       ) : (
-        <Moon className={pill ? "h-5 w-5" : compact ? "h-5 w-5" : "h-4 w-4"} strokeWidth={2.2} aria-hidden />
+        <Moon className={pill ? "h-5 w-5" : compact ? "h-5 w-5" : "h-4 w-4"} aria-hidden />
       )}
       {pill ? (
         <span>{dark ? "Day" : "Night"}</span>

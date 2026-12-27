@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, Check, Lock, LogIn, LogOut, Plus, Search, ShieldCheck, X } from "lucide-react";
+import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaSignOutAlt as LogOut, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

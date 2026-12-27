@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CalendarClock, BadgeCheck, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, FilePenLine, Smartphone, IdCard, Network, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
+import { FaArrowRight as ArrowRight, FaCalendarAlt as CalendarDays, FaRegClock as CalendarClock, FaAward as BadgeCheck, FaBrain as BrainCircuit, FaBriefcase as BriefcaseBusiness, FaCheckCircle as CheckCircle2, FaClock as Clock3, FaCode as Code2, FaMicrochip as Cpu, FaFileExcel as FileSpreadsheet, FaFileAlt as FileText, FaFileSignature as FilePenLine, FaMobileAlt as Smartphone, FaIdCard as IdCard, FaNetworkWired as Network, FaLightbulb as Lightbulb, FaMapMarkerAlt as MapPin, FaCommentDots as MessageCircle, FaPhoneAlt as Phone, FaChalkboardTeacher as Presentation, FaSearch as SearchCheck, FaBullseye as Target, FaUsers as Users } from "react-icons/fa";
 import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -136,7 +136,7 @@ export default function HomePage() {
                     <div className="mb-1 flex items-start justify-between gap-3">
                       <div className="gnum">{num(g.no)}</div>
                       <div className={`goal-tile inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${GOAL_TILES[i % GOAL_TILES.length]}`}>
-                        <Icon className="h-6 w-6" strokeWidth={2.2} />
+                        <Icon className="h-6 w-6" />
                       </div>
                     </div>
                     <h3>{g.title}</h3>
@@ -168,7 +168,7 @@ export default function HomePage() {
                 <div key={f.no} className="fee-card relative overflow-hidden">
                   <FeeIcon className="pointer-events-none absolute bottom-6 right-6 h-40 w-40 -rotate-12 text-[#1b3a9b] opacity-[0.06]" aria-hidden />
                   <div className={`mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
-                    <FeeIcon className="h-7 w-7" strokeWidth={2.2} />
+                    <FeeIcon className="h-7 w-7" />
                   </div>
                   <div className="fee-amount">{lang === "bn" ? f.amount : f.amountEn}</div>
                   <div className="fee-label">{lang === "bn" ? f.label : f.labelEn}</div>
@@ -196,7 +196,7 @@ export default function HomePage() {
                   <CardContent className="relative pt-5">
                     <span className="absolute left-4 top-3 text-lg font-black text-[#e30613]">{num(s.no)}</span>
                     <div className={`mx-auto mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full ${STEP_TILES[i % STEP_TILES.length]}`}>
-                      <StepIcon className="h-8 w-8" strokeWidth={2.1} />
+                      <StepIcon className="h-8 w-8" />
                     </div>
                     <h3>{lang === "bn" ? s.title : s.titleEn}</h3>
                     <p className="text-[15px] text-neutral-700">{lang === "bn" ? s.text : s.textEn}</p>
@@ -225,7 +225,7 @@ export default function HomePage() {
                 <span className="contact-card-phone">{num(c.phone)}</span>
                 <span className="contact-card-actions">
                   <a href={`tel:${c.tel}`} className="contact-round call" aria-label={`${lang === "bn" ? "কল করুন" : "Call"} ${num(c.phone)}`}>
-                    <Phone className="h-6 w-6" strokeWidth={2.1} />
+                    <Phone className="h-6 w-6" />
                   </a>
                   <a href={`https://wa.me/${c.tel.replace("+", "")}`} target="_blank" rel="noopener noreferrer" className="contact-round whatsapp" aria-label={`WhatsApp ${num(c.phone)}`}>
                     <FaWhatsapp className="h-7 w-7" aria-hidden />

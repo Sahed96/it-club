@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { FaChevronDown as ChevronDownIcon, FaCheck as CheckIcon, FaChevronUp as ChevronUpIcon } from "react-icons/fa";
 
 const Select = SelectPrimitive.Root
 

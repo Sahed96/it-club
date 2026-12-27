@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FileText, Home, SearchCheck, LogIn } from "lucide-react";
+import { FaFileAlt as FileText, FaHome as Home, FaSearch as SearchCheck, FaSignInAlt as LogIn } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 import { STR, useLang } from "@/lib/i18n";
 import { dashboardHref } from "@/lib/store";
@@ -38,7 +38,7 @@ export default function TopNav() {
           className={cn("nav-link", pathname === href && "active")}
         >
           <span className="inline-flex items-center gap-1.5">
-            <Icon className="h-4 w-4" strokeWidth={2.2} aria-hidden />
+            <Icon className="h-4 w-4" aria-hidden />
             {t(STR.nav[key])}
           </span>
         </Link>

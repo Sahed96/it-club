@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Check, Eye, FileSearch, X } from "lucide-react";
+import { FaCheck as Check, FaEye as Eye, FaSearch as FileSearch, FaTimes as X } from "react-icons/fa";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {

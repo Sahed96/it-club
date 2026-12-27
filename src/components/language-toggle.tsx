@@ -1,6 +1,6 @@
 "use client";
 
-import { Languages } from "lucide-react";
+import { FaLanguage as Languages } from "react-icons/fa";
 import { useLang } from "@/lib/i18n";
 
 // Language toggle — switches the whole UI between Bengali and English.
@@ -28,7 +28,7 @@ export default function LanguageToggle({
             : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold text-white hover:bg-white/15"
       }
     >
-      <Languages className={pill ? "h-5 w-5" : compact ? "h-5 w-5" : "h-4 w-4"} strokeWidth={2.2} aria-hidden />
+      <Languages className={pill ? "h-5 w-5" : compact ? "h-5 w-5" : "h-4 w-4"} aria-hidden />
       {pill ? (
         <span>{lang === "bn" ? "EN" : "বাং"}</span>
       ) : compact ? (

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, IdCard, Lock, SearchCheck, XCircle, Zap } from "lucide-react";
+import { FaArrowRight as ArrowRight, FaIdCard as IdCard, FaLock as Lock, FaSearch as SearchCheck, FaTimesCircle as XCircle, FaBolt as Zap } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

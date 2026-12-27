@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Upload, X } from "lucide-react";
+import { FaImage as ImagePlus, FaUpload as Upload, FaTimes as X } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { STR, useLang } from "@/lib/i18n";
 import { formatFileSize } from "@/lib/store";
