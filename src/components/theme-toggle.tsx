@@ -42,7 +42,7 @@ export default function ThemeToggle({
       {pill ? (
         <span>{dark ? "Day" : "Night"}</span>
       ) : compact ? (
-        <span>{dark ? "Day" : "Night"}</span>
+        <span>{dark ? "লাইট" : "ডার্ক"}</span>
       ) : (
         <span>{dark ? t({ bn: "লাইট মোড", en: "Light mode" }) : t({ bn: "ডার্ক মোড", en: "Dark mode" })}</span>
       )}
