@@ -1964,3 +1964,94 @@ input[type="file"]{display:none!important}
 .how-step-tile-1{background:linear-gradient(135deg,#e30613,#ff4d4d);color:#fff}
 .how-step-tile-2{background:linear-gradient(135deg,#f5b800,#ffc107);color:#1f2937}
 .how-step-tile-3{background:linear-gradient(135deg,#009444,#00b35c);color:#fff}
+
+/* ===== Crooked-layout final pass: hero CTA, banner, footer,
+   admin member card, apply step buttons =====
+   Tailwind arbitrary colours (bg-[#ffc107]) lose to the unlayered
+   button layer, so the hero primary CTA rendered white text on the
+   navy hero with no background. Semantic unlayered rules pin every
+   piece so nothing sits crooked, invisible or stranded. */
+/* Hero CTA: yellow primary clearly visible, white secondary, equal */
+.hero .cta-row>[data-slot="button"].hero-cta-primary{
+  background:#ffc107!important;color:#1f2937!important;border:2px solid #ffc107;
+  font-size:18px;font-weight:800;border-radius:12px;
+  box-shadow:0 10px 24px rgba(0,0,0,.28);
+}
+.hero .cta-row>[data-slot="button"].hero-cta-primary:hover{background:#f5b800!important}
+.hero .cta-row>[data-slot="button"].hero-cta-secondary{
+  background:#fff!important;color:#1b3a9b!important;border:2px solid #fff;
+  font-size:18px;font-weight:800;border-radius:12px;
+  box-shadow:0 10px 24px rgba(0,0,0,.22);
+}
+.hero .cta-row>[data-slot="button"] svg{width:20px;height:20px;flex:none}
+/* Banner: logos same visual height, centred on one baseline */
+.head-grid{align-items:center}
+.logo-cell{display:flex;align-items:center;justify-content:center;min-width:0}
+.govt-logo-img{width:auto;height:clamp(64px,9.5cqw,128px);max-width:100%;object-fit:contain}
+.sit-logo-img{width:auto;height:clamp(64px,9.5cqw,128px);max-width:100%;object-fit:contain}
+@media(max-width:767px){
+  .govt-logo-img,.sit-logo-img{height:56px}
+}
+/* Footer: balanced columns, quick links beside text not stranded
+   at the far right edge with a huge empty middle */
+.footer-strip{
+  grid-template-columns:auto minmax(0,1fr) auto;
+  column-gap:clamp(20px,4vw,56px);align-items:center;
+  padding-left:clamp(16px,3vw,40px);padding-right:clamp(16px,3vw,40px);
+}
+.footer-links{padding-right:0;min-width:150px}
+.footer-links a{padding:4px 0;line-height:1.5}
+.project-box{align-self:center}
+@media(max-width:900px){
+  .footer-strip{grid-template-columns:auto minmax(0,1fr);column-gap:20px}
+  .footer-links{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:12px}
+  .footer-links-title{width:100%;text-align:center}
+}
+@media(max-width:767px){
+  .footer-strip{grid-template-columns:88px minmax(0,1fr);column-gap:12px}
+  .footer-links{display:none}
+}
+/* Admin member card: photo-sized placeholder, visible badges,
+   equal action buttons in a tidy grid */
+.member-card{padding:20px}
+.member-photo-empty{
+  width:84px;height:96px;flex:none;border:1.5px dashed #b9d4f2;
+  border-radius:12px;background:#eef4ff;color:#64748b;
+  font-size:14px;font-weight:800;text-align:center;padding:8px;
+}
+.member-badges [data-slot="badge"],.member-no-badge{
+  display:inline-flex;align-items:center;min-height:34px;
+  padding:6px 14px;border-radius:999px;font-size:14px;font-weight:800;line-height:1.4;
+}
+.member-actions{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin-top:16px;
+}
+.member-actions>[data-slot="button"]{
+  width:100%;min-height:50px;justify-content:center;text-align:center;
+  padding:12px 14px;border-radius:12px;font-size:15.5px;font-weight:800;
+}
+@media(max-width:640px){
+  .member-card{padding:16px}
+  .member-actions{grid-template-columns:1fr 1fr;gap:10px}
+  .member-photo-empty{width:72px;height:86px}
+}
+/* Apply step buttons: sit inside a card aligned with the form,
+   never stranded outside/below it */
+.step-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:#fff;border:1px solid #eef2f7;border-radius:20px;
+  padding:18px 22px;margin:18px auto 0;
+  box-shadow:0 10px 28px rgba(27,58,155,.08);
+}
+.step-nav>[data-slot="button"]{
+  min-height:56px;padding:14px 34px;border-radius:12px;
+  font-size:18px;font-weight:800;justify-content:center;gap:10px;
+}
+.step-nav>[data-slot="button"]:last-child{background:#1b3a9b!important;color:#fff!important}
+.step-nav>[data-slot="button"]:last-child:hover{background:#142a75!important}
+@media(max-width:640px){
+  .step-nav{flex-direction:column;align-items:stretch;padding:16px}
+  .step-nav>[data-slot="button"]{width:100%}
+  .step-nav>span{display:none}
+}

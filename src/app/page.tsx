@@ -81,10 +81,10 @@ export default function HomePage() {
           </h1>
           <p>{t(STR.home.heroSub)}</p>
           <div className="cta-row">
-            <Button size="lg" className="!h-14 gap-2 rounded-xl bg-[#ffc107] !px-10 text-lg font-extrabold text-neutral-900 shadow-md hover:bg-[#f5b800]" render={<Link href="/apply" />}>
+            <Button size="lg" className="hero-cta-primary !h-14 gap-2 rounded-xl bg-[#ffc107] !px-10 text-lg font-extrabold text-neutral-900 shadow-md hover:bg-[#f5b800]" render={<Link href="/apply" />}>
                 {t(STR.home.ctaApply)} <ArrowRight className="h-5 w-5" />
             </Button>
-            <Button size="lg" variant="secondary" className="!h-14 gap-2 rounded-xl !px-10 text-lg font-extrabold shadow-md" render={<Link href="/status" />}>
+            <Button size="lg" variant="secondary" className="hero-cta-secondary !h-14 gap-2 rounded-xl !px-10 text-lg font-extrabold shadow-md" render={<Link href="/status" />}>
                 <SearchCheck className="h-5 w-5" /> {t(STR.home.ctaStatus)}
             </Button>
           </div>

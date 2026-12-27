@@ -102,7 +102,7 @@ export default function MemberCard({
     };
   }, [photoKey, open]);
   return (
-    <Card className="bg-[#fffdf4]">
+    <Card className="member-card bg-[#fffdf4]">
       <CardContent className="pt-4">
         <div className="flex gap-3">
           {photoUrls.photo ? (
@@ -115,7 +115,7 @@ export default function MemberCard({
               unoptimized
             />
           ) : (
-            <div className="flex h-[84px] w-[74px] shrink-0 items-center justify-center rounded-lg border bg-neutral-100 text-xs font-bold text-neutral-500">
+            <div className="member-photo-empty flex h-[84px] w-[74px] shrink-0 items-center justify-center rounded-lg border bg-neutral-100 text-xs font-bold text-neutral-500">
               {t(STR.card.noPhoto)}
             </div>
           )}
