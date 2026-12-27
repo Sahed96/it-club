@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import SiteHeader from "@/components/site-header";
@@ -61,6 +61,15 @@ const ptSansNarrow = localFont({
   variable: "--font-pt-narrow",
   display: "swap",
 });
+
+// Responsive on every screen (320px phones to 1920px monitors):
+// device-width layout, cover so safe-area insets (notch / home bar)
+// reach the bottom nav padding. Zoom stays allowed for accessibility.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "Inventive Technology (IT) Club — SIT Foundation, বগুড়া",

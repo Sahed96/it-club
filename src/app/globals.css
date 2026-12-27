@@ -3205,3 +3205,155 @@ body{font-size:17px;line-height:1.65}
   .success-modal-inner,.submit-overlay-card{animation:none}
   .submit-spinner{animation-duration:2.4s}
 }
+
+/* ===== Responsive pass: every screen 320px to 1920px =====
+   Long phones, short phones, wide phones, tablets, laptops and big
+   PC monitors. Measured risks this layer closes:
+   (1) .member-grid minmax(320px,1fr) is wider than a 320px phone's
+       content column (~264px after page + dashboard padding), so
+       admin cards clipped at the edge;
+   (2) fee amounts are nowrap (money icon + amount) at 19px, wider
+       than a fee card's inner width below ~400px, so the amount
+       spilled out of its card;
+   (3) the 5-tab bottom nav (48px icon pill + nowrap label) is
+       squeezed at 320-360px;
+   (4) review/fee tables kept a fixed 220/245px column, leaving the
+       value column a sliver on small phones;
+   (5) banner type sized in cqw kept growing past 1700px, so on a
+       1920 monitor the header dwarfed the capped content column.
+   Rules are unlayered + semantic, same as every layer above, so the
+   global reset cannot defeat them. Nothing here changes colours,
+   alignment or the nothing-squeezed spacing rhythm at normal sizes;
+   it only scales geometry down/up at the extremes. */
+
+/* --- Global guards, all widths --- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video{max-width:100%;height:auto}
+.member-card dl,.member-card h3,.digital-card,.profile-card,
+.footer-strip .footer-text,.review-table td,.fee td{
+  overflow-wrap:break-word;
+}
+.member-grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.digital-card .dc-row{flex-wrap:wrap}
+.digital-card .dc-row>*{min-width:0;overflow-wrap:anywhere}
+/* iOS Safari zooms the page when a focused input is under 16px;
+   keep every control at/above that so phones never jump on tap. */
+main input,main select,main textarea,
+[data-slot="input"],[data-slot="select-trigger"]{font-size:max(16px,1em)}
+
+/* --- Small phones: 480px and below (most Android phones) --- */
+@media(max-width:480px){
+  .home-stats{gap:8px}
+  .stat2{padding:14px 6px}
+  .home-stats .stat2>div.stat-icon{width:44px;height:44px}
+  .home-stats .stat2>div.stat-icon svg{width:23px;height:23px}
+  .stat-num{font-size:34px}
+  .stat-num-text{font-size:17.5px}
+  .stat-num-text--date{font-size:16.5px}
+  .stat-label{font-size:13.5px}
+  .home-stats .stat2>.stat-sub{font-size:13px}
+  /* Fee amount must fit its own card: scale with the screen. */
+  .fee-cards{gap:8px}
+  .fee-card{padding:14px 6px}
+  .fee-amount{font-size:clamp(14.5px,4.6vw,19px)}
+  .fee-label{font-size:13.5px}
+  .fee-total .fee-total-amount{font-size:27px}
+  .fee-total .fee-total-break{white-space:normal;text-align:center}
+  .contact-card{padding:15px 14px;column-gap:12px}
+  .contact-card-phone{font-size:18px}
+  .contact-card-actions{gap:10px}
+  .contact-round{width:48px;height:48px}
+  .review-table{font-size:15.5px}
+  .review-table th{width:36%}
+  .review-table th,.review-table td{padding:8px 9px}
+  .fee{font-size:15.5px}
+  .fee td{padding:8px 7px}
+  .fee .c1{width:40px}
+  .fee .c3{width:auto}
+  .dropzone{padding:13px;gap:10px}
+  .dropzone .dz-thumb{flex-basis:76px;width:76px;height:76px}
+  .dropzone .dz-icon{flex-basis:40px;width:40px;height:40px}
+}
+
+/* --- Very small / narrow phones: 380px and below (320-360px) --- */
+@media(max-width:380px){
+  .mobile-bottom-nav-inner{padding:5px 4px}
+  .mobile-bottom-nav-tab{min-height:54px;padding:5px 2px;gap:2px}
+  .mobile-bottom-nav-icon{width:40px;height:26px}
+  .mobile-bottom-nav-icon svg{width:20px;height:20px}
+  .mobile-bottom-nav-label{font-size:10.5px}
+  .goal-card{padding:13px}
+  .goal-card h3{font-size:15.5px}
+  .goal-card p{font-size:14px}
+  .goal-card [data-slot="card-content"]>span,
+  .goal-chip{padding:5px 10px;font-size:12px;white-space:normal}
+  .how-card{padding:16px 10px}
+  .how-card h3{font-size:15.5px}
+  .how-card p{font-size:14px}
+  .how-step-tile{width:56px;height:56px}
+  .group{padding:18px 13px}
+  .step-chip{font-size:13.5px;padding:8px 6px}
+  .login-form{padding:20px 14px 22px}
+  .profile-card{padding:18px 14px;gap:13px}
+  .profile-avatar{width:56px;height:56px}
+  .profile-name{font-size:18px}
+  .admin-main [data-slot="card-content"]{padding:16px 13px}
+  .admin-main .member-card[data-slot="card"]{padding:16px 13px}
+  .member-card .member-head{gap:12px}
+  .member-card .member-photo,
+  .member-card .member-photo-empty{width:64px;height:74px}
+  .member-actions [data-slot="button"],
+  .member-actions .member-details-btn{font-size:14px;padding:11px 6px}
+  .admin-main .min-w-\[240px\]{min-width:0!important}
+  .toolbar input[type=text]{min-width:0}
+  [data-slot="dialog-content"]{padding:19px 15px}
+  .success-modal-title{font-size:22px;padding:0 28px}
+  .footer-strip{grid-template-columns:78px minmax(0,1fr);column-gap:11px;padding-left:13px;padding-right:13px}
+  .footer-strip .footer-text{font-size:13px}
+  .footer-strip .footer-icon{flex-basis:26px;width:26px;height:26px;padding:5px}
+  .footer-strip .project-box{font-size:13.5px;padding:12px 4px}
+  .quote{font-size:16px;padding:17px 13px}
+  .hero h1{font-size:25px}
+  .section h2,.contact h2{font-size:21px}
+}
+/* Banner on narrow phones: logos/title step down together so the
+   centre column keeps breathing room instead of clipping. */
+@container (max-width:400px){
+  .head{padding:8px 7px 9px}
+  .head-grid{grid-template-columns:46px minmax(0,1fr) 56px;gap:4px 6px}
+  .govt-logo-img,.sit-logo-img{height:46px}
+  .site-title{font-size:18.5px}
+  .govt-approved{font-size:13px}
+  .approved-by{font-size:10px}
+  .badge-area{grid-template-columns:78px minmax(0,1fr);gap:0 6px}
+  .nsda-badge strong{font-size:18px}
+  .nsda-badge .enlisted{font-size:9px}
+  .nsda-badge small{font-size:8px}
+  .projects-label{font-size:12px}
+  .projects-list{font-size:9.3px;line-height:1.42;padding:6px 7px}
+}
+
+/* --- Landscape phones / short screens: less vertical bulk --- */
+@media(max-height:520px) and (min-width:560px){
+  .hero{padding-top:20px;padding-bottom:22px}
+  .section{padding:22px 0}
+  .login-art>.auth-art{width:150px;height:150px}
+  .auth-art{width:150px;height:150px}
+  .nf-wrap{padding:20px 0 28px}
+}
+
+/* --- Big PC monitors: banner stops growing, content already capped.
+   cqw type is capped so 1920px looks like a larger 1600px, not a
+   billboard header over a narrow column. --- */
+@media(min-width:1700px){
+  .site-title{font-size:min(3.02cqw,52px)}
+  .govt-approved{font-size:min(2.38cqw,40px)}
+  .approved-by{font-size:min(1.56cqw,26px)}
+  .nsda-badge strong{font-size:min(3.05cqw,50px)}
+  .nsda-badge .enlisted{font-size:min(1.42cqw,23px)}
+  .nsda-badge small{font-size:min(1.02cqw,17px)}
+  .projects-label{font-size:min(2.35cqw,38px)}
+  .projects-list{font-size:min(1.62cqw,27px)}
+  .footer-strip .footer-text{font-size:22px}
+}
