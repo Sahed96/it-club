@@ -317,7 +317,7 @@ export const STR = {
   login: {
     secure: L("নিরাপদ লগইন", "Secure login"),
     adminSide: L(
-      "স্বাগতম! লগইন করে অ্যাডমিন ড্যাশবোর্ডে যান",
+      "স্বাগতম! লগইন করে আপনার ড্যাশবোর্ডে যান",
       "Welcome! Log in to open the admin dashboard",
     ),
     statusSide: L(
