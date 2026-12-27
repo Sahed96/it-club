@@ -97,17 +97,6 @@ export default function HomePage() {
               {t(STR.home.statsApps)}
             </div>
           </div>
-          <div className="stat2 amber">
-            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-700 shadow-sm">
-              <Target className="h-6 w-6" aria-hidden />
-            </div>
-            <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
-              {num(GOALS.length)}
-            </div>
-            <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
-              {t(STR.home.statsGoals)}
-            </div>
-          </div>
         </section>
       </Reveal>
 
