@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, Globe, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, Globe, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Reveal from "@/components/reveal";
@@ -95,6 +95,17 @@ export default function HomePage() {
             </div>
             <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
               {t(STR.home.statsApps)}
+            </div>
+          </div>
+          <div className="stat2 amber">
+            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-700 shadow-sm">
+              <CalendarDays className="h-6 w-6" aria-hidden />
+            </div>
+            <div className="text-xl font-extrabold text-[#1b3a9b] sm:text-2xl">
+              শীঘ্রই জানানো হবে
+            </div>
+            <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
+              পরবর্তী সেমিনার
             </div>
           </div>
         </section>
