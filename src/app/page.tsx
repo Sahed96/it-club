@@ -72,7 +72,9 @@ export default function HomePage() {
 
       <div className="slogan">{CLUB.slogan}</div>
 
-      <Reveal>
+      {/* Hero is NOT wrapped in Reveal: the yellow CTA must be fully
+          visible on first paint, never blank/faded waiting for an
+          animation (banner pushes the hero low on phones). */}
         <section className="hero">
           <h1>
             {t(STR.home.heroTitleA)}
@@ -89,7 +91,6 @@ export default function HomePage() {
             </Button>
           </div>
         </section>
-      </Reveal>
 
       {/* Stats strip (Helpline-style): pastel cards, icon tile, a big
           count-up number and a small label. Numbers come from the
@@ -200,8 +201,9 @@ export default function HomePage() {
             {HOW_STEPS.map((s, i) => {
               const StepIcon = STEP_ICONS[i % STEP_ICONS.length];
               return (
-                <Card key={s.no} className="how-card card-has-watermark relative overflow-hidden border-0 bg-gradient-to-b from-white to-[#e8f0fe] text-center shadow-none">
-                  <StepIcon className="card-watermark" aria-hidden />
+                <Card key={s.no} className="how-card relative overflow-hidden border-0 bg-gradient-to-b from-white to-[#e8f0fe] text-center shadow-none">
+                  {/* Exactly one icon per step: the coloured tile below.
+                      No watermark copy of the same icon behind it. */}
                   <CardContent className="how-card-content relative pt-5">
                     <span className="how-step-no">{num(s.no)}</span>
                     <div className={`how-step-tile how-step-tile-${i % 4} mx-auto mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full ${STEP_TILES[i % STEP_TILES.length]}`}>

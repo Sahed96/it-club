@@ -441,9 +441,15 @@ export default function AdminPage() {
     <>
       {!authed && (
         <div className="page-title">
-          <div className="bn">{t(STR.admin.title)}</div>
-          <div className="en">{STR.admin.title.en}</div>
-          <div className="established">{t(STR.admin.sub)}</div>
+          {/* Heading follows the active tab: register tab must not
+              still say Login at the top of the page. */}
+          <div className="bn">{mode === "login" ? "লগইন" : "রেজিস্ট্রেশন"}</div>
+          <div className="en">{mode === "login" ? "Login" : "Registration"}</div>
+          <div className="established">
+            {mode === "login"
+              ? "স্বাগতম! লগইন করে আপনার ড্যাশবোর্ডে যান"
+              : "নতুন অ্যাকাউন্ট খুলে সদস্যপদের আবেদন করুন"}
+          </div>
         </div>
       )}
 
@@ -453,7 +459,7 @@ export default function AdminPage() {
         ) : !authed ? (
           <LoginSplit
             variant={mode}
-            artLabel={t(STR.admin.loginTitle)}
+            artLabel={mode === "login" ? "লগইন করুন" : "রেজিস্ট্রেশন করুন"}
             caption={mode === "login" ? t(STR.login.adminSide) : t(STR.login.registerSide)}
             title={
               <>

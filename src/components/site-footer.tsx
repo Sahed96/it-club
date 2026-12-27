@@ -11,13 +11,10 @@ export default function SiteFooter() {
         Head Office
       </div>
       <div className="footer-text">
-        <p><FaMapMarkerAlt className="footer-icon" aria-hidden /><span><span className="r">S</span>arkerbari, <span className="r">M</span>
-          alatinagar, P.O Box No. 65, <span className="r">B</span>ogura-5800,{" "}
-          <span className="r">B</span>angladesh.</span></p>
+        <p><FaMapMarkerAlt className="footer-icon" aria-hidden /><span>Sarkerbari, Malatinagar, P.O Box No. 65, Bogura-5800, Bangladesh.</span></p>
         <p><FaMobileAlt className="footer-icon" aria-hidden /><span>Mobile :{" "}
           <a href="tel:+8801731982526">01731-982526</a></span></p>
-        <p><FaWhatsapp className="footer-icon" aria-hidden /><span>{" "}
-          <span className="r">WhatsApp: 01511-982526</span>, 01929-991901</span></p>
+        <p><FaWhatsapp className="footer-icon" aria-hidden /><span>WhatsApp: 01511-982526, 01929-991901</span></p>
         <p><FaGlobe className="footer-icon" aria-hidden /><span>Web Site :{" "}
           <a href="https://www.sitfoundation.org" target="_blank" rel="noopener">
             www.sitfoundation.org
@@ -31,6 +28,7 @@ export default function SiteFooter() {
         <a href="/apply">আবেদন করুন</a>
         <a href="/status">আমার স্ট্যাটাস</a>
         <a href="/admin">লগইন</a>
+        <a href="/admin">ড্যাশবোর্ড</a>
       </nav>
     </footer>
   );

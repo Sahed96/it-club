@@ -199,7 +199,7 @@ export default function MemberCard({
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
               render={
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" className="member-details-btn">
                   <Eye className="h-4 w-4" /> {t(STR.card.details)}
                 </Button>
               }
