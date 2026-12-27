@@ -655,3 +655,13 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .contact .network{margin-top:12px}
 .contact .address{border-radius:14px;max-width:860px;margin-left:auto;margin-right:auto}
 .contact .founder{margin-top:14px}
+/* Mobile: how steps 2x2, fee cards compact rows */
+@media(max-width:640px){
+  .how-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .how-card h3{font-size:16px}
+  .how-card p{font-size:13.5px!important;line-height:1.55}
+  .fee-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .fee-card{padding:16px 6px}
+  .fee-amount{font-size:19px}
+  .fee-label{font-size:13px}
+}
