@@ -11,30 +11,19 @@ export default function SiteFooter() {
         Head Office
       </div>
       <div className="footer-text">
-        <p>
-          <FaMapMarkerAlt className="footer-icon" aria-hidden />
-          <span className="r">S</span>arkerbari, <span className="r">M</span>
+        <p><FaMapMarkerAlt className="footer-icon" aria-hidden /><span><span className="r">S</span>arkerbari, <span className="r">M</span>
           alatinagar, P.O Box No. 65, <span className="r">B</span>ogura-5800,{" "}
-          <span className="r">B</span>angladesh.
-        </p>
-        <p>
-          <FaMobileAlt className="footer-icon" aria-hidden /> Mobile :{" "}
-          <a href="tel:+8801731982526">01731-982526</a>
-        </p>
-        <p>
-          <FaWhatsapp className="footer-icon" aria-hidden />{" "}
-          <span className="r">WhatsApp: 01511-982526</span>, 01929-991901
-        </p>
-        <p>
-          <FaGlobe className="footer-icon" aria-hidden /> Web Site :{" "}
+          <span className="r">B</span>angladesh.</span></p>
+        <p><FaMobileAlt className="footer-icon" aria-hidden /><span>Mobile :{" "}
+          <a href="tel:+8801731982526">01731-982526</a></span></p>
+        <p><FaWhatsapp className="footer-icon" aria-hidden /><span>{" "}
+          <span className="r">WhatsApp: 01511-982526</span>, 01929-991901</span></p>
+        <p><FaGlobe className="footer-icon" aria-hidden /><span>Web Site :{" "}
           <a href="https://www.sitfoundation.org" target="_blank" rel="noopener">
             www.sitfoundation.org
-          </a>
-        </p>
-        <p>
-          <FaEnvelope className="footer-icon" aria-hidden /> E-mail :{" "}
-          <a href="mailto:msarker558@gmail.com">msarker558@gmail.com</a>
-        </p>
+          </a></span></p>
+        <p><FaEnvelope className="footer-icon" aria-hidden /><span>E-mail :{" "}
+          <a href="mailto:msarker558@gmail.com">msarker558@gmail.com</a></span></p>
       </div>
       <nav className="footer-links" aria-label="দ্রুত লিংক">
         <p className="footer-links-title">দ্রুত লিংক</p>

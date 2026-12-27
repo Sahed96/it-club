@@ -732,3 +732,5 @@ main{padding-bottom:0!important}
 @media(max-width:760px){.footer-text{text-align:left}}
 .footer-text p{display:flex;align-items:center;gap:0}
 .footer-icon{flex:0 0 auto}
+.footer-text{font-family:var(--font-inter),Arial,sans-serif}
+.footer-text p{align-items:flex-start}
