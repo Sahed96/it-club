@@ -1683,3 +1683,120 @@ input[type="file"]{display:none!important}
   .goal-card p{font-size:13.5px!important;line-height:1.6;margin-bottom:12px}
   .goal-chip{padding:5px 10px;font-size:12px}
 }
+
+/* ===== Layout balance pass: tablet nav, topic cards, hero CTA,
+   container width, login inputs, grid balance, padding.
+   Unlayered final layer; design only, no functionality change. */
+/* Container: content column capped and centred on wide PC, banner and
+   hero stay full-bleed inside the sheet. */
+:root{--container:1240px;--pad:clamp(16px,3vw,40px)}
+.body{padding-left:var(--pad);padding-right:var(--pad)}
+.section,.contact{width:min(var(--container),100%);margin-left:auto;margin-right:auto}
+.section{padding:40px 0}
+.section .sub{margin-bottom:24px;line-height:1.6}
+.quote{width:min(920px,100%)}
+@media(max-width:640px){.section{padding:30px 0}.section .sub{margin-bottom:18px}}
+
+/* Tablet nav (768-1024): five pills on one line, never wrapped or
+   squeezed; bottom bar stays phones-only. */
+@media(min-width:768px) and (max-width:1024px){
+  .topnav{flex-wrap:nowrap;gap:4px;padding:10px 12px}
+  .topnav a.nav-link{padding:10px 13px;font-size:15px;min-height:48px}
+  .topnav a.nav-link>span{gap:7px}
+  .topnav a.nav-link svg{width:16px;height:16px;flex:none}
+}
+@media(min-width:768px) and (max-width:860px){
+  .topnav{gap:2px;padding:10px 8px}
+  .topnav a.nav-link{padding:9px 10px;font-size:14px}
+}
+
+/* Topic (goal) cards: 4+4 on PC at every width (the 8-in-one-row rule
+   squeezed text and hid icons on wide screens), 2 on tablet and
+   phone. Equal height, icon tile always visible top-right. */
+.goals-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+@media(min-width:1700px){.goals-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1100px){.goals-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:640px){.goals-grid{gap:12px}}
+.goal-card{height:100%;min-width:0;padding:22px;overflow:hidden}
+.goal-card [data-slot="card-content"]{
+  display:flex;flex-direction:column;height:100%;min-width:0;padding:0;
+}
+.goal-card [data-slot="card-content"]>div:first-child{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;
+}
+.goal-tile{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:48px;height:48px;flex:none;border-radius:14px;
+}
+.goal-tile svg{width:24px;height:24px;flex:none}
+.goal-card h3{font-size:18px;line-height:1.45;margin:0 0 8px;overflow-wrap:break-word}
+.goal-card p{font-size:15.5px;line-height:1.65;margin:0 0 16px;overflow-wrap:break-word}
+.goal-card [data-slot="card-content"]>span{
+  margin-top:auto;align-self:flex-start;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:999px;line-height:1.45;background:#e8f0fe;color:#1b3a9b;font-size:13.5px;font-weight:800;
+}
+@media(max-width:1100px){
+  .goal-tile{width:44px;height:44px}
+  .goal-tile svg{width:22px;height:22px}
+  .goal-card{padding:20px}
+}
+@media(max-width:640px){
+  .goal-card{padding:16px}
+  .goal-card h3{font-size:16px}
+  .goal-card p{font-size:14.5px}
+  .goal-tile{width:40px;height:40px;border-radius:12px}
+  .goal-tile svg{width:20px;height:20px}
+}
+
+/* Hero CTA: two equal roomy buttons, centred; stacked full-width on
+   phones with breathing room. */
+.hero{padding:clamp(28px,4.5vw,48px) var(--pad)}
+.hero p{max-width:760px;margin-left:auto;margin-right:auto;line-height:1.65}
+.hero .cta-row{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
+  gap:16px;max-width:760px;margin:26px auto 0;
+}
+.hero .cta-row>[data-slot="button"]{
+  flex:1 1 260px;max-width:340px;min-height:58px;height:58px;
+  padding:14px 28px;justify-content:center;text-align:center;white-space:normal;
+}
+@media(max-width:640px){
+  .hero .cta-row{flex-direction:column;align-items:stretch;gap:14px;max-width:420px}
+  .hero .cta-row>[data-slot="button"]{flex:none;width:100%;max-width:none;min-height:56px}
+}
+
+/* Grid balance: stats, fees, steps and contact share one rhythm. */
+.home-stats{gap:18px;width:min(920px,100%)}
+.stat2{min-width:0;padding:20px 18px}
+.how-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:min(1120px,100%)}
+.how-card{min-width:0;padding:24px 20px}
+@media(max-width:1100px){.how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .home-stats{gap:10px}
+  .stat2{padding:16px 8px}
+  .how-grid{gap:12px}
+  .how-card{padding:20px 14px}
+  .fee-cards{gap:10px}
+  .fee-card{padding:18px 8px;min-width:0}
+}
+
+/* Login: split card balanced, inputs truly full width at every size;
+   tablet stacks art above form instead of squeezing both halves. */
+.login-split{width:min(920px,100%);margin-left:auto;margin-right:auto}
+.login-form{min-width:0;padding:34px 36px}
+.login-form form,.login-form .auth-panel,.login-form .auth-field{width:100%;min-width:0}
+.login-form [data-slot="input"],.login-form input:not([type="hidden"]):not([type="file"]){
+  width:100%!important;min-width:0;box-sizing:border-box;
+}
+@media(min-width:901px){.login-split{grid-template-columns:1fr 1.12fr}}
+@media(max-width:900px){
+  .login-split{grid-template-columns:1fr;max-width:620px}
+  .login-art{padding:20px 20px 4px}
+  .login-form{padding:26px 28px 30px}
+}
+@media(max-width:640px){.login-form{padding:24px 18px 28px}}
+
+/* General padding rhythm: cards and groups breathe equally. */
+.group{padding:28px}
+@media(max-width:767px){.group{padding:22px 18px}}
