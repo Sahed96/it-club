@@ -647,3 +647,6 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
   .govt-approved{font-size:14px}
   .approved-by{font-size:10.5px}
 }
+
+.footer-text p{margin:6px 0;line-height:1.8}
+.footer-icon{display:inline-block;vertical-align:-3px;margin-right:7px;color:#1b3a9b;font-size:19px}
