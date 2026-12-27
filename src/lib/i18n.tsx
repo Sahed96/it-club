@@ -171,7 +171,7 @@ export const STR = {
     copyId: L("আবেদন আইডি কপি করুন", "Copy Application ID"),
     copied: L("আবেদন আইডি কপি হয়েছে।", "Application ID copied."),
     copyFail: L("কপি হয়নি — আইডিটি লিখে রাখুন।", "Could not copy — please write down the ID."),
-    successStatus: L("স্ট্যাটাস: অপেক্ষমাণ — অ্যাডমিন TrxID যাচাই করে অনুমোদন করবেন।", "Status: Pending — the admin will verify the TrxID and approve."),
+    successStatus: L("স্ট্যাটাস: অপেক্ষমাণ — অ্যাডমিন এক ক্লিকে প্রবেশ করে অনুমোদন করবেন।", "Status: Pending — the admin will verify the TrxID and approve."),
     successViewStatus: L("আমার স্ট্যাটাস দেখুন", "View My Status"),
   },
   status: {
@@ -197,7 +197,7 @@ export const STR = {
     memberNoLabel: L("সদস্য নম্বর:", "Member No:"),
     subjectLabel: L("আগ্রহের বিষয়:", "Subject of Interest:"),
     pendingMsg: L(
-      "আপনার আবেদনটি অ্যাডমিনের যাচাইয়ের অপেক্ষায় আছে। TrxID যাচাই হলে অনুমোদন দেওয়া হবে।",
+      "আপনার আবেদনটি অ্যাডমিনের যাচাইয়ের অপেক্ষায় আছে। এক ক্লিকে প্রবেশ হলে অনুমোদন দেওয়া হবে।",
       "Your application is waiting for admin verification. It will be approved once the TrxID is verified.",
     ),
     rejectedMsg: L(
@@ -238,7 +238,7 @@ export const STR = {
     statusAll: L("সব স্ট্যাটাস", "All Statuses"),
     noResults: L("কোনো আবেদন পাওয়া যায়নি। খোঁজার শব্দ বা ছাঁকুনি বদলে দেখুন।", "No applications found. Try a different search or filter."),
     trxNote: L(
-      "TrxID যাচাই: বিকাশ/নগদ স্টেটমেন্টে আবেদনকারীর TrxID ও টাকার পরিমাণ (১,৩০০ টাকা) মিলিয়ে দেখুন — ঠিক থাকলে অনুমোদন দিন।",
+      "এক ক্লিকে প্রবেশ: বিকাশ/নগদ স্টেটমেন্টে আবেদনকারীর TrxID ও টাকার পরিমাণ (১,৩০০ টাকা) মিলিয়ে দেখুন — ঠিক থাকলে অনুমোদন দিন।",
       "TrxID check: match the applicant's TrxID and amount (1,300 BDT) against the bKash/Nagad statement — approve only if they match.",
     ),
     loginOk: L("অ্যাডমিন লগইন সফল হয়েছে।", "Admin login successful."),
@@ -324,8 +324,8 @@ export const STR = {
       "স্বাগতম! মোবাইল নম্বর ও আবেদন আইডি দিয়ে আপনার স্ট্যাটাস দেখুন",
       "Welcome! Check your status with your mobile number and application ID",
     ),
-    adminPill2: L("সদস্য যাচাই ও অনুমোদন", "Verify & approve members"),
-    adminPill3: L("TrxID যাচাই", "TrxID verification"),
+    adminPill2: L("ড্যাশবোর্ডে আবেদনের অবস্থা", "Verify & approve members"),
+    adminPill3: L("এক ক্লিকে প্রবেশ", "TrxID verification"),
     statusPill2: L("ডিজিটাল কার্ড দেখুন", "View digital card"),
     statusPill3: L("এক ক্লিকে স্ট্যাটাস", "One-click status"),
     statusApply: L("এখনো আবেদন করেননি? আবেদন করুন", "Haven't applied yet? Apply now"),
