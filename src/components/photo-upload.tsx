@@ -58,7 +58,8 @@ export default function PhotoUpload({
         role="button"
         tabIndex={0}
         aria-label={label}
-        className={cn("dropzone", dragging && "dragging")}
+        aria-invalid={Boolean(error)}
+        className={cn("dropzone", dragging && "dragging", error && "dropzone-error")}
         onClick={() => inputRef.current?.click()}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {

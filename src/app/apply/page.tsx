@@ -17,7 +17,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import LottiePlayer from "@/components/lottie-player";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import PhotoUpload from "@/components/photo-upload";
 import MoneyText, { MoneyIcon } from "@/components/money-text";
 import { CLUB, FEES, SUBJECTS, TOTAL_FEE } from "@/lib/site";
@@ -109,6 +114,25 @@ function Field({
   );
 }
 
+// Success animation: green ring draws itself, tick strokes in, small
+// confetti dots burst out. Pure SVG + CSS (transform/opacity/stroke
+// only, light on mobile, no external animation file to fetch).
+function SuccessCheck() {
+  return (
+    <div className="success-check" aria-hidden="true">
+      <span className="success-confetti">
+        {Array.from({ length: 12 }).map((_, i) => (
+          <span key={i} className={`confetti-dot confetti-dot-${i + 1}`} />
+        ))}
+      </span>
+      <svg viewBox="0 0 96 96" className="success-check-svg">
+        <circle className="success-ring" cx="48" cy="48" r="42" />
+        <path className="success-tick" d="M30 50 L44 64 L68 36" />
+      </svg>
+    </div>
+  );
+}
+
 export default function ApplyPage() {
   const { lang, t, num } = useLang();
   const [step, setStep] = useState(1);
@@ -119,6 +143,7 @@ export default function ApplyPage() {
   const [previews, setPreviews] = useState<Partial<Record<keyof ApplicationPhotos, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submittedId, setSubmittedId] = useState("");
+  const [successOpen, setSuccessOpen] = useState(false);
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const previewsRef = useRef(previews);
@@ -173,17 +198,20 @@ export default function ApplyPage() {
     setErrors((e) => ({ ...e, [key]: "" }));
   };
 
-  function goStep(next: number) {
+  function goStep(next: number, scroll = true) {
     setStep(next);
     setSummary("");
     const el = panelRef.current;
     if (el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function validateStep(n: number): boolean {
+  // Pure per-step check: returns the error map, touches no state, so
+  // submit can check every step at once (the old chained validateStep
+  // calls overwrote each other's errors and always jumped to step 1).
+  function stepErrors(n: number): Record<string, string> {
     const e: Record<string, string> = {};
     if (n === 1) {
       if (!isValidName(data.name)) e.name = t(STR.apply.errName);
@@ -211,13 +239,31 @@ export default function ApplyPage() {
       if (!isValidMobile(data.senderMobile)) e.senderMobile = t(STR.apply.errSender);
       if (!isValidTrxId(data.trxId)) e.trxId = t(STR.apply.errTrx);
     }
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    return e;
   }
 
+  // Move focus to the first invalid field so the applicant lands on
+  // exactly what to fix (input, dropdown, upload box or checkbox —
+  // all carry aria-invalid when they have an error).
+  function focusFirstError() {
+    window.setTimeout(() => {
+      const el = panelRef.current?.querySelector<HTMLElement>(
+        '[aria-invalid="true"]',
+      );
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+    }, 80);
+  }
+
+  // Required fields gate every step: nothing moves forward until the
+  // current step is fully valid.
   function nextStep() {
-    if (!validateStep(step)) {
+    const e = stepErrors(step);
+    setErrors(e);
+    if (Object.keys(e).length > 0) {
       setSummary(t(STR.apply.errSummary));
+      focusFirstError();
       return;
     }
     goStep(step + 1);
@@ -246,9 +292,24 @@ export default function ApplyPage() {
   }
 
   async function submit() {
-    if (!validateStep(1) || !validateStep(2) || !validateStep(3)) {
-      setSummary(t(STR.apply.errSummary));
-      goStep(1);
+    if (submitting) return;
+    // Re-check every step, not just the review screen: an earlier
+    // field cleared after passing its step must still block submit.
+    for (const n of [1, 2, 3]) {
+      const e = stepErrors(n);
+      if (Object.keys(e).length > 0) {
+        setErrors(e);
+        goStep(n, false);
+        setSummary(t(STR.apply.errSummary));
+        focusFirstError();
+        return;
+      }
+    }
+    if (loggedIn === false) {
+      const message = "আবেদন জমা দিতে আগে লগইন বা রেজিস্ট্রেশন করুন।";
+      setSummary(message);
+      toast.error(message);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     setSubmitting(true);
@@ -281,6 +342,8 @@ export default function ApplyPage() {
       };
       const saved = await submitApplication(app);
       setSubmittedId(saved.id);
+      setSuccessOpen(true);
+      toast.success(t(STR.apply.successTitle));
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       const message = friendlyError(err);
@@ -301,13 +364,39 @@ export default function ApplyPage() {
 
   if (submittedId) {
     return (
+      <>
+      <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
+        <DialogContent className="success-modal">
+          <div className="success-modal-inner">
+            <SuccessCheck />
+            <DialogTitle className="success-modal-title">
+              {t(STR.apply.successTitle)}
+            </DialogTitle>
+            <DialogDescription className="success-modal-desc">
+              {t(STR.apply.successSave)}
+            </DialogDescription>
+            <div className="success-modal-id num-latin">{submittedId}</div>
+            <p className="success-modal-status">{t(STR.apply.successStatus)}</p>
+            <p className="success-modal-next">{t(STR.apply.successNext)}</p>
+            <div className="success-modal-actions">
+              <Button type="button" variant="outline" onClick={copyId} className="font-bold">
+                <Copy className="h-4 w-4" /> {t(STR.apply.copyId)}
+              </Button>
+              <Button
+                className="bg-[#1b3a9b] font-extrabold hover:bg-[#142a75]"
+                render={<Link href="/status" />}
+              >
+                {t(STR.apply.successViewStatus)}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setSuccessOpen(false)}>
+                {t(STR.apply.successClose)}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       <div className="success-box">
-        <LottiePlayer
-          src="/lottie/success-check.json"
-          label={t(STR.apply.successTitle)}
-          loop={false}
-          className="mx-auto h-28 w-28"
-        />
+        <SuccessCheck />
         <h2>
           <CheckCircle2 className="mr-2 inline h-7 w-7" />
           {t(STR.apply.successTitle)}
@@ -334,6 +423,7 @@ export default function ApplyPage() {
           </Button>
         </p>
       </div>
+      </>
     );
   }
 
@@ -446,7 +536,7 @@ export default function ApplyPage() {
               </Field>
               <Field label={t(STR.apply.fGender)} required error={errors.gender}>
                 <Select value={data.gender} onValueChange={(v) => set("gender", v ?? "")}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-invalid={Boolean(errors.gender)}>
                     <SelectValue placeholder={t(STR.apply.select)} />
                   </SelectTrigger>
                   <SelectContent>
@@ -458,7 +548,7 @@ export default function ApplyPage() {
               </Field>
               <Field label={t(STR.apply.fSubject)} required error={errors.subject} full>
                 <Select value={data.subject} onValueChange={(v) => set("subject", v ?? "")}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-invalid={Boolean(errors.subject)}>
                     <SelectValue placeholder={t(STR.apply.select)} />
                   </SelectTrigger>
                   <SelectContent>
@@ -610,7 +700,7 @@ export default function ApplyPage() {
             <div className="fgrid">
               <Field label={t(STR.apply.payMethod)} required error={errors.payMethod}>
                 <Select value={data.payMethod} onValueChange={(v) => set("payMethod", v ?? "")}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-invalid={Boolean(errors.payMethod)}>
                     <SelectValue placeholder={t(STR.apply.select)} />
                   </SelectTrigger>
                   <SelectContent>
@@ -696,6 +786,15 @@ export default function ApplyPage() {
       </div>
       </div>
 
+      {submitting && (
+        <div className="submit-overlay" role="status" aria-live="polite">
+          <div className="submit-overlay-card">
+            <span className="submit-spinner" aria-hidden="true" />
+            <p className="submit-overlay-title">{t(STR.apply.submitting)}</p>
+            <p className="submit-overlay-note">{t(STR.apply.submittingWait)}</p>
+          </div>
+        </div>
+      )}
     </>
   );
 }

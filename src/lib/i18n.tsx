@@ -173,7 +173,10 @@ export const STR = {
     copyId: L("আবেদন আইডি কপি করুন", "Copy Application ID"),
     copied: L("আবেদন আইডি কপি হয়েছে।", "Application ID copied."),
     copyFail: L("কপি হয়নি — আইডিটি লিখে রাখুন।", "Could not copy — please write down the ID."),
-    successStatus: L("স্ট্যাটাস: অপেক্ষমাণ — অ্যাডমিন এক ক্লিকে প্রবেশ করে অনুমোদন করবেন।", "Status: Pending — the admin will verify the TrxID and approve."),
+    successStatus: L("স্ট্যাটাস: অপেক্ষমাণ — অ্যাডমিন TrxID যাচাই করে অনুমোদন করবেন।", "Status: Pending — the admin will verify the TrxID and approve."),
+    successNext: L("অনুমোদন হলে স্ট্যাটাস পেজে আপনার সদস্য নম্বর ও ডিজিটাল কার্ড দেখতে পাবেন।", "Once approved, your member number and digital card will appear on the status page."),
+    successClose: L("বন্ধ করুন", "Close"),
+    submittingWait: L("ছবিসহ আবেদন পাঠানো হচ্ছে — অনুগ্রহ করে অপেক্ষা করুন, পেজ বন্ধ করবেন না।", "Sending your application with photos — please wait, do not close the page."),
     successViewStatus: L("আমার স্ট্যাটাস দেখুন", "View My Status"),
   },
   status: {
