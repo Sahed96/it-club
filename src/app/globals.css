@@ -626,3 +626,8 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .contact-card-phone{font-weight:900;color:#1b3a9b;font-size:19px}
 .contact-card-hint{font-size:13px;font-weight:700;color:#009444}
 @media(max-width:640px){.contact-cards{grid-template-columns:1fr;gap:12px}}
+
+.contact-card-actions{display:inline-flex;gap:16px;margin-top:12px;position:relative}
+.contact-round{display:inline-flex;height:54px;width:54px;align-items:center;justify-content:center;border-radius:50%;color:#fff;text-decoration:none}
+.contact-round.call{background:linear-gradient(135deg,#1b3a9b,#0072bc);box-shadow:0 6px 16px rgba(27,58,155,.3)}
+.contact-round.whatsapp{background:linear-gradient(135deg,#009444,#22c55e);box-shadow:0 6px 16px rgba(0,148,68,.3)}

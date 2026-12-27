@@ -216,35 +216,21 @@ export default function HomePage() {
         <section className="contact">
           <h2>{t(STR.home.contactTitle)}</h2>
           <div className="sub">{t(STR.home.contactSub)}</div>
-          {/* Big action buttons — the club's own official IT number
-              (CONTACTS[0], ০১৯০৫-৩৫৩৫৬০). No other number is used here. */}
-          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <a
-              href={`https://wa.me/${CONTACTS[0].tel.replace("+", "")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-action whatsapp"
-            >
-              <MessageCircle className="h-6 w-6" aria-hidden />
-              {t(STR.home.whatsappBtn)}
-            </a>
-            <a
-              href={`tel:${CONTACTS[0].tel}`}
-              className="contact-action call"
-            >
-              <Phone className="h-6 w-6" aria-hidden />
-              {t(STR.home.callBtn)}: {num(CONTACTS[0].phone)}
-            </a>
-          </div>
           <div className="contact-cards">
             {CONTACTS.map((c) => (
-              <a key={c.phone} href={`tel:${c.tel}`} className="contact-card" aria-label={`${lang === "bn" ? c.label : c.labelEn} ${num(c.phone)}`}>
+              <div key={c.phone} className="contact-card">
                 <Phone className="pointer-events-none absolute bottom-5 right-5 h-32 w-32 -rotate-12 text-[#1b3a9b] opacity-[0.06]" aria-hidden />
-                <span className="contact-card-icon"><Phone className="h-7 w-7" strokeWidth={2.1} /></span>
                 <span className="contact-card-name">{lang === "bn" ? c.label : c.labelEn}</span>
                 <span className="contact-card-phone">{num(c.phone)}</span>
-                <span className="contact-card-hint">{lang === "bn" ? "চাপ দিলেই কল হবে" : "Tap to call"}</span>
-              </a>
+                <span className="contact-card-actions">
+                  <a href={`tel:${c.tel}`} className="contact-round call" aria-label={`${lang === "bn" ? "কল করুন" : "Call"} ${num(c.phone)}`}>
+                    <Phone className="h-6 w-6" strokeWidth={2.1} />
+                  </a>
+                  <a href={`https://wa.me/${c.tel.replace("+", "")}`} target="_blank" rel="noopener noreferrer" className="contact-round whatsapp" aria-label={`WhatsApp ${num(c.phone)}`}>
+                    <MessageCircle className="h-6 w-6" strokeWidth={2.1} />
+                  </a>
+                </span>
+              </div>
             ))}
           </div>
 
