@@ -11,7 +11,7 @@ import CountUp from "@/components/count-up";
 import MoneyText, { MoneyIcon } from "@/components/money-text";
 import { CLUB, CONTACTS, FEES, GOALS, HOW_STEPS, TOTAL_FEE } from "@/lib/site";
 import { STR, useLang } from "@/lib/i18n";
-import { fetchPublicCounts } from "@/lib/store";
+import { fetchPublicCounts, fetchSeminar, formatSeminarDate, formatSeminarTime, isSeminarUpcoming, subscribeSeminar, type SeminarInfo } from "@/lib/store";
 
 // Goal icons + pastel tiles (Bogura Helpline style: a small coloured icon
 // tile in each card). The tile sits top-right and fills the empty corner.
@@ -63,6 +63,24 @@ export default function HomePage() {
       alive = false;
     };
   }, []);
+  // Next seminar date, set by the admin (site_settings). No date or a
+  // past date -> the card says "শীঘ্রই জানানো হবে", never a stale date.
+  const [seminar, setSeminar] = useState<SeminarInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetchSeminar()
+        .then((s) => { if (alive) setSeminar(s); })
+        .catch(() => { /* card keeps the placeholder */ });
+    };
+    load();
+    const unsubscribe = subscribeSeminar(load);
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, []);
+  const seminarUpcoming = isSeminarUpcoming(seminar) ? seminar : null;
   return (
     <>
       <div className="page-title">
@@ -124,12 +142,19 @@ export default function HomePage() {
             <div className="stat-icon stat-icon--amber">
               <CalendarDays className="h-6 w-6" aria-hidden />
             </div>
-            <div className="stat-num-text">
-              শীঘ্রই জানানো হবে
+            <div className={`stat-num-text${seminarUpcoming ? " stat-num-text--date" : ""}`}>
+              {seminarUpcoming ? formatSeminarDate(seminarUpcoming.date) : "শীঘ্রই জানানো হবে"}
             </div>
             <div className="stat-label">
               পরবর্তী সেমিনার
             </div>
+            {seminarUpcoming && (seminarUpcoming.time || seminarUpcoming.topic) && (
+              <div className="stat-sub">
+                {[formatSeminarTime(seminarUpcoming.time), seminarUpcoming.topic]
+                  .filter(Boolean)
+                  .join(" • ")}
+              </div>
+            )}
           </div>
         </section>
       </Reveal>

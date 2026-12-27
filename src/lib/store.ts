@@ -363,6 +363,102 @@ export async function fetchPublicCounts(): Promise<{ members: number; applicatio
   };
 }
 
+// --- Next seminar (admin setting, shown on the home stat card) ----------
+// Stored as one row in public.site_settings (key = 'next_seminar',
+// value = {date, time, topic}). Public read, admin-only write (RLS).
+// Until the site_settings SQL has run, fetchSeminar returns null and
+// the home card keeps showing "শীঘ্রই জানানো হবে" — never an error.
+export interface SeminarInfo {
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM (24h) or ""
+  topic: string;
+}
+
+const SEMINAR_KEY = "next_seminar";
+
+export async function fetchSeminar(): Promise<SeminarInfo | null> {
+  try {
+    const { data, error } = await getSupabase()
+      .from("site_settings")
+      .select("value")
+      .eq("key", SEMINAR_KEY)
+      .maybeSingle();
+    if (error || !data?.value) return null;
+    const v = data.value as Partial<SeminarInfo>;
+    if (!v.date || !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return null;
+    return { date: v.date, time: v.time ?? "", topic: v.topic ?? "" };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSeminar(info: SeminarInfo): Promise<void> {
+  const { error } = await getSupabase()
+    .from("site_settings")
+    .upsert(
+      { key: SEMINAR_KEY, value: info, updated_at: new Date().toISOString() },
+      { onConflict: "key" },
+    );
+  if (error) throw error;
+}
+
+export async function clearSeminar(): Promise<void> {
+  const { error } = await getSupabase()
+    .from("site_settings")
+    .delete()
+    .eq("key", SEMINAR_KEY);
+  if (error) throw error;
+}
+
+// Realtime: home card updates the moment the admin saves a new date.
+export function subscribeSeminar(onChange: () => void): () => void {
+  const supabase = getSupabase();
+  const channel = supabase
+    .channel(`site-settings-changes-${++channelSeq}`)
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "site_settings" },
+      () => onChange(),
+    )
+    .subscribe();
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}
+
+const BN_WEEKDAYS = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+
+// "2027-01-09" -> "শনিবার, ৯ জানুয়ারি ২০২৭" (parsed as a local date,
+// so the weekday never shifts with timezone).
+export function formatSeminarDate(dateStr: string): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return "";
+  const dt = new Date(y, m - 1, d);
+  return `${BN_WEEKDAYS[dt.getDay()]}, ${enToBn(d)} ${BN_MONTHS[m - 1]} ${enToBn(y)}`;
+}
+
+// "14:30" -> "বিকাল ২:৩০টা"
+export function formatSeminarTime(timeStr: string): string {
+  const match = /^(\d{2}):(\d{2})$/.exec(timeStr || "");
+  if (!match) return "";
+  const h24 = Number(match[1]);
+  const minute = match[2];
+  const period =
+    h24 < 5 ? "রাত" : h24 < 12 ? "সকাল" : h24 < 15 ? "দুপুর" :
+    h24 < 18 ? "বিকাল" : h24 < 20 ? "সন্ধ্যা" : "রাত";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${period} ${enToBn(h12)}:${enToBn(minute)}টা`;
+}
+
+// A past seminar date is stale — home falls back to "শীঘ্রই জানানো হবে".
+export function isSeminarUpcoming(info: SeminarInfo | null): boolean {
+  if (!info?.date) return false;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return info.date >= today;
+}
+
 export async function updateApplicationRemote(
   id: string,
   patch: Partial<Application>,

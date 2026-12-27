@@ -3058,3 +3058,41 @@ body{font-size:17px;line-height:1.65}
 .db-usage-item p{font-size:15px;font-weight:600;color:#475569;line-height:1.65}
 .db-usage-note{margin-top:10px}
 @media(max-width:900px){.db-usage-grid{grid-template-columns:1fr}}
+
+/* Next seminar: admin setting card (summary) + home stat card date.
+   Semantic unlayered rules so the global reset cannot squeeze them;
+   inputs/buttons keep the site-wide 56px height and parallel edges. */
+.seminar-card{margin-top:20px}
+.seminar-title{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:#1b3a9b;line-height:1.4}
+.seminar-title svg{width:22px;height:22px;flex:none;color:#b45309}
+.seminar-note{margin-top:8px;font-size:15.5px;font-weight:600;color:#475569;line-height:1.7}
+.seminar-form{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:18px;margin-top:18px;align-items:start}
+.seminar-field{display:flex;flex-direction:column;gap:10px;min-width:0}
+.seminar-field label{display:inline-flex;align-items:center;gap:8px;font-size:16.5px;font-weight:800;color:#1e293b;line-height:1.4}
+.seminar-field label svg{width:17px;height:17px;flex:none;color:#1b3a9b}
+.seminar-field input{width:100%;height:56px;box-sizing:border-box;padding:12px 18px;border:1.5px solid #b9d4f2;border-radius:12px;background:#fff;font-size:17px;font-weight:600;color:#1e293b}
+.seminar-field input:focus{border-color:#1b3a9b;outline:none;box-shadow:0 0 0 3px rgba(27,58,155,.15)}
+.seminar-preview{margin-top:16px;padding:14px 18px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;font-size:16px;font-weight:600;color:#92400e;line-height:1.65}
+.seminar-preview strong{color:#1b3a9b}
+.seminar-error{margin-top:14px}
+.seminar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px}
+.seminar-save-btn{min-height:56px;padding:12px 30px;border-radius:12px;background:#1b3a9b;color:#fff;font-size:17px;font-weight:800;gap:10px}
+.seminar-save-btn:hover{background:#142a75}
+.seminar-clear-btn{min-height:56px;padding:12px 24px;border-radius:12px;font-size:16px;font-weight:800;gap:9px}
+.seminar-confirm-text{font-size:16px;font-weight:800;color:#b91c1c}
+@media(max-width:900px){
+  .seminar-form{grid-template-columns:1fr;gap:16px}
+  .seminar-actions{flex-direction:column;align-items:stretch}
+  .seminar-save-btn,.seminar-clear-btn{width:100%;justify-content:center}
+  .seminar-confirm-text{text-align:center}
+}
+/* Home stat card: seminar date + time/topic line under the label. */
+.stat-num-text--date{font-size:23px;line-height:1.35}
+.home-stats .stat2>.stat-sub{
+  grid-column:2;margin-top:5px;font-size:15px;font-weight:700;
+  line-height:1.55;color:#92400e;min-width:0;
+}
+@media(max-width:640px){
+  .stat-num-text--date{font-size:18px}
+  .home-stats .stat2>.stat-sub{grid-column:auto;text-align:center;font-size:14px}
+}

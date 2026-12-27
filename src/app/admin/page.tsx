@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus, FaChartPie, FaClipboardList, FaDownload, FaExclamationTriangle, FaSyncAlt, FaHourglassHalf, FaSearchPlus, FaCheckCircle, FaTimesCircle, FaIdCard, FaDatabase, FaImages } from "react-icons/fa";
+import { FaAward as BadgeCheck, FaCheck as Check, FaLock as Lock, FaSignInAlt as LogIn, FaPlus as Plus, FaSearch as Search, FaShieldAlt as ShieldCheck, FaTimes as X, FaUserPlus, FaEnvelope, FaMobileAlt, FaUser, FaFileCsv, FaFileExcel, FaFileArchive, FaTrashAlt, FaUserShield, FaUserMinus, FaChartPie, FaClipboardList, FaDownload, FaExclamationTriangle, FaSyncAlt, FaHourglassHalf, FaSearchPlus, FaCheckCircle, FaTimesCircle, FaIdCard, FaDatabase, FaImages, FaCalendarAlt, FaRegClock, FaSave } from "react-icons/fa";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,14 +23,19 @@ import ProfileHeader, { profileFromUser, type ProfileInfo } from "@/components/p
 import {
   addAdmin,
   approveApplicationRemote,
+  clearSeminar,
   digitsOnly,
   fetchAdmins,
   fetchApplications,
+  fetchSeminar,
+  formatSeminarDate,
+  formatSeminarTime,
   friendlyError,
   getCurrentUser,
   isCurrentUserAdmin,
   removeAdmin,
   saveManualMemberRemote,
+  saveSeminar,
   signInWithEmail,
   signOut,
   signUpWithEmail,
@@ -107,6 +112,62 @@ export default function AdminPage() {
   const [newAdminEmail, setNewAdminEmail] = useState("");
   const [adminBusy, setAdminBusy] = useState(false);
   const [adminSearch, setAdminSearch] = useState("");
+  // Next seminar setting: date/time/topic shown on the home stat card.
+  const [semDate, setSemDate] = useState("");
+  const [semTime, setSemTime] = useState("");
+  const [semTopic, setSemTopic] = useState("");
+  const [semSaved, setSemSaved] = useState<{ date: string; time: string; topic: string } | null>(null);
+  const [semBusy, setSemBusy] = useState(false);
+  const [semError, setSemError] = useState("");
+  const [confirmClearSeminar, setConfirmClearSeminar] = useState(false);
+  useEffect(() => {
+    if (!authed) return;
+    let alive = true;
+    fetchSeminar().then((s) => {
+      if (!alive || !s) return;
+      setSemSaved(s);
+      setSemDate(s.date);
+      setSemTime(s.time);
+      setSemTopic(s.topic);
+    }).catch(() => { /* setting card starts empty */ });
+    return () => { alive = false; };
+  }, [authed]);
+  async function onSaveSeminar() {
+    if (!semDate) { setSemError("সেমিনারের তারিখ বেছে নিন।"); return; }
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    if (semDate < today) { setSemError("এই তারিখটি অতীতের — সামনের তারিখ বেছে নিন।"); return; }
+    setSemError("");
+    setSemBusy(true);
+    try {
+      const info = { date: semDate, time: semTime, topic: semTopic.trim().slice(0, 80) };
+      await saveSeminar(info);
+      setSemSaved(info);
+      setConfirmClearSeminar(false);
+      toast.success("সেমিনারের তারিখ হোমপেজে বসানো হয়েছে।");
+    } catch (err) {
+      setSemError(friendlyError(err));
+    } finally {
+      setSemBusy(false);
+    }
+  }
+  async function onClearSeminar() {
+    setSemBusy(true);
+    try {
+      await clearSeminar();
+      setSemSaved(null);
+      setSemDate("");
+      setSemTime("");
+      setSemTopic("");
+      setSemError("");
+      setConfirmClearSeminar(false);
+      toast.success("সেমিনারের তারিখ সরানো হয়েছে। হোমপেজে এখন “শীঘ্রই জানানো হবে” দেখাবে।");
+    } catch (err) {
+      setSemError(friendlyError(err));
+    } finally {
+      setSemBusy(false);
+    }
+  }
   const [confirmMakeAdmin, setConfirmMakeAdmin] = useState<Application | null>(null);
   const [confirmRemoveAdmin, setConfirmRemoveAdmin] = useState<string | null>(null);
   const refreshAdmins = useCallback(async () => {
@@ -678,6 +739,65 @@ export default function AdminPage() {
                     <p className="db-usage-note">সর্বশেষ আবেদন: {dbUsage.lastActivity ? new Date(dbUsage.lastActivity).toLocaleDateString("bn-BD") : "এখনো নেই"}</p>
                     <p className="db-usage-note">ডাটাবেজ সচল রাখতে নিয়মিত স্বয়ংক্রিয় চেক চালু রাখা হয়েছে, যাতে ব্যবহার না হলেও বন্ধ (pause) না হয়।</p>
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="seminar-card">
+              <CardContent className="pt-4">
+                <h3 className="seminar-title"><FaCalendarAlt /> পরবর্তী সেমিনার</h3>
+                <p className="seminar-note">
+                  এখানে তারিখ বসালে হোমপেজের “পরবর্তী সেমিনার” কার্ডে সবাই দেখতে পাবে।
+                  তারিখ না থাকলে বা তারিখ পেরিয়ে গেলে কার্ডে “শীঘ্রই জানানো হবে” দেখাবে।
+                </p>
+                <div className="seminar-form">
+                  <div className="seminar-field">
+                    <Label htmlFor="sem-date"><FaCalendarAlt /> তারিখ *</Label>
+                    <Input id="sem-date" type="date" value={semDate}
+                      onChange={(e) => setSemDate(e.target.value)} />
+                  </div>
+                  <div className="seminar-field">
+                    <Label htmlFor="sem-time"><FaRegClock /> সময় (ঐচ্ছিক)</Label>
+                    <Input id="sem-time" type="time" value={semTime}
+                      onChange={(e) => setSemTime(e.target.value)} />
+                  </div>
+                  <div className="seminar-field">
+                    <Label htmlFor="sem-topic">বিষয় (ঐচ্ছিক)</Label>
+                    <Input id="sem-topic" value={semTopic}
+                      onChange={(e) => setSemTopic(sanitizeText(e.target.value, 80))}
+                      placeholder="যেমন: AI ও ফ্রিল্যান্সিং পরিচিতি" maxLength={80} />
+                  </div>
+                </div>
+                {semDate && (
+                  <p className="seminar-preview">
+                    হোমপেজে দেখাবে: <strong>{formatSeminarDate(semDate)}</strong>
+                    {semTime ? <> • {formatSeminarTime(semTime)}</> : null}
+                    {semTopic.trim() ? <> • {semTopic.trim()}</> : null}
+                  </p>
+                )}
+                {semError && <p className="err seminar-error">{semError}</p>}
+                <div className="seminar-actions">
+                  <Button className="seminar-save-btn" disabled={semBusy} onClick={() => void onSaveSeminar()}>
+                    <FaSave className="h-4 w-4" /> {semBusy ? "অপেক্ষা করুন…" : "তারিখ বসান"}
+                  </Button>
+                  {semSaved && (confirmClearSeminar ? (
+                    <>
+                      <span className="seminar-confirm-text">সত্যি তারিখ সরাবেন?</span>
+                      <Button variant="destructive" className="seminar-clear-btn" disabled={semBusy}
+                        onClick={() => void onClearSeminar()}>
+                        <Check className="h-4 w-4" /> হ্যাঁ, সরান
+                      </Button>
+                      <Button variant="outline" className="seminar-clear-btn" disabled={semBusy}
+                        onClick={() => setConfirmClearSeminar(false)}>
+                        <X className="h-4 w-4" /> বাতিল
+                      </Button>
+                    </>
+                  ) : (
+                    <Button variant="outline" className="seminar-clear-btn" disabled={semBusy}
+                      onClick={() => setConfirmClearSeminar(true)}>
+                      <X className="h-4 w-4" /> তারিখ সরান
+                    </Button>
+                  ))}
                 </div>
               </CardContent>
             </Card>
