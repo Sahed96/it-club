@@ -80,7 +80,7 @@ export default function HomePage() {
               <Users className="h-6 w-6" aria-hidden />
             </div>
             <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
-              <CountUp value={memberCount} />
+              {num(memberCount)}
             </div>
             <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
               {t(STR.home.memberCount)}
@@ -91,7 +91,7 @@ export default function HomePage() {
               <FileText className="h-6 w-6" aria-hidden />
             </div>
             <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
-              <CountUp value={appCount} />
+              {num(appCount)}
             </div>
             <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
               {t(STR.home.statsApps)}
@@ -102,7 +102,7 @@ export default function HomePage() {
               <Target className="h-6 w-6" aria-hidden />
             </div>
             <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
-              <CountUp value={GOALS.length} />
+              {num(GOALS.length)}
             </div>
             <div className="mt-1 text-xs font-bold text-neutral-700 sm:text-sm">
               {t(STR.home.statsGoals)}
