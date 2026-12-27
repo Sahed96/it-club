@@ -164,7 +164,8 @@ export default function HomePage() {
             {FEES.map((f, i) => {
               const FeeIcon = FEE_ICONS[i % FEE_ICONS.length];
               return (
-                <div key={f.no} className="fee-card">
+                <div key={f.no} className="fee-card relative overflow-hidden">
+                  <FeeIcon className="pointer-events-none absolute bottom-5 right-5 h-24 w-24 -rotate-12 text-[#1b3a9b] opacity-[0.07]" aria-hidden />
                   <div className={`mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
                     <FeeIcon className="h-7 w-7" strokeWidth={2.2} />
                   </div>
