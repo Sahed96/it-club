@@ -53,7 +53,7 @@ export default function GoogleButton({
         Google দিয়ে লগইন করুন
       </button>
       <p className="mt-2 text-center text-xs text-neutral-500">
-        {context} — Google লগইন গৌণ উপায়।
+        {context}
       </p>
     </div>
   );

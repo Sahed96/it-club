@@ -245,7 +245,7 @@ export const STR = {
     verifying: L("যাচাই শুরু হয়েছে।", "Verification started."),
     approved: L("অনুমোদন হয়েছে — সদস্য নম্বর", "Approved — member number"),
     rejected: L("আবেদনটি বাতিল করা হয়েছে।", "The application was rejected."),
-    googleContext: L("অ্যাডমিন লগইন", "Admin login"),
+    googleContext: L("সহজে প্রবেশ করুন", "Easy sign in"),
     countMembers: L("মোট সদস্য", "Total Members"),
     cancelRequests: L("বাতিলের অনুরোধ", "Cancellation Requests"),
     cancelRequestsNote: L(
