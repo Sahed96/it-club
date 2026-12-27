@@ -665,3 +665,11 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
   .fee-amount{font-size:19px}
   .fee-label{font-size:13px}
 }
+/* Mobile contact cards compact */
+@media(max-width:640px){
+  .contact-cards{gap:12px}
+  .contact-card{padding:16px 14px}
+  .contact-card-phone{font-size:20px;margin-top:4px}
+  .contact-card-actions{margin-top:10px;gap:14px}
+  .contact-round{height:48px;width:48px}
+}
