@@ -15,14 +15,14 @@ import { countMembers, loadApplications, SEED_APPLICATION_COUNT, SEED_MEMBER_COU
 // tile in each card). The tile sits top-right and fills the empty corner.
 const GOAL_ICONS = [Cpu, Code2, BriefcaseBusiness, Network, BrainCircuit, FileSpreadsheet, Presentation, Lightbulb];
 const GOAL_TILES = [
-  "bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-md shadow-sky-200",
-  "bg-gradient-to-br from-emerald-400 to-green-600 text-white shadow-md shadow-green-200",
-  "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-200",
-  "bg-gradient-to-br from-pink-400 to-rose-600 text-white shadow-md shadow-pink-200",
-  "bg-gradient-to-br from-violet-400 to-purple-600 text-white shadow-md shadow-violet-200",
-  "bg-gradient-to-br from-orange-400 to-red-500 text-white shadow-md shadow-orange-200",
-  "bg-gradient-to-br from-cyan-400 to-teal-600 text-white shadow-md shadow-cyan-200",
-  "bg-gradient-to-br from-lime-400 to-green-600 text-white shadow-md shadow-lime-200",
+  "bg-gradient-to-br from-[#1b3a9b] to-[#0072bc] text-white shadow-md shadow-blue-200",
+  "bg-gradient-to-br from-[#009444] to-[#00b35c] text-white shadow-md shadow-green-200",
+  "bg-gradient-to-br from-[#f5b800] to-[#ffc107] text-neutral-900 shadow-md shadow-amber-200",
+  "bg-gradient-to-br from-[#e30613] to-[#ff4d4d] text-white shadow-md shadow-red-200",
+  "bg-gradient-to-br from-[#0072bc] to-[#00a3e0] text-white shadow-md shadow-sky-200",
+  "bg-gradient-to-br from-[#009444] to-[#007a38] text-white shadow-md shadow-green-200",
+  "bg-gradient-to-br from-[#1b3a9b] to-[#2b4fc4] text-white shadow-md shadow-blue-200",
+  "bg-gradient-to-br from-[#e30613] to-[#c40010] text-white shadow-md shadow-red-200",
 ];
 
 export default function HomePage() {
@@ -145,28 +145,17 @@ export default function HomePage() {
         <section className="section" id="fees">
           <h2>{t(STR.home.feesTitle)}</h2>
           <p className="sub">{t(STR.home.feesSub)} {num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}</p>
-          <table className="fee">
-            <tbody>
-              {FEES.map((f) => (
-                <tr key={f.no}>
-                  <td className="c1">{num(f.no)}</td>
-                  <td>{lang === "bn" ? f.label : f.labelEn}</td>
-                  <td className="c3">{lang === "bn" ? f.amount : f.amountEn}</td>
-                </tr>
-              ))}
-              <tr>
-                <td className="c1" />
-                <td>
-                  <strong>{t(STR.home.feeTotal)}</strong>
-                </td>
-                <td className="c3">
-                  <strong>
-                    {num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}
-                  </strong>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div className="fee-cards">
+            {FEES.map((f) => (
+              <div key={f.no} className="fee-card">
+                <div className="fee-amount">{lang === "bn" ? f.amount : f.amountEn}</div>
+                <div className="fee-label">{lang === "bn" ? f.label : f.labelEn}</div>
+              </div>
+            ))}
+          </div>
+          <div className="fee-total">
+            {t(STR.home.feeTotal)} <span>{num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}</span>
+          </div>
           <p className="text-center font-semibold">{t(STR.home.feeNote)}</p>
         </section>
       </Reveal>

@@ -565,3 +565,12 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .goal-card{height:100%}
 /* Very wide PC screens: all 8 goal cards in one line */
 @media(min-width:1700px){.goals-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+/* Fee cards (design 2): three amount cards + navy total bar */
+.fee-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px;margin:0 auto}
+.fee-card{background:#fff;border-radius:18px;padding:22px 12px;text-align:center;box-shadow:0 1px 3px rgba(27,58,155,.08),0 8px 22px rgba(27,58,155,.07)}
+.fee-amount{font-size:30px;font-weight:900;color:#1b3a9b;line-height:1.2}
+.fee-label{margin-top:6px;font-weight:700;color:#333}
+.fee-total{max-width:760px;margin:14px auto 0;background:#1b3a9b;color:#fff;border-radius:16px;padding:16px;text-align:center;font-size:19px;font-weight:900;box-shadow:0 8px 22px rgba(27,58,155,.25)}
+.fee-total span{color:#ffc107}
+@media(max-width:640px){.fee-cards{grid-template-columns:1fr;gap:10px}.fee-card{padding:16px 12px}.fee-amount{font-size:26px}}
