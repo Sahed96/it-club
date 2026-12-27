@@ -97,7 +97,7 @@ export default function HomePage() {
       <Reveal>
         <section aria-label={t(STR.home.memberCount)} className="home-stats">
           <div className="stat2 sky">
-            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-sky-700 shadow-sm">
+            <div className="stat-icon stat-icon--sky">
               <Users className="h-6 w-6" aria-hidden />
             </div>
             <div className="stat-num">
@@ -108,7 +108,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="stat2 green">
-            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-700 shadow-sm">
+            <div className="stat-icon stat-icon--green">
               <FileText className="h-6 w-6" aria-hidden />
             </div>
             <div className="stat-num">
@@ -119,7 +119,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="stat2 amber">
-            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-700 shadow-sm">
+            <div className="stat-icon stat-icon--amber">
               <CalendarDays className="h-6 w-6" aria-hidden />
             </div>
             <div className="stat-num-text">

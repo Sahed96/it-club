@@ -2055,3 +2055,228 @@ input[type="file"]{display:none!important}
   .step-nav>[data-slot="button"]{width:100%}
   .step-nav>span{display:none}
 }
+
+/* ===== Top nav icon and label on one parallel line =====
+   The inner span relied on Tailwind inline-flex/items-center/gap-3.
+   Those layered utilities can lose to the unlayered global reset, so
+   icons sat on the text baseline, higher than the Bengali label and
+   almost touching it. Semantic unlayered rules pin one centred row:
+   fixed-size icon box, clear gap, label optically centred beside it. */
+.topnav a.nav-link{
+  display:inline-flex;align-items:center;justify-content:center;
+  line-height:1.25;
+}
+.topnav a.nav-link>.nav-link-inner{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:10px;min-height:24px;line-height:1.25;
+}
+.topnav a.nav-link .nav-link-icon{
+  display:block;width:18px;height:18px;flex:0 0 18px;
+}
+.topnav a.nav-link .nav-link-label{
+  display:inline-flex;align-items:center;line-height:1.25;
+  padding-top:1px;white-space:nowrap;
+}
+@media(min-width:768px) and (max-width:1024px){
+  .topnav a.nav-link>.nav-link-inner{gap:8px}
+  .topnav a.nav-link .nav-link-icon{width:17px;height:17px;flex-basis:17px}
+}
+@media(min-width:768px) and (max-width:860px){
+  .topnav a.nav-link>.nav-link-inner{gap:7px}
+  .topnav a.nav-link .nav-link-icon{width:16px;height:16px;flex-basis:16px}
+}
+
+/* ===== Side-by-side inputs on one parallel line, every form =====
+   Sahed: some inputs were not parallel with the input beside them.
+   Causes: a label wrapping to two lines pushed its control down while
+   the neighbour stayed up; a hint/error present on one field only
+   shifted the next row; admin pair grids relied on Tailwind utilities.
+   Fix: subgrid rows shared by both fields in a pair (label / control /
+   hint / error), so both controls start and end on the same line
+   whatever the label length. Spacing lives in child margins, not the
+   parent row-gap, so label-to-control stays 10px and pairs keep 24px. */
+.fgrid{
+  display:grid;grid-template-columns:1fr 1fr;
+  column-gap:24px;row-gap:0;align-items:stretch;
+}
+.fgrid>.field{
+  display:grid;grid-template-rows:subgrid;grid-row:span 4;
+  align-self:stretch;align-content:start;min-width:0;
+}
+.fgrid>.field>label{
+  align-self:end;align-items:baseline;gap:6px;
+  margin:0 0 10px;line-height:1.45;
+}
+.fgrid>.field>[data-slot="input"],
+.fgrid>.field>[data-slot="select-trigger"],
+.fgrid>.field>input,.fgrid>.field>select,.fgrid>.field>textarea{
+  align-self:start;width:100%;box-sizing:border-box;margin:0;
+}
+.fgrid>.field>.hint{
+  min-height:24px;margin:8px 0 0;line-height:1.55;
+}
+.fgrid>.field>.err{
+  min-height:22px;margin:6px 0 24px;line-height:1.5;
+}
+@media(max-width:640px){
+  .fgrid{grid-template-columns:1fr;column-gap:0}
+  .fgrid>.field>.err{margin-bottom:20px}
+}
+/* Admin manual entry + member edit dialog: same parallel pairs.
+   Two shared rows (label / control); control carries the pair gap. */
+.form-pair-grid{
+  display:grid;grid-template-columns:1fr;
+  column-gap:24px;row-gap:0;align-items:stretch;
+}
+.form-pair-grid>div{
+  display:grid;grid-template-rows:subgrid;grid-row:span 2;
+  align-self:stretch;align-content:start;min-width:0;
+}
+.form-pair-grid>div>label{
+  align-self:end;align-items:baseline;gap:6px;
+  margin:0 0 10px;line-height:1.45;
+}
+.form-pair-grid>div>[data-slot="input"],
+.form-pair-grid>div>[data-slot="select-trigger"],
+.form-pair-grid>div>input,.form-pair-grid>div>select{
+  align-self:start;width:100%;box-sizing:border-box;margin:0 0 24px;
+}
+@media(min-width:640px){
+  .form-pair-grid{grid-template-columns:1fr 1fr}
+}
+/* One control box everywhere: same height, same edges, text centred
+   vertically in inputs and dropdowns alike. */
+[data-slot="input"],[data-slot="select-trigger"]{
+  box-sizing:border-box;height:56px;min-height:56px;vertical-align:top;
+}
+[data-slot="select-trigger"]{
+  display:flex;align-items:center;justify-content:space-between;
+}
+[data-slot="select-value"]{
+  display:flex;align-items:center;min-width:0;line-height:1.4;
+}
+/* Auth/status labels: icon and text on one centred line, inputs full
+   width with identical left/right edges down the column. */
+.auth-field>label{align-items:center;gap:10px;line-height:1.45}
+.auth-field>label svg{width:18px;height:18px;flex:none}
+.auth-field>[data-slot="input"],
+.auth-field>[data-slot="select-trigger"]{
+  width:100%;box-sizing:border-box;margin:0;
+}
+/* Admin toolbar: search and filter controls share one baseline even
+   when a label wraps; candidate search icon centred in its field;
+   add-admin input and button exactly the same height. */
+.admin-toolbar{align-items:flex-end}
+.admin-toolbar .admin-search>label,
+.admin-toolbar .admin-filter>label{
+  display:flex;align-items:flex-end;min-height:26px;margin:0 0 10px;
+}
+.admin-candidate-search{position:relative;width:100%}
+.admin-candidate-search>svg{
+  position:absolute;left:18px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;color:#64748b;pointer-events:none;z-index:1;
+}
+.admin-candidate-search>[data-slot="input"]{
+  width:100%;box-sizing:border-box;padding-left:52px;
+}
+.admin-add-row{align-items:flex-end;gap:14px}
+.admin-add-row [data-slot="input"]{margin-top:0}
+.admin-add-row>[data-slot="button"]{
+  height:56px;min-height:56px;align-self:flex-end;
+}
+
+/* ===== Stat card icon and number on one parallel line =====
+   Sahed screenshot: the round icon sat low beside the big number.
+   Cause: the icon spanned both grid rows (number row plus label
+   row), so it centred between number and label, below the number
+   line. Fix: icon lives in the number row only, both boxes the
+   same 56px height and vertically centred, so icon centre and
+   number centre share one line. The label stays under the number.
+   align-content center keeps the three cards parallel with each
+   other even though the seminar text wraps to two lines. */
+.home-stats{align-items:stretch}
+.stat2{
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:auto auto;column-gap:16px;row-gap:4px;
+  align-items:center;align-content:center;height:100%;
+  box-sizing:border-box;
+}
+.home-stats .stat2>div.stat-icon{
+  grid-column:1;grid-row:1;align-self:center;justify-self:center;
+  display:flex;align-items:center;justify-content:center;
+  width:56px;height:56px;margin:0;flex:none;
+  border-radius:50%;background:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+.home-stats .stat2.sky>div.stat-icon{color:#0072bc}
+.home-stats .stat2.green>div.stat-icon{color:#009444}
+.home-stats .stat2.amber>div.stat-icon{color:#b45309}
+.home-stats .stat2>div.stat-icon svg{display:block;width:26px;height:26px}
+.home-stats .stat2>.stat-num,.home-stats .stat2>.stat-num-text{
+  grid-column:2;grid-row:1;align-self:center;
+  display:flex;align-items:center;min-height:56px;min-width:0;
+}
+.home-stats .stat2>.stat-label{
+  grid-column:2;grid-row:2;align-self:start;margin-top:0;
+}
+/* Admin stat cards: icon centred on the same axis as the number. */
+.stat-card{display:flex;flex-direction:column;align-items:center;text-align:center}
+.stat-card .stat-icon{
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 10px;
+}
+.stat-card .n,.stat-card .l{width:100%;text-align:center}
+@media(max-width:640px){
+  .stat2{
+    grid-template-columns:1fr;grid-template-rows:auto auto auto;
+    justify-items:center;text-align:center;row-gap:4px;
+  }
+  .home-stats .stat2>div.stat-icon{
+    grid-column:1;grid-row:1;width:48px;height:48px;
+  }
+  .home-stats .stat2>div.stat-icon svg{width:22px;height:22px}
+  .home-stats .stat2>.stat-num,.home-stats .stat2>.stat-num-text{
+    grid-column:1;grid-row:2;justify-content:center;
+    min-height:0;text-align:center;
+  }
+  .home-stats .stat2>.stat-label{
+    grid-column:1;grid-row:3;text-align:center;
+  }
+}
+
+/* ===== Colourful gradient stat icons =====
+   Sahed asked for colour in the stat icons too. The home tiles were
+   white circles with a small coloured glyph, easy to miss beside the
+   big bold numbers. Each tile now carries a site-palette gradient
+   with a bold white glyph (dark glyph on yellow for contrast) and a
+   matching soft shadow. Size and grid placement are unchanged, so
+   icon centre and number centre stay on one parallel line. Admin
+   stat badges get the same gradient treatment for consistency. */
+.home-stats .stat2>div.stat-icon--sky{
+  background:linear-gradient(135deg,#1b3a9b,#0072bc);
+  color:#fff;box-shadow:0 8px 20px rgba(0,114,188,.35);
+}
+.home-stats .stat2>div.stat-icon--green{
+  background:linear-gradient(135deg,#009444,#00b35c);
+  color:#fff;box-shadow:0 8px 20px rgba(0,148,68,.35);
+}
+.home-stats .stat2>div.stat-icon--amber{
+  background:linear-gradient(135deg,#f5b800,#ffc107);
+  color:#7c2d12;box-shadow:0 8px 20px rgba(245,184,0,.40);
+}
+.home-stats .stat2>div.stat-icon svg{width:28px;height:28px}
+@media(max-width:640px){
+  .home-stats .stat2>div.stat-icon svg{width:24px;height:24px}
+}
+/* Admin dashboard stat badges: same colourful gradient family. */
+.stat-card .stat-icon{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,#1b3a9b,#0072bc);
+  color:#fff;box-shadow:0 8px 20px rgba(0,114,188,.30);
+}
+.stat-card .stat-icon svg{width:24px;height:24px}
+.stat-card:nth-child(2) .stat-icon{background:linear-gradient(135deg,#009444,#00b35c);box-shadow:0 8px 20px rgba(0,148,68,.30)}
+.stat-card:nth-child(3) .stat-icon{background:linear-gradient(135deg,#f5b800,#ffc107);color:#7c2d12;box-shadow:0 8px 20px rgba(245,184,0,.38)}
+.stat-card:nth-child(4) .stat-icon{background:linear-gradient(135deg,#0072bc,#38bdf8);box-shadow:0 8px 20px rgba(0,114,188,.30)}
+.stat-card:nth-child(5) .stat-icon{background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 8px 20px rgba(21,128,61,.30)}
+.stat-card:nth-child(6) .stat-icon{background:linear-gradient(135deg,#e30613,#ff4d4d);box-shadow:0 8px 20px rgba(227,6,19,.30)}

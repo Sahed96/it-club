@@ -89,7 +89,7 @@ function Field({
         {label} {required && <span className="req">*</span>}
       </label>
       {children}
-      {hint && <p className="hint">{hint}</p>}
+      <p className="hint">{hint || ""}</p>
       <p className="err">{error || ""}</p>
     </div>
   );

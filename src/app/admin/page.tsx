@@ -667,7 +667,7 @@ export default function AdminPage() {
 
                 <div className="mt-5">
                   <Label htmlFor="adm-search">আবেদনকারী খুঁজুন (নাম / মোবাইল / Gmail)</Label>
-                  <div className="relative mt-1">
+                  <div className="admin-candidate-search relative mt-1">
                     <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
                     <Input id="adm-search" value={adminSearch} onChange={(e) => setAdminSearch(e.target.value)}
                       placeholder="নাম, মোবাইল নম্বর বা Gmail লিখুন" className="pl-12" />
@@ -708,7 +708,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-end gap-3">
+                <div className="admin-add-row mt-5 flex flex-wrap items-end gap-3">
                   <div className="min-w-[240px] flex-1">
                     <Label htmlFor="adm-email">অথবা সরাসরি Gmail বসিয়ে অ্যাডমিন যোগ করুন</Label>
                     <Input id="adm-email" type="email" value={newAdminEmail}
@@ -784,7 +784,7 @@ export default function AdminPage() {
                     <p className="mb-3 text-sm font-semibold text-neutral-600">
                       {t(STR.admin.entryNote)}
                     </p>
-                    <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="form-pair-grid grid gap-6 sm:grid-cols-2">
                       <div>
                         <Label htmlFor="en-name">{t(STR.admin.entryName)} *</Label>
                         <Input
