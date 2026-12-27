@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FileText, Home, SearchCheck, ShieldCheck } from "lucide-react";
+import { FileText, Home, SearchCheck, LogIn } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STR, useLang } from "@/lib/i18n";
 import { dashboardHref } from "@/lib/store";
@@ -11,7 +11,7 @@ export const NAV_ITEMS = [
   { href: "/", key: "home", icon: Home },
   { href: "/apply", key: "apply", icon: FileText },
   { href: "/status", key: "status", icon: SearchCheck },
-  { href: "/admin", key: "admin", icon: ShieldCheck },
+  { href: "/admin", key: "admin", icon: LogIn },
 ] as const;
 
 // Top navigation — PC/tablet only (mobile uses the bottom bar).
@@ -21,7 +21,6 @@ export default function TopNav() {
   const { t } = useLang();
   return (
     <nav className="topnav hidden md:flex" aria-label="প্রধান মেনু">
-      <span className="brand">{t(STR.nav.brand)}</span>
       {NAV_ITEMS.map(({ href, key, icon: Icon }) => (
         <Link
           key={href}
@@ -44,8 +43,6 @@ export default function TopNav() {
           </span>
         </Link>
       ))}
-      <span className="ml-auto inline-flex items-center gap-1">
-      </span>
     </nav>
   );
 }

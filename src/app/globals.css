@@ -153,9 +153,9 @@ input,select,textarea,button{font:inherit}
 .muted{color:#555}
 
 /* ===== Top navigation — shob page-e eki ===== */
-.topnav{background:#1b3a9b;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px var(--pad)}
+.topnav{background:#1b3a9b;color:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;padding:10px var(--pad)}
 .topnav .brand{font-weight:700;font-size:18px;margin-right:auto;white-space:nowrap}
-.topnav a.nav-link{color:#fff;text-decoration:none;font-weight:600;padding:7px 14px;border-radius:8px;white-space:nowrap}
+.topnav a.nav-link{color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:9px 20px;border-radius:999px;white-space:nowrap;transition:background .15s}
 .topnav a.nav-link:hover{background:rgba(255,255,255,.16)}
 .topnav a.nav-link.active{background:#fff;color:#1b3a9b}
 .topnav a.nav-cta{background:#ffc107;color:#111;font-weight:800}

@@ -75,8 +75,8 @@ export default function HomePage() {
           (localStorage demo data), so they are real, not made up. */}
       <Reveal>
         <section aria-label={t(STR.home.memberCount)} className="mx-auto grid max-w-3xl grid-cols-3 gap-2 sm:gap-4">
-          <div className="rounded-2xl bg-sky-100 p-3 text-center sm:p-5">
-            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm">
+          <div className="flex flex-col items-center gap-1 rounded-2xl border border-sky-200 bg-sky-100 px-3 py-5 text-center shadow-sm sm:py-6">
+            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-sky-700 shadow-sm">
               <Users className="h-6 w-6" aria-hidden />
             </div>
             <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
@@ -86,8 +86,8 @@ export default function HomePage() {
               {t(STR.home.memberCount)}
             </div>
           </div>
-          <div className="rounded-2xl bg-green-100 p-3 text-center sm:p-5">
-            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-green-700 shadow-sm">
+          <div className="flex flex-col items-center gap-1 rounded-2xl border border-green-200 bg-green-100 px-3 py-5 text-center shadow-sm sm:py-6">
+            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-green-700 shadow-sm">
               <FileText className="h-6 w-6" aria-hidden />
             </div>
             <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">
@@ -97,8 +97,8 @@ export default function HomePage() {
               {t(STR.home.statsApps)}
             </div>
           </div>
-          <div className="rounded-2xl bg-amber-100 p-3 text-center sm:p-5">
-            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-amber-700 shadow-sm">
+          <div className="flex flex-col items-center gap-1 rounded-2xl border border-amber-200 bg-amber-100 px-3 py-5 text-center shadow-sm sm:py-6">
+            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-700 shadow-sm">
               <Target className="h-6 w-6" aria-hidden />
             </div>
             <div className="text-2xl font-extrabold text-[#1b3a9b] sm:text-4xl">

@@ -27,7 +27,7 @@ export const STR = {
     home: L("হোম", "Home"),
     apply: L("আবেদন করুন", "Apply"),
     status: L("আমার স্ট্যাটাস", "My Status"),
-    admin: L("অ্যাডমিন", "Admin"),
+    admin: L("লগইন", "Login"),
     brand: L("আইটি ক্লাব", "IT Club"),
   },
   common: {
@@ -368,8 +368,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(LANG_KEY);
-      if (saved === "bn" || saved === "en") setLangState(saved);
+      // Language toggle removed for now (Sahed, 2026-12-27): the site
+      // is Bengali-only until he asks for it back, whatever an old
+      // visit saved in this browser.
+      localStorage.removeItem(LANG_KEY);
     } catch {
       /* ignore */
     }
