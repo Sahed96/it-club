@@ -236,27 +236,17 @@ export default function HomePage() {
               {t(STR.home.callBtn)}: {num(CONTACTS[0].phone)}
             </a>
           </div>
-          <table>
-            <tbody>
-              <tr>
-                <th className="c0" />
-                <th>{t(STR.home.inCharge)}</th>
-                <th>{t(STR.home.mobile)}</th>
-              </tr>
-              {CONTACTS.map((c, i) => (
-                <tr key={c.phone}>
-                  <td className="c0">{num(["ক.", "খ.", "গ."][i])}</td>
-                  <td>{lang === "bn" ? c.label : c.labelEn}</td>
-                  <td>
-                    <a href={`tel:${c.tel}`}>
-                      <Phone className="mr-1 inline h-4 w-4" />
-                      {num(c.phone)}
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="contact-cards">
+            {CONTACTS.map((c) => (
+              <a key={c.phone} href={`tel:${c.tel}`} className="contact-card" aria-label={`${lang === "bn" ? c.label : c.labelEn} ${num(c.phone)}`}>
+                <Phone className="pointer-events-none absolute bottom-5 right-5 h-32 w-32 -rotate-12 text-[#1b3a9b] opacity-[0.06]" aria-hidden />
+                <span className="contact-card-icon"><Phone className="h-7 w-7" strokeWidth={2.1} /></span>
+                <span className="contact-card-name">{lang === "bn" ? c.label : c.labelEn}</span>
+                <span className="contact-card-phone">{num(c.phone)}</span>
+                <span className="contact-card-hint">{lang === "bn" ? "চাপ দিলেই কল হবে" : "Tap to call"}</span>
+              </a>
+            ))}
+          </div>
 
           <p className="time">
             <span className="lbl">{t(STR.home.hoursLabel)}</span> <Clock3 className="mr-1 inline h-5 w-5" />

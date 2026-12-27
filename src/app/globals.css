@@ -617,3 +617,12 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .open-form-btn{margin-top:30px!important}
 .how-card h3{margin-bottom:10px}
 .how-card p{line-height:1.7}
+
+/* Contact cards: whole card taps to call */
+.contact-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:920px;margin:0 auto}
+.contact-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:26px 14px;text-align:center;text-decoration:none;box-shadow:0 1px 3px rgba(27,58,155,.08),0 8px 22px rgba(27,58,155,.07)}
+.contact-card-icon{display:inline-flex;height:56px;width:56px;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#1b3a9b,#0072bc);color:#fff;box-shadow:0 6px 16px rgba(27,58,155,.3);margin-bottom:8px}
+.contact-card-name{font-weight:800;color:#111;font-size:17px}
+.contact-card-phone{font-weight:900;color:#1b3a9b;font-size:19px}
+.contact-card-hint{font-size:13px;font-weight:700;color:#009444}
+@media(max-width:640px){.contact-cards{grid-template-columns:1fr;gap:12px}}
