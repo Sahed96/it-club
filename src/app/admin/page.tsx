@@ -42,6 +42,19 @@ import {
 import { STR, payMethodLabel, useLang } from "@/lib/i18n";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import { SUBJECTS } from "@/lib/site";
+import PasswordStrength from "@/components/password-strength";
+import {
+  isValidEmail,
+  isValidMobile,
+  isValidName,
+  isValidTrxId,
+  passwordStrength,
+  sanitizeEmail,
+  sanitizeMobile,
+  sanitizeName,
+  sanitizeText,
+  sanitizeTrxId,
+} from "@/lib/validation";
 import { downloadCsv, downloadExcel, downloadZipWithPhotos } from "@/lib/admin-export";
 
 export default function AdminPage() {
@@ -107,7 +120,7 @@ export default function AdminPage() {
   const adminEmails = useMemo(() => new Set(admins.map((a) => a.email.toLowerCase())), [admins]);
   async function onAddAdmin(email: string) {
     const clean = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { toast.error("সঠিক Gmail ঠিকানা লিখুন।"); return; }
+    if (!isValidEmail(clean)) { toast.error("সঠিক Gmail ঠিকানা লিখুন।"); return; }
     setAdminBusy(true);
     try {
       await addAdmin(clean);
@@ -245,7 +258,7 @@ export default function AdminPage() {
   }, [refresh, router]);
 
   async function login() {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!isValidEmail(email)) {
       setLoginError("সঠিক ইমেইল ঠিকানা লিখুন।");
       return;
     }
@@ -275,12 +288,13 @@ export default function AdminPage() {
   }
 
   async function register() {
-    if (!regName.trim()) return setRegError("আপনার নাম লিখুন।");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regEmail.trim()))
+    if (!isValidName(regName)) return setRegError("আপনার পুরো নাম লিখুন।");
+    if (!isValidEmail(regEmail))
       return setRegError("সঠিক ইমেইল ঠিকানা লিখুন।");
-    if (!/^01[3-9]\d{8}$/.test(digitsOnly(regPhone)))
-      return setRegError("সঠিক ১১ অঙ্কের মোবাইল নম্বর লিখুন।");
-    if (regPass.length < 6) return setRegError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+    if (!isValidMobile(regPhone))
+      return setRegError("সঠিক ১১ অঙ্কের মোবাইল নম্বর লিখুন (01XXXXXXXXX)।");
+    if (!passwordStrength(regPass).acceptable)
+      return setRegError("পাসওয়ার্ড শক্তিশালী করুন: কমপক্ষে ৮ অক্ষর, অক্ষর ও সংখ্যা মিলিয়ে দিন। নিচের পয়েন্টগুলো দেখুন।");
     if (regPass !== regPass2) return setRegError("দুইবার দেওয়া পাসওয়ার্ড মিলছে না।");
     setRegError("");
     setBusy(true);
@@ -359,7 +373,8 @@ export default function AdminPage() {
 
   async function submitEntry() {
     const mobile = digitsOnly(entryMobile);
-    if (!entryName.trim() || !/^01[3-9]\d{8}$/.test(mobile) || !entrySubject) {
+    if (!isValidName(entryName) || !isValidMobile(mobile) || !entrySubject ||
+        (entryTrx && !isValidTrxId(entryTrx))) {
       setEntryError(t(STR.admin.entryError));
       return;
     }
@@ -468,13 +483,13 @@ export default function AdminPage() {
               <div className="auth-panel space-y-6" key="login">
                 <div className="auth-field">
                   <Label htmlFor="ad-email">ইমেইল</Label>
-                  <Input id="ad-email" value={email} onChange={(e) => setEmail(e.target.value)}
-                    placeholder="example@mail.com" type="email" inputMode="email" autoComplete="email" />
+                  <Input id="ad-email" value={email} onChange={(e) => setEmail(sanitizeEmail(e.target.value))}
+                    placeholder="example@mail.com" type="email" inputMode="email" autoComplete="email" maxLength={254} />
                 </div>
                 <div className="auth-field">
                   <Label htmlFor="ad-pass">{t(STR.admin.passLabel)}</Label>
                   <Input id="ad-pass" type="password" value={password}
-                    onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
+                    onChange={(e) => setPassword(e.target.value.slice(0, 72))} placeholder="••••••••" maxLength={72}
                     autoComplete="current-password"
                     onKeyDown={(e) => { if (e.key === "Enter") login(); }} />
                 </div>
@@ -493,29 +508,37 @@ export default function AdminPage() {
               <div className="auth-panel space-y-6" key="register">
                 <div className="auth-field">
                   <Label htmlFor="rg-name"><FaUser className="h-4 w-4 text-[#1b3a9b]" /> নাম *</Label>
-                  <Input id="rg-name" value={regName} onChange={(e) => setRegName(e.target.value)}
-                    placeholder="আপনার পুরো নাম" autoComplete="name" />
+                  <Input id="rg-name" value={regName} onChange={(e) => setRegName(sanitizeName(e.target.value))}
+                    placeholder="আপনার পুরো নাম" autoComplete="name" maxLength={80} />
                 </div>
                 <div className="auth-field">
                   <Label htmlFor="rg-email"><FaEnvelope className="h-4 w-4 text-[#1b3a9b]" /> ইমেইল *</Label>
-                  <Input id="rg-email" type="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)}
-                    placeholder="example@mail.com" autoComplete="email" />
+                  <Input id="rg-email" type="email" value={regEmail} onChange={(e) => setRegEmail(sanitizeEmail(e.target.value))}
+                    placeholder="example@mail.com" autoComplete="email" inputMode="email" maxLength={254} />
                 </div>
                 <div className="auth-field">
                   <Label htmlFor="rg-phone"><FaMobileAlt className="h-4 w-4 text-[#1b3a9b]" /> ফোন নম্বর *</Label>
                   <Input id="rg-phone" type="tel" inputMode="tel" value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value)} placeholder="01XXXXXXXXX" autoComplete="tel" />
+                    onChange={(e) => setRegPhone(sanitizeMobile(e.target.value))} placeholder="01XXXXXXXXX" autoComplete="tel" maxLength={11} />
+                  {regPhone && <p className="hint">{num(regPhone.length)}/১১ অঙ্ক{isValidMobile(regPhone) ? " — ঠিক আছে" : ""}</p>}
                 </div>
                 <div className="auth-field">
                   <Label htmlFor="rg-pass"><Lock className="h-4 w-4 text-[#1b3a9b]" /> পাসওয়ার্ড *</Label>
-                  <Input id="rg-pass" type="password" value={regPass} onChange={(e) => setRegPass(e.target.value)}
-                    placeholder="কমপক্ষে ৬ অক্ষর" autoComplete="new-password" />
+                  <Input id="rg-pass" type="password" value={regPass} onChange={(e) => setRegPass(e.target.value.slice(0, 72))}
+                    placeholder="কমপক্ষে ৮ অক্ষর, অক্ষর ও সংখ্যা মিলিয়ে" autoComplete="new-password" maxLength={72} />
+                  <PasswordStrength password={regPass} />
                 </div>
                 <div className="auth-field">
                   <Label htmlFor="rg-pass2"><Lock className="h-4 w-4 text-[#1b3a9b]" /> আবার পাসওয়ার্ড *</Label>
-                  <Input id="rg-pass2" type="password" value={regPass2} onChange={(e) => setRegPass2(e.target.value)}
-                    placeholder="পাসওয়ার্ড আবার লিখুন" autoComplete="new-password"
+                  <Input id="rg-pass2" type="password" value={regPass2} onChange={(e) => setRegPass2(e.target.value.slice(0, 72))}
+                    placeholder="পাসওয়ার্ড আবার লিখুন" autoComplete="new-password" maxLength={72}
+                    aria-invalid={Boolean(regPass2 && regPass !== regPass2)}
                     onKeyDown={(e) => { if (e.key === "Enter") register(); }} />
+                  {regPass2 && (
+                    <p className={regPass === regPass2 ? "hint pw-match-ok" : "err"}>
+                      {regPass === regPass2 ? "পাসওয়ার্ড মিলেছে" : "দুইবার দেওয়া পাসওয়ার্ড মিলছে না"}
+                    </p>
+                  )}
                 </div>
                 {regError && <p className="err">{regError}</p>}
                 <Button className="auth-submit-btn h-14 w-full rounded-[14px] bg-[#1b3a9b] text-[18px] font-extrabold shadow-[0_10px_24px_rgba(27,58,155,.28)] hover:bg-[#142a75]" onClick={register} disabled={busy}>
@@ -669,8 +692,8 @@ export default function AdminPage() {
                   <Label htmlFor="adm-search">আবেদনকারী খুঁজুন (নাম / মোবাইল / Gmail)</Label>
                   <div className="admin-candidate-search relative mt-1">
                     <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
-                    <Input id="adm-search" value={adminSearch} onChange={(e) => setAdminSearch(e.target.value)}
-                      placeholder="নাম, মোবাইল নম্বর বা Gmail লিখুন" className="pl-12" />
+                    <Input id="adm-search" value={adminSearch} onChange={(e) => setAdminSearch(sanitizeText(e.target.value, 80))}
+                      placeholder="নাম, মোবাইল নম্বর বা Gmail লিখুন" className="pl-12" maxLength={80} autoComplete="off" />
                   </div>
                   {adminSearch.trim() && adminCandidates.length === 0 && (
                     <p className="mt-2 text-sm font-semibold text-neutral-600">এই খোঁজে কোনো আবেদনকারী পাওয়া যায়নি।</p>
@@ -712,8 +735,8 @@ export default function AdminPage() {
                   <div className="min-w-[240px] flex-1">
                     <Label htmlFor="adm-email">অথবা সরাসরি Gmail বসিয়ে অ্যাডমিন যোগ করুন</Label>
                     <Input id="adm-email" type="email" value={newAdminEmail}
-                      onChange={(e) => setNewAdminEmail(e.target.value)}
-                      placeholder="example@gmail.com" autoComplete="off" className="mt-1"
+                      onChange={(e) => setNewAdminEmail(sanitizeEmail(e.target.value))}
+                      placeholder="example@gmail.com" autoComplete="off" className="mt-1" maxLength={254} inputMode="email"
                       onKeyDown={(e) => { if (e.key === "Enter") void onAddAdmin(newAdminEmail); }} />
                   </div>
                   <Button className="min-h-[56px] bg-[#1b3a9b] px-7 font-extrabold hover:bg-[#142a75]"
@@ -790,8 +813,8 @@ export default function AdminPage() {
                         <Input
                           id="en-name"
                           value={entryName}
-                          onChange={(e) => setEntryName(e.target.value)}
-                          placeholder="সদস্যের পুরো নাম লিখুন"
+                          onChange={(e) => setEntryName(sanitizeName(e.target.value))}
+                          placeholder="সদস্যের পুরো নাম লিখুন" maxLength={80}
                         />
                       </div>
                       <div>
@@ -799,8 +822,8 @@ export default function AdminPage() {
                         <Input
                           id="en-father"
                           value={entryFather}
-                          onChange={(e) => setEntryFather(e.target.value)}
-                          placeholder="পিতার পুরো নাম লিখুন"
+                          onChange={(e) => setEntryFather(sanitizeName(e.target.value))}
+                          placeholder="পিতার পুরো নাম লিখুন" maxLength={80}
                         />
                       </div>
                       <div>
@@ -810,8 +833,8 @@ export default function AdminPage() {
                           type="tel"
                           inputMode="tel"
                           value={entryMobile}
-                          onChange={(e) => setEntryMobile(e.target.value)}
-                          placeholder="01XXXXXXXXX"
+                          onChange={(e) => setEntryMobile(sanitizeMobile(e.target.value))}
+                          placeholder="01XXXXXXXXX" maxLength={11}
                         />
                       </div>
                       <div>
@@ -834,8 +857,8 @@ export default function AdminPage() {
                         <Input
                           id="en-school"
                           value={entrySchool}
-                          onChange={(e) => setEntrySchool(e.target.value)}
-                          placeholder="স্কুল / কলেজ / প্রতিষ্ঠানের নাম"
+                          onChange={(e) => setEntrySchool(sanitizeText(e.target.value, 120))}
+                          placeholder="স্কুল / কলেজ / প্রতিষ্ঠানের নাম" maxLength={120}
                         />
                       </div>
                       <div>
@@ -855,9 +878,9 @@ export default function AdminPage() {
                         <Input
                           id="en-trx"
                           value={entryTrx}
-                          onChange={(e) => setEntryTrx(e.target.value.toUpperCase())}
+                          onChange={(e) => setEntryTrx(sanitizeTrxId(e.target.value))}
                           autoComplete="off"
-                          placeholder="যেমন: 9HX7K2M4PQ"
+                          placeholder="যেমন: 9HX7K2M4PQ" maxLength={15}
                           style={{ textTransform: "uppercase" }}
                         />
                       </div>
@@ -912,8 +935,8 @@ export default function AdminPage() {
                     id="admin-search-input"
                     type="text"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={t(STR.admin.searchPh)}
+                    onChange={(e) => setQuery(sanitizeText(e.target.value, 80))}
+                    placeholder={t(STR.admin.searchPh)} maxLength={80} autoComplete="off"
                     className="admin-search-input"
                   />
                 </div>

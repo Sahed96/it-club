@@ -15,6 +15,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import StatusBadge from "@/components/status-badge";
+import {
+  isValidEmail,
+  isValidMobile,
+  isValidName,
+  sanitizeEmail,
+  sanitizeMobile,
+  sanitizeName,
+  sanitizeText,
+} from "@/lib/validation";
 import { signedPhotoUrl, type Application } from "@/lib/store";
 import {
   STR,
@@ -55,16 +64,42 @@ export default function MemberCard({
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [draft, setDraft] = useState<Partial<Application>>({});
-  const editField = (label: string, key: keyof Application) => (
-    <div key={key}>
-      <Label>{label}</Label>
-      <Input
-        value={String(draft[key] ?? app[key] ?? "")}
-        onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
-        placeholder={`${label} লিখুন`}
-      />
-    </div>
-  );
+  const [editError, setEditError] = useState("");
+  const editField = (label: string, key: keyof Application) => {
+    const sanitize =
+      key === "mobile"
+        ? sanitizeMobile
+        : key === "email"
+          ? sanitizeEmail
+          : key === "name" || key === "father" || key === "mother"
+            ? sanitizeName
+            : (v: string) => sanitizeText(v, key === "address" ? 300 : 120);
+    return (
+      <div key={key}>
+        <Label>{label}</Label>
+        <Input
+          value={String(draft[key] ?? app[key] ?? "")}
+          onChange={(e) => setDraft((d) => ({ ...d, [key]: sanitize(e.target.value) }))}
+          placeholder={`${label} লিখুন`}
+          type={key === "mobile" ? "tel" : key === "email" ? "email" : "text"}
+          inputMode={key === "mobile" ? "tel" : key === "email" ? "email" : undefined}
+          maxLength={key === "mobile" ? 11 : key === "email" ? 254 : key === "address" ? 300 : 120}
+          autoComplete="off"
+        />
+      </div>
+    );
+  };
+  function saveEdit() {
+    const merged = { ...app, ...draft };
+    if (!isValidName(merged.name)) return setEditError("সঠিক পুরো নাম লিখুন।");
+    if (!isValidMobile(merged.mobile))
+      return setEditError("সঠিক ১১ অঙ্কের মোবাইল নম্বর লিখুন (01XXXXXXXXX)।");
+    if (merged.email && !isValidEmail(merged.email))
+      return setEditError("সঠিক ইমেইল ঠিকানা লিখুন।");
+    setEditError("");
+    onEdit?.(app.id, draft);
+    setEditOpen(false);
+  }
   const { lang, t, num } = useLang();
   const [open, setOpen] = useState(false);
   // Photos are storage paths in the private bucket; resolve signed URLs.
@@ -234,7 +269,7 @@ export default function MemberCard({
             </Button>
           )}
           {onEdit && !deletedAt && (
-            <Button size="sm" variant="outline" onClick={() => { setDraft({}); setEditOpen(true); }}>
+            <Button size="sm" variant="outline" onClick={() => { setDraft({}); setEditError(""); setEditOpen(true); }}>
               <FaEdit className="h-4 w-4" /> সম্পাদনা
             </Button>
           )}
@@ -267,9 +302,10 @@ export default function MemberCard({
               {editField("পিতার নাম", "father")}
               {editField("মাতার নাম", "mother")}
             </div>
+            {editError && <p className="err mt-2">{editError}</p>}
             <div className="modal-actions mt-2 flex flex-wrap justify-end">
               <Button variant="outline" onClick={() => setEditOpen(false)}><X className="h-4 w-4" /> বাতিল</Button>
-              <Button className="bg-[#1b3a9b] hover:bg-[#142a75]" onClick={() => { onEdit?.(app.id, draft); setEditOpen(false); }}>
+              <Button className="bg-[#1b3a9b] hover:bg-[#142a75]" onClick={saveEdit}>
                 <Check className="h-4 w-4" /> সংরক্ষণ করুন
               </Button>
             </div>

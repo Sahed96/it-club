@@ -2304,3 +2304,26 @@ input[type="file"]{display:none!important}
   .group>.step-nav>span{display:none}
   .fgrid>.field>.err:empty{margin-bottom:16px}
 }
+
+/* ===== Input validation: password strength meter =====
+   Registration password shows a 5-bar meter (red -> amber -> green)
+   and a point-by-point checklist that ticks as each rule is met.
+   Semantic unlayered classes so the global reset cannot squeeze it. */
+.pw-strength{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.pw-bars{display:flex;gap:6px}
+.pw-bar{flex:1;height:8px;border-radius:99px;background:#e2e8f0;transition:background .25s ease}
+.pw-bar--weak{background:#e30613}
+.pw-bar--mid{background:#f5b800}
+.pw-bar--strong{background:#009444}
+.pw-label{font-size:15px;font-weight:600;color:#475569;line-height:1.5}
+.pw-label strong.pw-bar--weak{background:none;color:#e30613}
+.pw-label strong.pw-bar--mid{background:none;color:#b45309}
+.pw-label strong.pw-bar--strong{background:none;color:#009444}
+.pw-checks{list-style:none;display:flex;flex-direction:column;gap:6px}
+.pw-check{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:#94a3b8;line-height:1.5}
+.pw-check svg{width:15px;height:15px;flex-shrink:0}
+.pw-check.ok{color:#009444}
+.pw-match-ok{color:#009444!important;font-weight:700}
+@media(max-width:640px){
+  .pw-check{font-size:14.5px}
+}

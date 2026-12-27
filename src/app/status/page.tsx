@@ -37,6 +37,12 @@ import {
   paymentStatusLabel,
   useLang,
 } from "@/lib/i18n";
+import {
+  isValidAppId,
+  isValidMobile,
+  sanitizeAppId,
+  sanitizeMobile,
+} from "@/lib/validation";
 
 export default function StatusPage() {
   const { lang, t } = useLang();
@@ -115,12 +121,12 @@ export default function StatusPage() {
 
   async function lookup() {
     const m = digitsOnly(mobile);
-    if (!/^01[3-9]\d{8}$/.test(m)) {
+    if (!isValidMobile(m)) {
       setError(t(STR.status.errMobile));
       return;
     }
-    if (!appId.trim()) {
-      setError(t(STR.status.errId));
+    if (!isValidAppId(appId)) {
+      setError("সঠিক আবেদন নম্বর লিখুন (যেমন: ITC-2026-1234)।");
       return;
     }
     setError("");
@@ -251,8 +257,10 @@ export default function StatusPage() {
                 type="tel"
                 inputMode="tel"
                 value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
+                onChange={(e) => setMobile(sanitizeMobile(e.target.value))}
                 placeholder="01XXXXXXXXX"
+                maxLength={11}
+                autoComplete="tel"
               />
             </div>
             <div className="auth-field">
@@ -260,9 +268,10 @@ export default function StatusPage() {
               <Input
                 id="st-id"
                 value={appId}
-                onChange={(e) => setAppId(e.target.value.toUpperCase())}
+                onChange={(e) => setAppId(sanitizeAppId(e.target.value))}
                 placeholder="ITC-2026-XXXX"
                 autoComplete="off"
+                maxLength={20}
                 style={{ textTransform: "uppercase" }}
               />
               <p className="hint">

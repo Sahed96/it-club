@@ -31,6 +31,19 @@ import {
   submitApplication,
   type ApplicationPhotos,
 } from "@/lib/store";
+import {
+  isValidEmail,
+  isValidMobile,
+  isValidName,
+  isValidNid,
+  isValidTrxId,
+  sanitizeEmail,
+  sanitizeMobile,
+  sanitizeName,
+  sanitizeNid,
+  sanitizeText,
+  sanitizeTrxId,
+} from "@/lib/validation";
 
 type FormData = {
   name: string;
@@ -172,19 +185,17 @@ export default function ApplyPage() {
   function validateStep(n: number): boolean {
     const e: Record<string, string> = {};
     if (n === 1) {
-      if (!data.name.trim()) e.name = t(STR.apply.errName);
-      if (!data.father.trim()) e.father = t(STR.apply.errFather);
-      if (!data.mother.trim()) e.mother = t(STR.apply.errMother);
+      if (!isValidName(data.name)) e.name = t(STR.apply.errName);
+      if (!isValidName(data.father)) e.father = t(STR.apply.errFather);
+      if (!isValidName(data.mother)) e.mother = t(STR.apply.errMother);
       if (!data.gender) e.gender = t(STR.apply.errGender);
       if (!data.subject) e.subject = t(STR.apply.errSubject);
     }
     if (n === 2) {
-      if (!data.address.trim()) e.address = t(STR.apply.errAddress);
-      const nid = digitsOnly(data.nid);
-      if (![10, 13, 17].includes(nid.length)) e.nid = t(STR.apply.errNid);
-      const mobile = digitsOnly(data.mobile);
-      if (!/^01[3-9]\d{8}$/.test(mobile)) e.mobile = t(STR.apply.errMobile);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) e.email = t(STR.apply.errEmail);
+      if (data.address.trim().length < 10) e.address = t(STR.apply.errAddress);
+      if (!isValidNid(data.nid)) e.nid = t(STR.apply.errNid);
+      if (!isValidMobile(data.mobile)) e.mobile = t(STR.apply.errMobile);
+      if (!isValidEmail(data.email)) e.email = t(STR.apply.errEmail);
       for (const f of PHOTO_FIELDS) {
         const file = files[f.key];
         if (!file) e[f.key] = `${f.label} ${t(STR.apply.errPhoto)}`;
@@ -196,10 +207,8 @@ export default function ApplyPage() {
     }
     if (n === 3) {
       if (!data.payMethod) e.payMethod = t(STR.apply.errPayMethod);
-      const sender = digitsOnly(data.senderMobile);
-      if (!/^01[3-9]\d{8}$/.test(sender)) e.senderMobile = t(STR.apply.errSender);
-      const trx = bnToEn(data.trxId).replace(/\s/g, "").toUpperCase();
-      if (!/^[A-Z0-9]{8,15}$/.test(trx)) e.trxId = t(STR.apply.errTrx);
+      if (!isValidMobile(data.senderMobile)) e.senderMobile = t(STR.apply.errSender);
+      if (!isValidTrxId(data.trxId)) e.trxId = t(STR.apply.errTrx);
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -426,13 +435,13 @@ export default function ApplyPage() {
             </legend>
             <div className="fgrid">
               <Field label={t(STR.apply.fName)} required error={errors.name}>
-                <Input value={data.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" placeholder="আপনার পুরো নাম লিখুন" />
+                <Input value={data.name} onChange={(e) => set("name", sanitizeName(e.target.value))} autoComplete="name" maxLength={80} aria-invalid={Boolean(errors.name)} placeholder="আপনার পুরো নাম লিখুন" />
               </Field>
               <Field label={t(STR.apply.fFather)} required error={errors.father}>
-                <Input value={data.father} onChange={(e) => set("father", e.target.value)} placeholder="পিতার পুরো নাম লিখুন" />
+                <Input value={data.father} onChange={(e) => set("father", sanitizeName(e.target.value))} maxLength={80} aria-invalid={Boolean(errors.father)} placeholder="পিতার পুরো নাম লিখুন" />
               </Field>
               <Field label={t(STR.apply.fMother)} required error={errors.mother}>
-                <Input value={data.mother} onChange={(e) => set("mother", e.target.value)} placeholder="মাতার পুরো নাম লিখুন" />
+                <Input value={data.mother} onChange={(e) => set("mother", sanitizeName(e.target.value))} maxLength={80} aria-invalid={Boolean(errors.mother)} placeholder="মাতার পুরো নাম লিখুন" />
               </Field>
               <Field label={t(STR.apply.fGender)} required error={errors.gender}>
                 <Select value={data.gender} onValueChange={(v) => set("gender", v ?? "")}>
@@ -477,7 +486,9 @@ export default function ApplyPage() {
                   <textarea
                     id="f-address"
                     value={data.address}
-                    onChange={(e) => set("address", e.target.value)}
+                    onChange={(e) => set("address", sanitizeText(e.target.value, 300))}
+                    maxLength={300}
+                    aria-invalid={Boolean(errors.address)}
                     placeholder={t(STR.apply.addressPh)}
                     autoComplete="street-address"
                   />
@@ -485,7 +496,8 @@ export default function ApplyPage() {
                 <Field label={t(STR.apply.fSchool)} error={errors.school}>
                   <Input
                     value={data.school}
-                    onChange={(e) => set("school", e.target.value)}
+                    onChange={(e) => set("school", sanitizeText(e.target.value, 120))}
+                    maxLength={120}
                     placeholder={t(STR.apply.schoolPh)}
                   />
                 </Field>
@@ -493,20 +505,20 @@ export default function ApplyPage() {
                   label={t(STR.apply.fNid)}
                   required
                   error={errors.nid}
-                  hint={t(STR.apply.nidHint)}
+                  hint={`${t(STR.apply.nidHint)}${data.nid ? ` (${num(data.nid.length)} অঙ্ক লেখা হয়েছে)` : ""}`}
                 >
-                  <Input value={data.nid} onChange={(e) => set("nid", e.target.value)} inputMode="numeric" autoComplete="off" placeholder="NID / জন্ম নিবন্ধন নম্বর লিখুন" />
+                  <Input value={data.nid} onChange={(e) => set("nid", sanitizeNid(e.target.value))} inputMode="numeric" autoComplete="off" maxLength={17} aria-invalid={Boolean(errors.nid)} placeholder="NID / জন্ম নিবন্ধন নম্বর লিখুন" />
                 </Field>
                 <Field
                   label={t(STR.apply.fMobile)}
                   required
                   error={errors.mobile}
-                  hint={t(STR.apply.mobileHint)}
+                  hint={`${t(STR.apply.mobileHint)}${data.mobile ? ` (${num(data.mobile.length)}/১১ অঙ্ক)` : ""}`}
                 >
-                  <Input value={data.mobile} onChange={(e) => set("mobile", e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
+                  <Input value={data.mobile} onChange={(e) => set("mobile", sanitizeMobile(e.target.value))} type="tel" inputMode="tel" autoComplete="tel" maxLength={11} aria-invalid={Boolean(errors.mobile)} placeholder="01XXXXXXXXX" />
                 </Field>
                 <Field label={t(STR.apply.fEmail)} required error={errors.email}>
-                  <Input value={data.email} onChange={(e) => set("email", e.target.value)} type="email" inputMode="email" autoComplete="email" placeholder="example@mail.com" />
+                  <Input value={data.email} onChange={(e) => set("email", sanitizeEmail(e.target.value))} type="email" inputMode="email" autoComplete="email" maxLength={254} aria-invalid={Boolean(errors.email)} placeholder="example@mail.com" />
                 </Field>
               </div>
             </fieldset>
@@ -605,7 +617,7 @@ export default function ApplyPage() {
                 </Select>
               </Field>
               <Field label={t(STR.apply.senderMobile)} required error={errors.senderMobile}>
-                <Input value={data.senderMobile} onChange={(e) => set("senderMobile", e.target.value)} type="tel" inputMode="tel" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন" />
+                <Input value={data.senderMobile} onChange={(e) => set("senderMobile", sanitizeMobile(e.target.value))} type="tel" inputMode="tel" maxLength={11} aria-invalid={Boolean(errors.senderMobile)} placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন" />
               </Field>
               <Field
                 label="Transaction ID (TrxID)"
@@ -616,11 +628,11 @@ export default function ApplyPage() {
               >
                 <Input
                   value={data.trxId}
-                  onChange={(e) =>
-                    set("trxId", bnToEn(e.target.value).replace(/\s/g, "").toUpperCase())
-                  }
+                  onChange={(e) => set("trxId", sanitizeTrxId(e.target.value))}
                   inputMode="text"
                   autoComplete="off"
+                  maxLength={15}
+                  aria-invalid={Boolean(errors.trxId)}
                   placeholder="যেমন: 9HX7K2M4PQ"
                   style={{ textTransform: "uppercase" }}
                 />
