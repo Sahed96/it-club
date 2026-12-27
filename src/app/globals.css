@@ -744,3 +744,5 @@ main{padding-bottom:0!important}
 .group label{font-weight:700;font-size:17px;color:#1e293b}
 .group input,.group textarea{border-radius:12px}
 .group .grid{gap:24px}
+
+.group+div button,.apply-actions button{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding-left:36px;padding-right:36px}
