@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, Network, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CalendarClock, BadgeCheck, BrainCircuit, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Cpu, FileSpreadsheet, FileText, Network, Lightbulb, MapPin, MessageCircle, Phone, Presentation, SearchCheck, Target, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Reveal from "@/components/reveal";
@@ -23,6 +23,13 @@ const GOAL_TILES = [
   "bg-gradient-to-br from-[#009444] to-[#007a38] text-white shadow-md shadow-green-200",
   "bg-gradient-to-br from-[#1b3a9b] to-[#2b4fc4] text-white shadow-md shadow-blue-200",
   "bg-gradient-to-br from-[#e30613] to-[#c40010] text-white shadow-md shadow-red-200",
+];
+
+const FEE_ICONS = [FileText, BadgeCheck, CalendarClock];
+const FEE_TILES = [
+  "bg-gradient-to-br from-[#1b3a9b] to-[#0072bc] text-white shadow-md shadow-blue-200",
+  "bg-gradient-to-br from-[#f5b800] to-[#ffc107] text-neutral-900 shadow-md shadow-amber-200",
+  "bg-gradient-to-br from-[#009444] to-[#00b35c] text-white shadow-md shadow-green-200",
 ];
 
 export default function HomePage() {
@@ -146,12 +153,18 @@ export default function HomePage() {
           <h2>{t(STR.home.feesTitle)}</h2>
           <p className="sub">{t(STR.home.feesSub)} {num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}</p>
           <div className="fee-cards">
-            {FEES.map((f) => (
-              <div key={f.no} className="fee-card">
-                <div className="fee-amount">{lang === "bn" ? f.amount : f.amountEn}</div>
-                <div className="fee-label">{lang === "bn" ? f.label : f.labelEn}</div>
-              </div>
-            ))}
+            {FEES.map((f, i) => {
+              const FeeIcon = FEE_ICONS[i % FEE_ICONS.length];
+              return (
+                <div key={f.no} className="fee-card">
+                  <div className={`mx-auto mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${FEE_TILES[i % FEE_TILES.length]}`}>
+                    <FeeIcon className="h-7 w-7" strokeWidth={2.2} />
+                  </div>
+                  <div className="fee-amount">{lang === "bn" ? f.amount : f.amountEn}</div>
+                  <div className="fee-label">{lang === "bn" ? f.label : f.labelEn}</div>
+                </div>
+              );
+            })}
           </div>
           <div className="fee-total">
             {t(STR.home.feeTotal)} <span>{num(TOTAL_FEE.toLocaleString("en-IN"))} {lang === "bn" ? "টাকা" : "BDT"}</span>
