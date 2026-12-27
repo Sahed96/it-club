@@ -574,3 +574,7 @@ table{border-collapse:collapse;margin:0 auto;background:#fff}
 .fee-total{max-width:760px;margin:14px auto 0;background:#1b3a9b;color:#fff;border-radius:16px;padding:16px;text-align:center;font-size:19px;font-weight:900;box-shadow:0 8px 22px rgba(27,58,155,.25)}
 .fee-total span{color:#ffc107}
 @media(max-width:640px){.fee-cards{grid-template-columns:1fr;gap:10px}.fee-card{padding:16px 12px}.fee-amount{font-size:26px}}
+/* Quote band: navy gradient, centred, text fills the box */
+.quote{max-width:920px;margin:8px auto;background:linear-gradient(135deg,#1b3a9b,#0072bc);color:#fff;border:0;border-radius:20px;padding:26px 28px;font-size:20px;line-height:1.7;font-weight:700;text-align:center;box-shadow:0 10px 26px rgba(27,58,155,.25)}
+.quote span{color:#ffc107}
+@media(max-width:640px){.quote{font-size:17px;padding:20px 16px;margin:8px 4px}}
