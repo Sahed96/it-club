@@ -250,10 +250,6 @@ export default function HomePage() {
           <div className="founder">
             <span className="who">{lang === "bn" ? "প্রতিষ্ঠাতা:" : "Founder:"}</span> {CLUB.founder}
           </div>
-          <p className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[15px] font-semibold text-neutral-700">
-            <CheckCircle2 className="h-4 w-4 text-[#009444]" />
-            {t(STR.home.memberNote)}
-          </p>
         </section>
       </Reveal>
     </>
